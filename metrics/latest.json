@@ -1,10 +1,10 @@
 {
-  "collectedAt": "2026-11-23T23:44:29.294Z",
-  "date": "2026-11-23",
+  "collectedAt": "2026-12-01T01:44:09.605Z",
+  "date": "2026-12-01",
   "npm": {
     "tekivex-ui": {
-      "weekly": 47,
-      "monthly": 490
+      "weekly": 83,
+      "monthly": 423
     },
     "@tekivex/security-core": {
       "weekly": null,
@@ -15,8 +15,8 @@
       "monthly": null
     },
     "create-tekivex-app": {
-      "weekly": 15,
-      "monthly": 51
+      "weekly": 4,
+      "monthly": 45
     }
   },
   "github": {
