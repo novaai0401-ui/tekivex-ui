@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useLayoutEffect, useEffect, useMemo, useState, type ReactNode, createElement } from 'react';
 import { cssVar } from '../engine/css';
-import { meetsAA, meetsAAA } from '../engine/wcag';
+import { getAccessibleForeground, meetsAA, meetsAAA } from '../engine/wcag';
 
 // useLayoutEffect on client, useEffect on server (avoids SSR warning)
 const useIsomorphicLayoutEffect =
@@ -483,6 +483,7 @@ export function ThemeProvider({
     if (gated) return;
     const vars = (Object.entries(resolved) as [keyof ThemeTokens, string][])
       .map(([key, value]) => cssVar(key, value))
+      .concat(Object.entries(onColorVars(resolved)).map(([name, value]) => `${name}: ${value};`))
       .join(' ');
     let styleEl = document.getElementById('tkx-theme') as HTMLStyleElement | null;
     if (!styleEl) {
@@ -518,12 +519,15 @@ export function ThemeProvider({
   // Skip when gated — wrapper stays plain so SSR == first client render.
   const inlineVars: Record<string, string> = gated
     ? {}
-    : (Object.fromEntries(
-        (Object.entries(resolved) as [keyof ThemeTokens, string][]).map(([key, value]) => [
-          `--tkx-${key}`,
-          value,
-        ]),
-      ) as Record<string, string>);
+    : ({
+        ...(Object.fromEntries(
+          (Object.entries(resolved) as [keyof ThemeTokens, string][]).map(([key, value]) => [
+            `--tkx-${key}`,
+            value,
+          ]),
+        ) as Record<string, string>),
+        ...onColorVars(resolved),
+      });
 
   // Components paint from `var(--tkx-*)` rather than raw hex — see ResolvedTheme.
   const painted = useMemo(() => toCSSVarTheme(resolved), [resolved]);
@@ -567,6 +571,32 @@ export function themeInitScript(opts?: {
   const k = JSON.stringify(storageKey);
   const d = JSON.stringify(defaultMode);
   return `(function(){try{var k=${k};var d=${d};var s=null;try{s=window.localStorage.getItem(k);}catch(e){}var m=s;if(m!=="light"&&m!=="dark"){m=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":d);}var r=document.documentElement;r.dataset.theme=m;r.setAttribute("data-tkx-scheme",m);}catch(e){}})();`;
+}
+
+/**
+ * Black or white text for each token, as `--tkx-on-<token>` custom properties.
+ *
+ * Context-free components (TkxBadge, RSC-safe) only see `var(--tkx-*)`
+ * references and cannot do contrast maths in JS. They read these variables
+ * first and fall back to a CSS relative-colour expression only when no
+ * provider is mounted — that expression is not applied by every browser
+ * (Firefox kept the inherited text colour: 2.6–3.4:1 on badges).
+ *
+ * A token that is not a literal hex (e.g. from `themeFromCSSVars`) cannot be
+ * evaluated here, so its variable is reset to `initial` (guaranteed-invalid):
+ * consumers then use their own fallback instead of inheriting a stale value
+ * from an outer provider.
+ */
+const ON_COLOR_HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+export function onColorVars(theme: ThemeTokens): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of THEME_TOKEN_KEYS) {
+    const value = theme[key];
+    out[`--tkx-on-${key}`] =
+      typeof value === 'string' && ON_COLOR_HEX.test(value) ? getAccessibleForeground(value) : 'initial';
+  }
+  return out;
 }
 
 export function useTheme(): ResolvedTheme {
