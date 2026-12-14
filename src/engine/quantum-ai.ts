@@ -823,7 +823,8 @@ function relativeLuminance(hex: string): number {
 }
 
 /** Internal contrast ratio — use wcag.contrastRatio for external use */
-function qContrastRatio(fg: string, bg: string): number {
+/** WCAG contrast ratio between two hex colours (used by the theme optimiser). */
+export function qContrastRatio(fg: string, bg: string): number {
   const l1 = relativeLuminance(fg);
   const l2 = relativeLuminance(bg);
   const lighter = Math.max(l1, l2);
