@@ -23,7 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Internal: the Luhn, Verhoeff (Aadhaar), PAN and IBAN validators moved into a React-free module (`src/engine/pii-checksums.ts`). `isValidAadhaar` and `isValidPan` are still exported from their components.
 - *Behaviour change:* more text is redacted (phones, Aadhaar, PAN, IBAN, keys), and `checkGuardrails(text, [piiRedactor], 'output')` now redacts. Use `createPiiRedactor({ categories, redactOutput: false })` to narrow it.
 
+### Added
+- **Agent interaction components** in `tekivex-ui/agent`, wired to the agent runtime: `TkxAgentApproval` (pauses a run on `requiresApproval` tools until a person decides, via `createApprovalQueue().authorize`), `TkxAgentPermissions`, `TkxAgentTimeline`, `TkxAgentSources`, `TkxAgentArtifact`, `TkxAgentDiff`, `TkxAgentStatus`, `TkxAgentHandoff`, `TkxAgentError` and `TkxAgentUndo` (with `createUndoStack` and `withUndo`). Supporting functions: `buildTimeline`, `agentStatusFromEvents`, `handoffsFromTimeline`, `diffLines`, `describeAgentError`, `useApprovalQueue`, `useUndoStack`. See docs/AGENT.md.
+- `useAgent()` also returns `events` (the latest run) and `status`. Non-breaking.
+
 ### Performance
+- `piiRedactor` is marked pure, so apps that import from `tekivex-ui/agent` without guardrails no longer bundle the PII patterns (`createAgent` alone: 3.7 → 2.4 KB gzip).
 - **Unused components are now tree-shaken from the root entry.** An app that imports only `TkxButton` shipped 80–120 KB gzip (webpack 80.5 KB, Vite 91 KB, esbuild 119 KB) because every component in `dist/index.js` survived tree-shaking. It now ships about 10–11 KB with all three. The same fix brings `useDisclosure` from `tekivex-ui/headless` from 25 KB to 0.5 KB. Causes and fixes:
   - `forwardRef` / `memo` / `createContext` calls were not marked pure. A build-time transform (`scripts/vite-plugin-treeshake.mjs`) now adds `/*#__PURE__*/`, and Terser is told to keep annotations.
   - Top-level `X.displayName = '…'` writes are side effects that kept each component alive. They now run only when `process.env.NODE_ENV !== 'production'`, guarded by `typeof process` so `dist/` still loads with no bundler. Dev builds keep the names for React DevTools.

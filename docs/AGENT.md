@@ -96,7 +96,7 @@ All four implement `Provider.stream(opts: ChatOptions): AsyncIterable<StreamEven
 | 7 | Eval framework | [eval/runEval](../src/agent/eval/runEval.ts) |
 | 8 | Cancellable tools | [tools/cancellable](../src/agent/tools/cancellable.ts) |
 | 9 | OpenTelemetry / observability | [middleware/otel](../src/agent/middleware/otel.ts) |
-| 10 | UI components | [components/*](../src/agent/components/) |
+| 10 | UI components, agent interaction (approval, timeline, diff, undo, …) | [components/*](../src/agent/components/), [interaction/*](../src/agent/interaction/) |
 | 11 | Guardrails (PII, prompt injection) | [middleware/guardrails](../src/agent/middleware/guardrails.ts) |
 | 12 | Deep research | [research/DeepResearch](../src/agent/research/DeepResearch.ts) |
 | 13 | Vue / Svelte / Solid bindings | [bindings/*](../src/agent/bindings/) |
@@ -336,6 +336,80 @@ Every `<img>` gets `referrerPolicy="no-referrer"`.
 Absolute URLs on your own origin load only if listed in `allowedOrigins`. This
 keeps server and client markup identical. `resolveAgentImage(source, policy)`
 is exported if you render images yourself.
+
+### Agent interaction components
+
+Ten components for what a person needs while an agent works: approve an
+action, see what the agent can do and has done, check its sources and output,
+review a change, recover from a failure and undo. They are driven by the agent
+runtime, not by props you assemble by hand:
+
+| Component | Purpose | Fed by |
+|---|---|---|
+| `TkxAgentApproval` | Approve or deny an action before it runs | `createApprovalQueue()` → `AgentOptions.authorize` |
+| `TkxAgentPermissions` | What the agent can do, and which tools ask first | the agent's `tools` (`requiresApproval`) |
+| `TkxAgentTimeline` | Steps, text and tool calls of a run | `useAgent().events` (or any `AgentEvent[]`) |
+| `TkxAgentSources` | Citations and evidence, with `#source-<id>` anchors | `Citation[]` (`extractCitations`, DeepResearch) |
+| `TkxAgentArtifact` | A generated document or file, with Copy / Download | text, JSON, code, HTML (as source), images |
+| `TkxAgentDiff` | Review a proposed change; Accept / Reject | `before` / `after` strings (`diffLines`) |
+| `TkxAgentStatus` | Queued, running, waiting, completed, error, cancelled | `useAgent().status`, or `events` + pending approvals |
+| `TkxAgentHandoff` | Work moving between agents | a proposed handoff, or `handoffsFromTimeline()` for `agentAsTool` sub-agents |
+| `TkxAgentError` | What went wrong, and Retry when it can help | any `Error` (`describeAgentError`) |
+| `TkxAgentUndo` | Reverse supported operations | `createUndoStack()` + `withUndo(tool, …)` |
+
+```tsx
+'use client';
+import {
+  createApprovalQueue, createUndoStack, withUndo, useAgent, useApprovalQueue,
+  TkxAgentApproval, TkxAgentStatus, TkxAgentTimeline, TkxAgentError, TkxAgentUndo,
+} from 'tekivex-ui/agent';
+
+const approvals = createApprovalQueue();             // asks about tools with requiresApproval
+const undo = createUndoStack();
+const archive = withUndo(archiveEmailsTool, undo, {
+  label: (input) => `Archived ${input.ids.length} emails`,
+  undo: (input) => api.unarchive(input.ids),
+});
+
+function Assistant() {
+  const agent = useAgent({ provider, model, tools: [archive, searchTool], authorize: approvals.authorize });
+  const waiting = useApprovalQueue(approvals).length;
+  return (
+    <>
+      <TkxAgentStatus status={waiting ? 'waiting' : agent.status} />
+      <TkxAgentApproval queue={approvals} />
+      <TkxAgentTimeline events={agent.events} />
+      {agent.error && <TkxAgentError error={agent.error} onDismiss={agent.reset} />}
+      <TkxAgentUndo stack={undo} />
+    </>
+  );
+}
+```
+
+How each one ties into the runtime:
+
+- **Approval.** `createApprovalQueue()` returns an `authorize` policy. When the
+  agent reaches a tool marked `requiresApproval`, the run waits until someone
+  presses Approve or Deny. A denial (with the optional note) reaches the model
+  as the tool's `ToolDeniedError`, and the run continues. Calls are denied
+  automatically when the run is aborted, after `timeoutMs` if you set one, or
+  on `denyAll()`. `policy` can decide some calls without asking;
+  `onlyRequiresApproval: false` asks about every call.
+- **Undo.** `withUndo(tool, stack, { undo })` records each successful call
+  under its tool-call id. Only operations you give an `undo` for are offered.
+  A failed undo can be tried again.
+- **Timeline, status, handoff.** `useAgent()` now also returns `events` (the
+  latest run, consecutive text deltas merged) and `status`. `buildTimeline`,
+  `agentStatusFromEvents` and `handoffsFromTimeline` are the pure functions
+  behind the components, for your own UI.
+- **Safety.** `TkxAgentArtifact` never renders HTML or SVG: it shows source,
+  and downloads use a sanitised file name. Images use the same image source
+  policy as `TkxAgentMessage`. `TkxAgentSources` links only `http(s)`, `mailto`
+  and relative URLs; anything else is shown as text.
+
+All of them are unstyled semantic markup with `data-*` hooks for styling, use
+no theme context, and render on the server. Components that hold state
+(`Approval`, `Artifact`, `Diff`, `Timeline`, `Undo`) are client components.
 
 ## 11 · Guardrails
 

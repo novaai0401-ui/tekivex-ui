@@ -66,6 +66,27 @@ export * from './components/imagePolicy';
 export * from './components/TkxToolCallCard';
 export * from './components/TkxReasoningTrace';
 
+// — Agent interaction: approval, permissions, timeline, sources, artifacts,
+//   diff, status, handoff, error recovery, undo —
+export * from './interaction/approvalQueue';
+export * from './interaction/undoStack';
+export * from './interaction/agentRun';
+export * from './interaction/diff';
+export * from './interaction/handoff';
+export * from './interaction/errors';
+export { formatValue, safeLinkHref, safeFilename } from './interaction/format';
+export * from './interaction/hooks';
+export * from './components/TkxAgentApproval';
+export * from './components/TkxAgentPermissions';
+export * from './components/TkxAgentTimeline';
+export * from './components/TkxAgentSources';
+export * from './components/TkxAgentArtifact';
+export * from './components/TkxAgentDiff';
+export * from './components/TkxAgentStatus';
+export * from './components/TkxAgentHandoff';
+export * from './components/TkxAgentError';
+export * from './components/TkxAgentUndo';
+
 // — Deep research (12) —
 export * from './research/DeepResearch';
 export * from './research/citations';

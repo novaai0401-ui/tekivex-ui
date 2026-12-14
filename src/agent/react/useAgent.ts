@@ -8,12 +8,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Agent, type AgentOptions } from '../core/Agent';
 import { InMemoryStore } from '../core/Memory';
 import type { Message } from '../core/types';
+import type { AgentEvent } from '../core/events';
+import { agentStatusFromEvents, type AgentRunStatus } from '../interaction/agentRun';
 
 export interface UseAgentReturn {
   messages: Message[];
   streamingText: string;
   isStreaming: boolean;
   error: Error | null;
+  /**
+   * Events of the latest run, for TkxAgentTimeline / TkxAgentStatus.
+   * Consecutive text deltas are merged into one event.
+   */
+  events: readonly AgentEvent[];
+  /** Where the latest run is. "waiting" needs the approval count: see TkxAgentStatus. */
+  status: AgentRunStatus;
   send(text: string): Promise<void>;
   stop(): void;
   reset(): void;
@@ -33,6 +42,7 @@ export function useAgent(opts: AgentOptions): UseAgentReturn {
   const [streamingText, setStreamingText] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const [events, setEvents] = useState<readonly AgentEvent[]>([]);
   const abortRef = useRef<AbortController | null>(null);
 
   const send = useCallback(
@@ -41,6 +51,7 @@ export function useAgent(opts: AgentOptions): UseAgentReturn {
       setError(null);
       setStreamingText('');
       setIsStreaming(true);
+      setEvents([]);
 
       const controller = new AbortController();
       abortRef.current = controller;
@@ -53,6 +64,13 @@ export function useAgent(opts: AgentOptions): UseAgentReturn {
             buffer += evt.text;
             setStreamingText(buffer);
           }
+          setEvents((prev) => {
+            const last = prev[prev.length - 1];
+            if (evt.type === 'text_delta' && last?.type === 'text_delta') {
+              return [...prev.slice(0, -1), { type: 'text_delta', text: last.text + evt.text }];
+            }
+            return [...prev, evt];
+          });
         }
         const all = await Promise.resolve(memoryRef.current.all());
         setMessages(all);
@@ -76,9 +94,16 @@ export function useAgent(opts: AgentOptions): UseAgentReturn {
     setMessages([]);
     setStreamingText('');
     setError(null);
+    setEvents([]);
   }, []);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  return { messages, streamingText, isStreaming, error, send, stop, reset };
+  const status: AgentRunStatus = error
+    ? error.name === 'AbortError'
+      ? 'cancelled'
+      : 'error'
+    : agentStatusFromEvents(events, { queued: isStreaming });
+
+  return { messages, streamingText, isStreaming, error, events, status, send, stop, reset };
 }
