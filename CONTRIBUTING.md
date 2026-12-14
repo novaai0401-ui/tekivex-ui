@@ -60,6 +60,13 @@ npm run dev:demo       # the interactive demo at http://localhost:5173
 6. **CHANGELOG entry for anything user-visible**, under `## [Unreleased]`,
    in the same voice as the existing entries: what changed, why, how to
    verify.
+7. **Stay inside the bundle budgets.** `bundle-budgets.json` holds a gzip
+   budget for every file in `package.json` `exports` and for a few consumer
+   scenarios (e.g. an app that imports only `TkxButton`). CI runs
+   `npm run size:check` after the build. If growth is intended, run
+   `npm run build && npm run size:update`, commit the JSON diff and say in
+   the PR why it is worth it. A new entry point needs a budget before it
+   ships.
 
 ## Commit and PR conventions
 
