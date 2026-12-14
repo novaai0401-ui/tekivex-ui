@@ -75,7 +75,9 @@ jobs:
 
   a11y-browser:
     name: 3b. Accessibility (real browsers — axe + keyboard)
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.59 cannot install browsers or their system deps on
+    # ubuntu-latest (26.04). Move to ubuntu-latest once Playwright supports it.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
