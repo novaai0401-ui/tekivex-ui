@@ -62,6 +62,7 @@ export * from './tools/cancellable';
 
 // — UI components (10) —
 export * from './components/TkxAgentMessage';
+export * from './components/imagePolicy';
 export * from './components/TkxToolCallCard';
 export * from './components/TkxReasoningTrace';
 
