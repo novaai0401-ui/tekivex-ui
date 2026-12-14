@@ -7,8 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **Agent tool calls are validated by default.** When a tool has no `parse`, `Agent` now checks the model's input against the tool's `inputSchema` before `execute`; invalid input becomes a `tool_error` (`ToolInputValidationError`). Opt out with `validateToolInput: false` or supply your own validator. *Behaviour change:* tools whose schema is stricter than the input they actually accept will now see errors — loosen the schema or add `parse`.
+- **Approval boundary for side-effecting tools.** New `Tool.requiresApproval` and `AgentOptions.authorize` policy hook. Tools marked `requiresApproval` are refused unless the policy allows the call. `ToolContext.toolCallId` is now passed to `execute` for idempotency keys. `cancellable()` preserves `requiresApproval`.
+- SECURITY.md supported-versions table updated to the 4.x release train; threat model gains T16–T17 (agent runtime).
+
 ### Performance
 - `TkxThemeBuilder` (`tekivex-ui/quantum`) no longer pulls the whole quantum engine into apps that use it. It went through the `QuantumAI` aggregate object, which references every engine class, so none of them could be tree-shaken. It now imports `optimizeThemeColors` and `qContrastRatio` directly: an app using `TkxThemeBuilder` from the published build is about 3.0 KB gzip smaller (20.1 → 17.1 KB). A test guards against components importing the aggregate again. `QuantumAI` is unchanged as a public export.
+
+### Fixed
+- **React 18:** `inert` was silently dropped on React 18 (it only understands the string form), leaving collapsed `TkxAccordion` panels and hidden `TkxCarousel` slides in the tab order. Now rendered correctly on React 18 and 19.
+- **React 18 types:** `TkxColorPicker` failed `tsc` against `@types/react@18`.
+- **Firefox:** `TkxBadge` text could fall to 2.6–3.4:1 contrast. Its black/white text was chosen only by a CSS relative-colour expression, which Firefox did not apply, so badges kept the inherited text colour. `ThemeProvider` now publishes `--tkx-on-<token>` (black or white, decided in JS from the theme's hex), and the badge reads that first. The CSS expression remains the fallback when no provider is mounted. New export: `onColorVars(theme)`. Found by the new Firefox axe run in CI.
+- `TkxLiveMetrics`: clickable metric cards (`role="button"`) now activate with Enter and Space, not only the mouse.
+
+### CI
+- The React 18 test leg was running React 19 (the lockfile version); each leg now installs and asserts its React version. Typecheck and tests pass on both.
+- Accessibility job now also runs the strict WAI-ARIA sweep (`npm run aria:check`), and a new job runs the existing axe-core + keyboard browser suite (`tests/browser`) in Chromium, Firefox and WebKit.
+- `workflow_dispatch` added to the main CI workflow.
 
 ## [4.7.1] — 2026-10-22
 

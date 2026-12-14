@@ -12,6 +12,7 @@ import {
 import { useTheme } from '../themes';
 import { useReducedMotion } from '../hooks';
 import { tkx } from '../engine/tkx';
+import { inertProps } from '../a11y/inert';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -277,7 +278,7 @@ function AnimatedPanel({ isOpen, reduced, children, id, triggerId }: AnimatedPan
       role="region"
       aria-labelledby={triggerId}
       aria-hidden={fullyClosed || undefined}
-      inert={fullyClosed || undefined}
+      {...inertProps(fullyClosed)}
       onTransitionEnd={handleTransitionEnd}
       style={{ willChange: 'height' }}
     >

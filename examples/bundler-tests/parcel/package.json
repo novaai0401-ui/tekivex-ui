@@ -18,5 +18,8 @@
   },
   "@parcel/resolver-default": {
     "packageExports": true
+  },
+  "overrides": {
+    "@lezer/lr": "1.4.13"
   }
 }
