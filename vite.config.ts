@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
+import treeshake from './scripts/vite-plugin-treeshake.mjs';
 
 // ---------------------------------------------------------------------------
 // Multi-entry library build — one entry per `vite build` invocation.
@@ -58,7 +59,10 @@ if (!entryPath) {
 const isFirstEntry = entry === 'index';
 
 export default defineConfig({
-  plugins: [react()],
+  // treeshake: /*#__PURE__*/ on forwardRef/memo/createContext and dev-only
+  // displayName writes, so consumers can drop unused components from the
+  // single-file entries. See scripts/vite-plugin-treeshake.mjs.
+  plugins: [treeshake(), react()],
   resolve: {
     alias: {
       '@engine': resolve(__dirname, 'src/engine'),
@@ -90,6 +94,8 @@ export default defineConfig({
       },
       format: {
         comments: false,
+        // Keep /*#__PURE__*/ annotations so consumer bundlers can tree-shake.
+        preserve_annotations: true,
         ecma: 2020,
       },
     },

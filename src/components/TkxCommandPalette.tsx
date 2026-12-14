@@ -99,12 +99,14 @@ export interface TkxCommandPaletteProps {
 
 // ── Hotkey helpers ──────────────────────────────────────────────────────────
 
-const isMac =
-  typeof navigator !== 'undefined' &&
-  /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform || '');
+// Evaluated when a hotkey fires, not at import time (a module-level regex
+// test is a side effect to bundlers and kept the palette from tree-shaking).
+function isMac(): boolean {
+  return typeof navigator !== 'undefined' && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform || '');
+}
 
 function modifierMatch(e: KeyboardEvent | React.KeyboardEvent, ctrl: boolean): boolean {
-  return ctrl ? (isMac ? e.metaKey : e.ctrlKey) : true;
+  return ctrl ? (isMac() ? e.metaKey : e.ctrlKey) : true;
 }
 
 // ── Fuzzy matcher ───────────────────────────────────────────────────────────

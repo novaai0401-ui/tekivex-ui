@@ -48,10 +48,15 @@ Run `npm run bundle:report` to regenerate these numbers.
 
 ## Caveats — read these before quoting numbers
 
-- These are **whole-entry** sizes. Tree-shaking eliminates unused exports. If
-  you import only `TkxButton + TkxCard + ThemeProvider`, the real shipped
-  bundle is closer to **8–12 kB gzip**, not 145 kB. Use
-  [bundlephobia.com](https://bundlephobia.com) for per-import sizes.
+- These are **whole-entry** sizes. Consumer bundlers drop unused exports.
+  Measured from `dist/` (minified, `NODE_ENV=production`, React external),
+  an app importing only `TkxButton` ships about **10–11 kB gzip** with
+  Vite, esbuild or webpack. A form with Button, Input, Modal and Card ships
+  about 14 kB. In 4.7.1 and earlier these were 80–120 kB, because unannotated
+  `forwardRef` calls and top-level `displayName` writes kept every
+  component alive (see `scripts/vite-plugin-treeshake.mjs`). CI enforces
+  these consumer sizes as budgets in `bundle-budgets.json`
+  (`npm run size:check`).
 - The core (`tekivex-ui`) bundle includes **all 116 production components**.
   This is intentional — most consumers import 30–60 of them across an app,
   and the bundler's tree-shaker drops everything else per-route.

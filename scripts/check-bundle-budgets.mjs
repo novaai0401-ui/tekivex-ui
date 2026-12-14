@@ -87,8 +87,12 @@ async function measureScenario(scenario) {
   const { build } = await import('vite');
   const dir = mkdtempSync(join(tmpdir(), 'tkx-budget-'));
   try {
-    const lines = Object.entries(scenario.imports).map(
-      ([spec, names]) => `export { ${names.join(', ')} } from ${JSON.stringify(resolveSpecifier(spec))};`,
+    // An empty name list means "import for side effects only": whatever is
+    // left after tree-shaking runs on import whether or not it is used.
+    const lines = Object.entries(scenario.imports).map(([spec, names]) =>
+      names.length
+        ? `export { ${names.join(', ')} } from ${JSON.stringify(resolveSpecifier(spec))};`
+        : `import ${JSON.stringify(resolveSpecifier(spec))};`,
     );
     writeFileSync(join(dir, 'entry.js'), `${lines.join('\n')}\n`);
     await build({
