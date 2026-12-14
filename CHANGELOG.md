@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Approval boundary for side-effecting tools.** New `Tool.requiresApproval` and `AgentOptions.authorize` policy hook. Tools marked `requiresApproval` are refused unless the policy allows the call. `ToolContext.toolCallId` is now passed to `execute` for idempotency keys. `cancellable()` preserves `requiresApproval`.
 - SECURITY.md supported-versions table updated to the 4.x release train; threat model gains T16–T17 (agent runtime).
 
+### Performance
+- `TkxThemeBuilder` (`tekivex-ui/quantum`) no longer pulls the whole quantum engine into apps that use it. It went through the `QuantumAI` aggregate object, which references every engine class, so none of them could be tree-shaken. It now imports `optimizeThemeColors` and `qContrastRatio` directly: an app using `TkxThemeBuilder` from the published build is about 3.0 KB gzip smaller (20.1 → 17.1 KB). A test guards against components importing the aggregate again. `QuantumAI` is unchanged as a public export.
+
 ### Fixed
 - **React 18:** `inert` was silently dropped on React 18 (it only understands the string form), leaving collapsed `TkxAccordion` panels and hidden `TkxCarousel` slides in the tab order. Now rendered correctly on React 18 and 19.
 - **React 18 types:** `TkxColorPicker` failed `tsc` against `@types/react@18`.

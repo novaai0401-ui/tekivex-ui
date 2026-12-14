@@ -8,7 +8,11 @@
 
 import { useState, useCallback, useRef } from 'react';
 import { useTheme } from '../themes';
-import { QuantumAI, type ThemeColorState } from '../engine/quantum-ai';
+// Import the two functions this component uses directly. Going through the
+// `QuantumAI` aggregate object referenced every engine class (Qubit, registers,
+// annealer, Boltzmann machine, amplifier, field rules), so bundlers could not
+// tree-shake any of them out of apps that use TkxThemeBuilder.
+import { optimizeThemeColors, qContrastRatio, type ThemeColorState } from '../engine/quantum-ai';
 import { tkx } from '../engine/tkx';
 
 export interface TkxThemeBuilderProps {
@@ -232,7 +236,7 @@ export function TkxThemeBuilder({
         animFrameRef.current = window.setTimeout(runChunk, 40);
       } else {
         // Final full optimization
-        const finalTheme = QuantumAI.optimizeTheme(hue, isDark, 1000);
+        const finalTheme = optimizeThemeColors(hue, isDark, 1000);
         setTheme(finalTheme);
         onThemeChange?.(finalTheme);
         setIsOptimizing(false);
@@ -644,7 +648,7 @@ export function TkxThemeBuilder({
             <ContrastBadge
               key={pair.label}
               label={pair.label}
-              ratio={QuantumAI.contrast(pair.fg, pair.bg)}
+              ratio={qContrastRatio(pair.fg, pair.bg)}
             />
           ))}
           <p style={{ fontSize: 10, color: theme.textMuted, marginTop: 8, marginBottom: 0 }}>
