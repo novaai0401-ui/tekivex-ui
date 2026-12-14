@@ -171,6 +171,7 @@
     "sbom:generate": "node scripts/generate-sbom.mjs",
     "partner:add": "node scripts/add-partner.mjs",
     "verify:security-artifacts": "node scripts/verify-security-artifacts.mjs",
+    "verify:pgp": "node scripts/verify-pgp-key.mjs",
     "css:build": "node scripts/css-build.mjs",
     "build:demo": "node scripts/build-unified-site.mjs",
     "build:demo:standalone": "vite build --config ./demo/vite.config.ts",
@@ -292,10 +293,10 @@
   "homepage": "https://www.tekivex.com/ui/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/007krcs/tekivex-ui.git"
+    "url": "git+https://github.com/novaai0401-ui/tekivex-ui.git"
   },
   "bugs": {
-    "url": "https://github.com/007krcs/tekivex-ui/issues"
+    "url": "https://github.com/novaai0401-ui/tekivex-ui/issues"
   },
   "engines": {
     "node": ">=20.0.0 <23.0.0"

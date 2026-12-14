@@ -522,11 +522,14 @@ console.log('══════════════════════�
 const SEC_SOURCES = [
   ['landing/public/.well-known/security.txt', '.well-known/security.txt'],
   ['landing/public/security/sbom.json',        'security/sbom.json'],
+  // Optional until a key is published (docs/runbooks/pgp-key.md).
+  ['landing/public/.well-known/pgp-key.txt',  '.well-known/pgp-key.txt', { optional: true }],
 ];
-for (const [src, dest] of SEC_SOURCES) {
+for (const [src, dest, { optional = false } = {}] of SEC_SOURCES) {
   const srcPath = resolve(ROOT, src);
   const destPath = resolve(DIST, dest);
   if (!existsSync(srcPath)) {
+    if (optional) continue;
     console.warn(`  ⚠ security artifact missing at source: ${src}`);
     continue;
   }

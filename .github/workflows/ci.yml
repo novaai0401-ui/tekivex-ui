@@ -110,6 +110,8 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high
       - run: node scripts/security-audit.mjs
+      # SECURITY.md, security.txt and the published PGP key must agree.
+      - run: npm run verify:pgp
 
   build:
     name: 5. Build

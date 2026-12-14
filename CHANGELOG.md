@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+
+- **Disclosure channels.** SECURITY.md, `/.well-known/security.txt`, the issue-template security link and the `package.json` `repository`/`bugs` fields now point at `novaai0401-ui/tekivex-ui`. That is the repository that receives private vulnerability reports; the old advisory link pointed at `007krcs/tekivex-ui`. The `PGP key: [link when live]` and "PGP key on request" placeholders are gone. SECURITY.md now says plainly that no key is published yet and that the GitHub private report form is the encrypted channel. The security.txt `Policy:` URL now uses the default branch (`master`, not `main`).
+- **`npm run verify:pgp`** (`scripts/verify-pgp-key.mjs`, run in CI's Security Scan job) checks that SECURITY.md, security.txt and the published key agree. With no key, neither file may mention one. With a key at `landing/public/.well-known/pgp-key.txt`, the key must:
+  - be a public key only;
+  - not be revoked or expired;
+  - be Ed25519/Cv25519 or RSA of 3072 bits or more;
+  - have an encryption subkey;
+  - carry a UID with the `Contact:` email;
+  - stay valid past security.txt's `Expires:`;
+  - match the fingerprint in SECURITY.md.
+
+  The key file is copied into the deployed site, and `verify:security-artifacts` fails if `Encryption:` names a key that is missing from the build. To generate, publish and rotate the key, see `docs/runbooks/pgp-key.md`.
 - **Threat model re-reviewed against v5.0.0** (`docs/SECURITY-THREAT-MODEL.md`). Every control is now mapped to its source file and tests, and `tests/security-threat-model.test.ts` fails if that map drifts or a new major ships without a re-review. The review found and fixed:
   - `sanitizeHref` was a blocklist, not an allow-list. It let through `blob:`, `data:image/svg+xml` and OS protocol handlers (`ms-msdt:`, `search-ms:`). It also trimmed before removing control characters, so `"\x01 javascript:…"` produced a live `javascript:` URL. It now allows only http, https, mailto, tel, relative URLs and raster `data:image/*`. New export `SAFE_URL_SCHEMES`, and a second argument `{ schemes, allowDataImages }`.
   - TkxBreadcrumb, TkxAnchor, TkxMessageThread attachments and the TkxVideoPlayer download link rendered `href` without any check. Unsafe URLs now render with no link.

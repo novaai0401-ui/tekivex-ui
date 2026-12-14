@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/007krcs/tekivex-ui/blob/master/SECURITY.md
+    url: https://github.com/novaai0401-ui/tekivex-ui/blob/master/SECURITY.md
     about: Private disclosure process. Never file a vulnerability as a public issue.
   - name: Good first issues
     url: https://github.com/007krcs/tekivex-ui/blob/master/docs/GOOD-FIRST-ISSUES.md

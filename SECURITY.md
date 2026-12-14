@@ -22,8 +22,17 @@ Pro-tier customers: see SLA terms in your contract.
 
 **Do not open a public GitHub issue.** Disclose privately:
 
-- **Email:** `novaai0401@gmail.com` (PGP key: [link when live])
-- **GitHub Security Advisories:** <https://github.com/007krcs/tekivex-ui/security/advisories/new>
+- **GitHub private vulnerability report (preferred):** <https://github.com/novaai0401-ui/tekivex-ui/security/advisories/new>.
+  The report is visible only to you and the maintainers, and becomes the draft advisory and CVE request.
+- **Email:** `novaai0401@gmail.com`.
+
+**Encrypted email.** We have not published a PGP key yet, so plain email is not
+end-to-end encrypted. For anything sensitive, use the GitHub form above, or send
+a short email asking for a private advisory to be opened for you. When a key is
+published it will be served at <https://www.tekivex.com/ui/.well-known/pgp-key.txt>,
+listed as `Encryption:` in security.txt, and its fingerprint printed here;
+`npm run verify:pgp` fails CI if those three ever disagree
+([runbook](./docs/runbooks/pgp-key.md)).
 
 The same channels are advertised machine-readably per [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116):
 
@@ -49,7 +58,7 @@ Include:
 ## Embargo process
 
 1. Acknowledge receipt within the SLA window
-2. Assign a CVE ID via [GitHub / MITRE]
+2. Request a CVE ID through the GitHub Security Advisory (GitHub is a CNA)
 3. Build + verify fix on a private branch
 4. Notify Pro + Enterprise customers with advisory (embargo window: 30 days default, extendable by reporter request)
 5. Public release + advisory + credit
