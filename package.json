@@ -17,7 +17,16 @@
         "default": "./dist/index.cjs"
       }
     },
-    "./styles": "./dist/tekivex-ui.css",
+    "./styles": {
+      "import": {
+        "types": "./dist/styles.d.ts",
+        "default": "./dist/tekivex-ui.css"
+      },
+      "require": {
+        "types": "./dist/styles.d.cts",
+        "default": "./dist/tekivex-ui.css"
+      }
+    },
     "./themes": {
       "import": {
         "types": "./dist/themes.d.ts",
@@ -184,7 +193,7 @@
     "typecheck:tests": "tsc --noEmit -p tsconfig.tests.json",
     "mcp:catalog": "node scripts/generate-mcp-catalog.mjs",
     "check:exports": "publint",
-    "check:types": "attw --pack . --profile node16 --exclude-entrypoints styles",
+    "check:types": "attw --pack . --profile node16",
     "check:pack": "npm run check:exports && npm run check:types",
     "book:coverage": "node scripts/check-story-coverage.mjs",
     "test:browser": "playwright test -c playwright.browser.config.ts",

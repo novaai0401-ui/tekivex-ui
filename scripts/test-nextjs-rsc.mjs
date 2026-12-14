@@ -198,7 +198,7 @@ export function ClientCard() {
     <TkxCard variant="elevated" style={{ marginTop: 16 }}>
       <h2>Hello from a client component</h2>
       <p>Both the server and client boundaries import tekivex-ui without errors.</p>
-      <TkxBadge variant="solid" colorScheme="success">v3.18+ compatible</TkxBadge>
+      <TkxBadge variant="success">v3.18+ compatible</TkxBadge>
       <TkxButton disabled style={{ marginLeft: 8 }}>Native disabled prop</TkxButton>
     </TkxCard>
   );
