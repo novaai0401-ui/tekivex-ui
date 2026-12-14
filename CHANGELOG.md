@@ -8,8 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+- **Agent tool calls are validated by default.** When a tool has no `parse`, `Agent` now checks the model's input against the tool's `inputSchema` before `execute`; invalid input becomes a `tool_error` (`ToolInputValidationError`). Opt out with `validateToolInput: false` or supply your own validator. *Behaviour change:* tools whose schema is stricter than the input they actually accept will now see errors — loosen the schema or add `parse`.
+- **Approval boundary for side-effecting tools.** New `Tool.requiresApproval` and `AgentOptions.authorize` policy hook. Tools marked `requiresApproval` are refused unless the policy allows the call. `ToolContext.toolCallId` is now passed to `execute` for idempotency keys. `cancellable()` preserves `requiresApproval`.
+- SECURITY.md supported-versions table updated to the 4.x release train; threat model gains T16–T17 (agent runtime).
 - **`TkxAgentMessage` image source policy.** Image blocks used to render any URL straight into `<img>`, so a model or injected content could make the user's browser contact any host (a tracking pixel). Now inline base64 raster images and relative URLs render. Absolute URLs render only if their origin is in the new `imagePolicy.allowedOrigins`. Other `http(s)` images show a "Load image from host" button (`remoteImages: 'click-to-load'`, the default) or are refused (`'block'`). Non-http schemes and non-raster inline types are blocked. `imagePolicy.rewrite` can route URLs through your own proxy. Every image now has `referrerPolicy="no-referrer"`. New export: `resolveAgentImage`.
 - *Behaviour change:* remote images no longer load automatically. Add trusted origins to `allowedOrigins` to keep the old behaviour for them. A message containing a click-to-load image renders a stateful component, so render it inside a client component when using React Server Components.
+
+### Fixed
+- **React 18:** `inert` was silently dropped on React 18 (it only understands the string form), leaving collapsed `TkxAccordion` panels and hidden `TkxCarousel` slides in the tab order. Now rendered correctly on React 18 and 19.
+- **React 18 types:** `TkxColorPicker` failed `tsc` against `@types/react@18`.
+- **Firefox:** `TkxBadge` text could fall to 2.6–3.4:1 contrast. Its black/white text was chosen only by a CSS relative-colour expression, which Firefox did not apply, so badges kept the inherited text colour. `ThemeProvider` now publishes `--tkx-on-<token>` (black or white, decided in JS from the theme's hex), and the badge reads that first. The CSS expression remains the fallback when no provider is mounted. New export: `onColorVars(theme)`. Found by the new Firefox axe run in CI.
+- `TkxLiveMetrics`: clickable metric cards (`role="button"`) now activate with Enter and Space, not only the mouse.
+
+### CI
+- The React 18 test leg was running React 19 (the lockfile version); each leg now installs and asserts its React version. Typecheck and tests pass on both.
+- Accessibility job now also runs the strict WAI-ARIA sweep (`npm run aria:check`), and a new job runs the existing axe-core + keyboard browser suite (`tests/browser`) in Chromium, Firefox and WebKit.
+- `workflow_dispatch` added to the main CI workflow.
 
 ## [4.7.1] — 2026-10-22
 

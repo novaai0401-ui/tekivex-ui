@@ -1,7 +1,11 @@
 # TekiVex UI — Security Threat Model
 
-**Version:** v3.0.3
-**Last updated:** 2026-04-27
+**Version:** v4.7 (T16–T17 added; T1–T15 carried over from v3.0.3)
+**Last updated:** 2026-12-14
+
+> **Review status:** threats T1–T15 and the component matrix were written
+> against v2.6 / v3.0.3 and have not yet been re-reviewed in full against the
+> v4 component set. T16–T17 cover the agent runtime (`tekivex-ui/agent`).
 **Audience:** Security engineers, enterprise architects, procurement teams, auditors.
 
 ---
@@ -33,6 +37,8 @@ No other major React UI library (MUI, Ant Design, Chakra, Mantine, Radix, HeroUI
 | T13 | `innerHTML` assignment bypassing sanitization | Injection | CWE-79 | `installTrustedTypes` registers a "tkx" Trusted Types policy |
 | T14 | Stale / tampered client config | Integrity | CWE-1104 | `deepFreeze` |
 | T15 | Source-code theft / IP leakage via npm tarball | IP | — | No `src/` in tarball, terser toplevel+property mangle, no sourcemaps, no d.ts comments, anonymous chunk filenames |
+| T16 | Model-generated tool input reaching side-effecting tools unchecked (prompt injection → unintended action) | Injection / Excessive agency | OWASP LLM01, LLM06; CWE-20 | `Agent` validates input against each tool's `inputSchema` when the tool has no `parse` (`validateToolInput`); tools marked `requiresApproval` are refused unless the agent's `authorize` policy allows the call |
+| T17 | Sensitive data or injected instructions passing through agent messages | Data Exposure / Injection | OWASP LLM01, LLM02 | `guardrails` middleware: heuristic PII redaction and injection tripwires on user text. **Heuristic only** — does not inspect tool results or retrieved documents, and is not comprehensive prompt-injection protection |
 
 ---
 
@@ -348,6 +354,7 @@ Coordinated disclosure is the only path. We do not pay bounties yet but we will 
 
 ## Changelog
 
+- **v4.7 (2026-12-14)** — Added T16 (agent tool-call validation + authorization: `validateToolInput`, `Tool.requiresApproval`, `AgentOptions.authorize`) and T17 (scope of agent guardrails). Supported-versions table in SECURITY.md brought in line with the 4.x release train.
 - **v2.6.0 (2026-04-22)** — Expanded SecurityCore: added `sanitizeHTML`, `sanitizeCSS`, `sanitizeJSON`, `sanitizeUnicode`, `sanitizeHref`, `isSafeAttrName`, `buildTkxCSP`, `installTrustedTypes`, `isFramed`, `installFrameBuster`, `createRateLimiter`, `sniffMimeType`, `scrubPII`, `deepFreeze`. Clickjacking defense wired into TkxModal and TkxDrawer. TkxFileUpload magic-byte verification. TkxInput Unicode sanitization. 87 new test cases.
 - **v2.5.16 (2026-04-22)** — IP protection hardening: removed `src/` from tarball, terser mangling, no sourcemaps.
 - **v2.5.x** — Base `sanitizeString`, `sanitizeProps`, `validateProps`, audit trail.
