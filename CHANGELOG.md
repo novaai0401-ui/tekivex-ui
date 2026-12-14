@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **React 18:** `inert` was silently dropped on React 18 (it only understands the string form), leaving collapsed `TkxAccordion` panels and hidden `TkxCarousel` slides in the tab order. Now rendered correctly on React 18 and 19.
 - **React 18 types:** `TkxColorPicker` failed `tsc` against `@types/react@18`.
+- **Firefox:** `TkxBadge` text could fall to 2.6–3.4:1 contrast. Its black/white text was chosen only by a CSS relative-colour expression, which Firefox did not apply, so badges kept the inherited text colour. `ThemeProvider` now publishes `--tkx-on-<token>` (black or white, decided in JS from the theme's hex), and the badge reads that first. The CSS expression remains the fallback when no provider is mounted. New export: `onColorVars(theme)`. Found by the new Firefox axe run in CI.
 - `TkxLiveMetrics`: clickable metric cards (`role="button"`) now activate with Enter and Space, not only the mouse.
 
 ### CI
