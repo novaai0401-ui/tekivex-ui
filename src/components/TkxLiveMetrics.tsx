@@ -6,6 +6,7 @@ import {
   useRef,
   createElement,
   type CSSProperties,
+  type KeyboardEvent,
 } from 'react';
 import { useTheme } from '../themes';
 import { sanitizeString } from '../engine/security';
@@ -243,6 +244,24 @@ function MetricCard({ metric, animate, onMetricClick, theme }: MetricCardProps) 
       onClick: onMetricClick ? () => onMetricClick(metric) : undefined,
       role: onMetricClick ? 'button' : undefined,
       tabIndex: onMetricClick ? 0 : undefined,
+      // role="button" must also activate from the keyboard (WAI-ARIA APG):
+      // Enter on keydown, Space on keyup so a held Space doesn't repeat.
+      onKeyDown: onMetricClick
+        ? (e: KeyboardEvent<HTMLDivElement>) => {
+            if (e.target !== e.currentTarget) return;
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              onMetricClick(metric);
+            } else if (e.key === ' ') {
+              e.preventDefault();
+            }
+          }
+        : undefined,
+      onKeyUp: onMetricClick
+        ? (e: KeyboardEvent<HTMLDivElement>) => {
+            if (e.target === e.currentTarget && e.key === ' ') onMetricClick(metric);
+          }
+        : undefined,
     },
     // Shimmer overlay
     shimmer && createElement('div', { style: shimmerOverlay }),

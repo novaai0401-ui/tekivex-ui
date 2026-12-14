@@ -7,6 +7,7 @@ on:
     branches: [master, main]
   release:
     types: [created]
+  workflow_dispatch:
 
 jobs:
   lint:
@@ -35,11 +36,20 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
+      # The lockfile pins React 19, so every matrix leg must install its own
+      # version explicitly — otherwise the "18" leg silently tests React 19.
       - name: Install React ${{ matrix.react-version }}
         run: |
-          if [ "${{ matrix.react-version }}" = "19" ]; then
-            npm install --save-dev react@19 react-dom@19
-          fi
+          npm install --no-save \
+            react@${{ matrix.react-version }} \
+            react-dom@${{ matrix.react-version }} \
+            @types/react@${{ matrix.react-version }} \
+            @types/react-dom@${{ matrix.react-version }}
+      - name: Assert React version
+        run: |
+          actual=$(node -p "require('react/package.json').version")
+          echo "react@$actual"
+          case "$actual" in ${{ matrix.react-version }}.*) ;; *) echo "expected React ${{ matrix.react-version }}"; exit 1;; esac
       - run: npm run test:coverage
       - name: Upload coverage
         uses: actions/upload-artifact@v4
@@ -57,8 +67,36 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
-      - run: node scripts/a11y-audit.mjs
+      - name: Theme contrast (palette pairs)
+        run: node scripts/a11y-audit.mjs
+      - name: WAI-ARIA conformance sweep (strict, all component tests)
+        run: npm run aria:check
       - run: node scripts/css-build.mjs
+
+  a11y-browser:
+    name: 3b. Accessibility (real browsers — axe + keyboard)
+    # Pinned: Playwright 1.59 cannot install browsers or their system deps on
+    # ubuntu-latest (26.04). Move to ubuntu-latest once Playwright supports it.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test -c playwright.browser.config.ts --project=${{ matrix.browser }} --trace off
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-browser-${{ matrix.browser }}
+          path: playwright-report/browser/
 
   security:
     name: 4. Security Scan
@@ -76,7 +114,7 @@ jobs:
   build:
     name: 5. Build
     runs-on: ubuntu-latest
-    needs: [lint, test, a11y, security]
+    needs: [lint, test, a11y, a11y-browser, security]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -350,8 +350,51 @@ redactPII('PAN ABCPE1234F');  // 'PAN [REDACTED:PAN]'
 ```
 
 These are pattern heuristics that reduce accidental disclosure. They are not a
-DLP system: they miss PII written in words, split across messages, or inside
-tool results and retrieved documents.
+DLP system or complete prompt-injection protection: they miss PII written in
+words or split across messages, and they do not inspect tool results or
+retrieved documents. The hard boundary for side effects is tool validation and
+authorization (below).
+
+### Tool input validation and approval
+
+When a tool has no `parse`, the agent validates the model's input against the
+tool's `inputSchema` before calling `execute` (built-in checker covering
+`type`, `properties`, `required`, `additionalProperties`, `items`, `enum`,
+`const`, length / range / pattern limits). Invalid input becomes a
+`tool_error` (`ToolInputValidationError`) that the model sees and can correct.
+
+Mark side-effecting tools `requiresApproval: true`. They are **refused** unless
+the agent has an `authorize` policy that returns `{ allowed: true }`; the policy
+runs for every tool call and can wait on a person:
+
+```ts
+const deleteRecords = defineTool({
+  name: 'delete_records',
+  description: 'Delete customer records by id',
+  inputSchema: {
+    type: 'object',
+    properties: { ids: { type: 'array', items: { type: 'string' }, maxItems: 50 } },
+    required: ['ids'],
+    additionalProperties: false,
+  },
+  requiresApproval: true,
+  execute: async ({ ids }, { toolCallId }) => api.delete(ids, { idempotencyKey: toolCallId }),
+});
+
+const agent = createAgent({
+  provider, model, tools: [deleteRecords],
+  authorize: async ({ tool, input }) => {
+    if (!tool.requiresApproval) return { allowed: true };
+    if (!currentUser.can('records:delete')) return { allowed: false, reason: 'Not permitted' };
+    const ok = await confirmDialog(`Run ${tool.name}?`, input); // your UI
+    return ok ? { allowed: true } : { allowed: false, reason: 'User declined' };
+  },
+});
+```
+
+A denial or a throwing policy surfaces as `tool_error` (`ToolDeniedError`).
+Pass `validateToolInput: yourValidator` (e.g. Ajv) for full JSON Schema, or
+`validateToolInput: false` to opt out.
 
 ## 12 · Deep research
 

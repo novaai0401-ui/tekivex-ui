@@ -429,7 +429,7 @@ export function TkxColorPicker({
 }: TkxColorPickerProps) {
   const theme = useTheme();
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   // Dialog focus management (WAI-ARIA APG): while open, move focus into the
   // popover (first focusable control — the hex input), trap Tab/Shift+Tab

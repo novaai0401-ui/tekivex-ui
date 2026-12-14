@@ -14,6 +14,7 @@ import {
 import { useTheme } from '../themes';
 import { tkx, cx } from '../engine/tkx';
 import { useReducedMotion } from '../hooks';
+import { inertProps } from '../a11y/inert';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -450,7 +451,7 @@ export function TkxCarousel({
                   // buttons) in the tab order — axe "aria-hidden-focus"
                   // (WCAG 4.1.2). `inert` removes hidden/cloned slides from
                   // both the tab order and the accessibility tree.
-                  inert={isHidden || undefined}
+                  {...inertProps(isHidden)}
                 >
                   {slide.content}
                 </div>

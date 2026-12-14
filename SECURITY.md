@@ -4,11 +4,16 @@ We take security seriously. tekivex-ui ships a dedicated security kernel (`@teki
 
 ## Supported versions
 
-| Version   | Supported          |
-| --------- | ------------------ |
-| 2.6.x     | ✅ active           |
-| 2.5.x     | ✅ security fixes   |
-| ≤ 2.4.x   | ❌ upgrade required |
+| Version   | Supported                                   |
+| --------- | ------------------------------------------- |
+| 4.x       | ✅ active (latest: 4.7.x)                    |
+| 3.x       | ✅ security fixes only, until 2027-01-10     |
+| ≤ 2.x     | ❌ upgrade required                          |
+
+Backport policy is defined in [VERSIONING.md](./VERSIONING.md#security-backports):
+the current major always, the previous major for 6 months after the next
+major's release (4.0.0 shipped 2026-07-10). Keep this table in step with
+`package.json` on every major release.
 
 Pro-tier customers: see SLA terms in your contract.
 
@@ -27,7 +32,7 @@ The same channels are advertised machine-readably per [RFC 9116](https://www.rfc
 Regenerate the SBOM locally with `npm run sbom:generate`.
 
 Include:
-- Affected package and version (`tekivex-ui@2.6.0`, `@tekivex/security-core@0.1.0`, etc.)
+- Affected package and version (`tekivex-ui@4.7.1`, `tekivex-security-core@0.1.2`, etc.)
 - Proof-of-concept or reproduction steps
 - Your assessment of impact
 - Whether you want credit in the advisory

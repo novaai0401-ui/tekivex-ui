@@ -9,7 +9,12 @@ import type { AgentEvent } from './events';
 import { InMemoryStore, type Memory } from './Memory';
 import type { Middleware } from './Middleware';
 import type { ChatOptions, Provider, ToolDefinition } from './Provider';
-import type { Tool } from './Tool';
+import { ToolDeniedError, type Tool, type ToolAuthorizer } from './Tool';
+import {
+  ToolInputValidationError,
+  validateToolInput,
+  type ToolInputValidator,
+} from './validateInput';
 import type { ContentBlock, StopReason } from './types';
 
 export interface AgentOptions {
@@ -22,6 +27,17 @@ export interface AgentOptions {
   maxSteps?: number;
   maxTokens?: number;
   temperature?: number;
+  /**
+   * Validates tool input against the tool's `inputSchema` when the tool has no
+   * `parse`. Defaults to a built-in JSON Schema subset checker; pass your own
+   * (e.g. Ajv) for full JSON Schema, or `false` to turn validation off.
+   */
+  validateToolInput?: ToolInputValidator | false;
+  /**
+   * Policy consulted before every tool call. Tools marked `requiresApproval`
+   * are refused when no policy is given.
+   */
+  authorize?: ToolAuthorizer;
 }
 
 export interface AgentRunInput {
@@ -157,10 +173,19 @@ export class Agent {
           continue;
         }
         try {
-          const parsed = tool.parse ? tool.parse(input) : input;
+          const parsed = this.prepareInput(tool, input);
+          const messages = await Promise.resolve(this.memory.all());
+          await this.authorizeCall({
+            id,
+            tool,
+            input: parsed,
+            messages,
+            signal: runInput.signal,
+          });
           const output = await tool.execute(parsed, {
             signal: runInput.signal,
-            messages: await Promise.resolve(this.memory.all()),
+            messages,
+            toolCallId: id,
           });
           const resultEvent: AgentEvent = { type: 'tool_result', id, name, output };
           yield resultEvent;
@@ -187,6 +212,44 @@ export class Agent {
     }
 
     yield { type: 'done', reason: 'max_tokens' };
+  }
+
+  private prepareInput(tool: Tool, input: unknown): unknown {
+    if (tool.parse) return tool.parse(input);
+    const validator =
+      this.opts.validateToolInput === undefined
+        ? validateToolInput
+        : this.opts.validateToolInput;
+    if (validator) {
+      const result = validator(tool.inputSchema, input);
+      if (!result.ok) throw new ToolInputValidationError(tool.name, result.errors);
+    }
+    return input;
+  }
+
+  private async authorizeCall(
+    call: Parameters<ToolAuthorizer>[0],
+  ): Promise<void> {
+    const { authorize } = this.opts;
+    if (!authorize) {
+      if (call.tool.requiresApproval) {
+        throw new ToolDeniedError(
+          call.tool.name,
+          `Tool '${call.tool.name}' requires approval and no authorize policy is configured`,
+        );
+      }
+      return;
+    }
+    let decision;
+    try {
+      decision = await authorize(call);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new ToolDeniedError(call.tool.name, `Authorization failed: ${msg}`);
+    }
+    if (!decision || decision.allowed !== true) {
+      throw new ToolDeniedError(call.tool.name, decision?.reason);
+    }
   }
 }
 

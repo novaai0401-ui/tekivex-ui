@@ -10,8 +10,16 @@ const HEX_RE = /^#[0-9a-fA-F]{6}$|^#[0-9a-fA-F]{3}$/;
  * in JS; a `var()` reference is decided by CSS (relative colour syntax,
  * WCAG luminance threshold L = 0.179), which also tracks live theme changes.
  */
-function contrastForeground(bg: string): string {
+function contrastForeground(bg: string, token?: string): string {
   if (HEX_RE.test(bg.trim())) return getAccessibleForeground(bg);
+  const css = cssContrastExpression(bg);
+  // ThemeProvider publishes `--tkx-on-<token>` (black/white decided in JS from
+  // the real hex). Prefer it: the relative-colour expression below is only a
+  // provider-less fallback and is not applied by every browser (Firefox).
+  return token ? `var(--tkx-on-${token}, ${css})` : css;
+}
+
+function cssContrastExpression(bg: string): string {
   const lum = `(0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2))`;
   const ch = `clamp(0, (0.179 - ${lum}) * 100000, 255)`;
   return `rgb(from ${bg} ${ch} ${ch} ${ch})`;
@@ -40,6 +48,10 @@ const DOT_SIZE: Record<BadgeSize, string> = { sm: 'size-[6px]', md: 'size-2', lg
 export const TkxBadge = forwardRef<HTMLSpanElement, TkxBadgeProps>(
   ({ variant = 'default', size = 'md', dot = false, pulse = false, outlined = false, children, className, style, ...rest }, ref) => {
 
+    const tokenMap: Record<BadgeVariant, string> = {
+      default: 'border', primary: 'primary', secondary: 'secondary',
+      danger: 'danger', warning: 'warning', success: 'success', info: 'info',
+    };
     const colorMap: Record<BadgeVariant, string> = {
       default: cssTokens.border, primary: cssTokens.primary, secondary: cssTokens.secondary,
       danger: cssTokens.danger, warning: cssTokens.warning, success: cssTokens.success, info: cssTokens.info,
@@ -50,7 +62,7 @@ export const TkxBadge = forwardRef<HTMLSpanElement, TkxBadgeProps>(
     // (it decoded as black → white text on every variant: 1.42:1 on the light
     // border token, 2.37:1 on the light warning token). Let CSS pick black or
     // white from the resolved token's luminance instead.
-    const textColor = contrastForeground(bgColor);
+    const textColor = contrastForeground(bgColor, colorMap[variant] ? tokenMap[variant] : undefined);
 
     const safeChildren = typeof children === 'string' ? sanitizeString(children) : children;
 
