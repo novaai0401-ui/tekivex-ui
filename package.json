@@ -172,6 +172,8 @@
     "figma:build": "node packages/figma-kit/scripts/export-tokens.mjs && node packages/figma-kit/scripts/build-variant-catalog.mjs",
     "verify:zero-deps": "node scripts/verify-zero-deps.mjs",
     "bundle:report": "node scripts/bundle-report.mjs",
+    "size:check": "node scripts/check-bundle-budgets.mjs",
+    "size:update": "node scripts/check-bundle-budgets.mjs --update",
     "i18n:audit": "node scripts/i18n-audit.mjs",
     "dev:demo": "vite --config ./demo/vite.config.ts",
     "test:visual": "playwright test",

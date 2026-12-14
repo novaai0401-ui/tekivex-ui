@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TkxLiveMetrics`: clickable metric cards (`role="button"`) now activate with Enter and Space, not only the mouse.
 
 ### CI
+- **Bundle size budgets.** `bundle-budgets.json` sets a gzip budget for every file in `exports` (ESM, CJS and CSS) and for seven consumer scenarios, such as an app importing only `TkxButton`, bundled from `dist/` with Vite and peer dependencies left external. The build job runs `npm run size:check` and fails if a file or scenario goes over its budget, if an exported file has no budget, or if a budget is left for a file that is no longer exported. Results go to the job summary. `npm run size:update` resets every budget to the current size plus 5%. A test checks that the budget file matches `exports` without needing a build.
 - The React 18 test leg was running React 19 (the lockfile version); each leg now installs and asserts its React version. Typecheck and tests pass on both.
 - Accessibility job now also runs the strict WAI-ARIA sweep (`npm run aria:check`), and a new job runs the existing axe-core + keyboard browser suite (`tests/browser`) in Chromium, Firefox and WebKit.
 - `workflow_dispatch` added to the main CI workflow.
