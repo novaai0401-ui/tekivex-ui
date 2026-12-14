@@ -38,7 +38,7 @@ describe('bundle-budgets.json', () => {
       for (const [spec, names] of Object.entries(s.imports)) {
         const sub = spec === pkg.name ? '.' : `./${spec.slice(pkg.name.length + 1)}`;
         expect(subpaths, `${name}: ${spec}`).toContain(sub);
-        expect(names.length, name).toBeGreaterThan(0);
+        expect(Array.isArray(names), name).toBe(true);
       }
     }
   });

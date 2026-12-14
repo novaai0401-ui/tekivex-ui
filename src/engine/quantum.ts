@@ -74,7 +74,7 @@ export class LRUCache<K, V> {
 
 // ── Memoization via global LRU cache ────────────────────────────────────────
 
-const globalCache = new LRUCache<string, unknown>(512);
+const globalCache = /*#__PURE__*/ new LRUCache<string, unknown>(512);
 
 export function memoize<T>(key: string, fn: () => T): T {
   const cached = globalCache.get(key);
