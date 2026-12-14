@@ -81,6 +81,11 @@ if (!distExists) {
     (name) =>
       !name.startsWith('.') &&
       !name.startsWith('/') &&
+      // The package's own name is not a dependency. It appears in dist/ inside
+      // code-generation templates (e.g. "import { TkxForm } from 'tekivex-ui'"
+      // emitted by the form/theme generators and the MCP server).
+      name !== pkg.name &&
+      !name.startsWith(`${pkg.name}/`) &&
       !peerNames.has(name) &&
       !NODE_BUILTINS.has(name) &&
       // strip the subpath: 'react/jsx-runtime' → 'react'

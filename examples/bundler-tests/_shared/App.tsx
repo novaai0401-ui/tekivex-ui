@@ -25,7 +25,7 @@ import {
 function Inner() {
   const [name, setName] = useState('');
   const [open, setOpen] = useState(false);
-  const toast = useToast();
+  const { toast } = useToast();
 
   return (
     <div style={{ padding: 24, maxWidth: 720, margin: '0 auto' }}>
@@ -46,7 +46,7 @@ function Inner() {
             onChange={(e) => setName((e.target as HTMLInputElement).value)}
           />
           <div style={{ height: 12 }} />
-          <TkxButton variant="primary" onClick={() => setOpen(true)}>
+          <TkxButton variant="solid" colorScheme="primary" onClick={() => setOpen(true)}>
             Open modal
           </TkxButton>{' '}
           <TkxButton
@@ -58,7 +58,7 @@ function Inner() {
           <TkxDivider />
           <TkxMarkdown source={`Hello, **${name || 'world'}**!`} />
           <p style={{ fontSize: 12, opacity: 0.7 }}>
-            sanitizeHref test: <a href={sanitizeHref('javascript:alert(1)')}>blocked</a>
+            sanitizeHref test: <a href={sanitizeHref('javascript:alert(1)') ?? undefined}>blocked</a>
           </p>
         </TkxCardBody>
       </TkxCard>
