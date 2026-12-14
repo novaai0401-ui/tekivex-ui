@@ -55,8 +55,8 @@ with tabs and a modal, and a data table with filters and pagination.
 - Repository access; every component has a test file the auditor can read.
 - `docs/a11y-screen-reader-matrix.md`: our own 470-cell internal matrix, so
   the vendor starts from our claims and tries to break them.
-- `docs/A11Y-AUDIT.md`: the internal APG audit with the 35 findings and fixes,
-  so the vendor can verify the fixes rather than rediscover the issues.
+- `docs/A11Y-AUDIT.md`: the internal APG audit with the 35 findings and fixes
+  (its Status table maps each finding to the release and regression test), so the vendor can verify the fixes rather than rediscover the issues.
 - A maintainer on call for the engagement window with a sub-24-hour response
   cadence.
 

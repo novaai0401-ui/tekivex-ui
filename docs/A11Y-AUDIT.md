@@ -5,16 +5,71 @@ Authoring Practices (APG) pattern. 5 review agents proposed findings; each was t
 independently verified against the current source (default verdict: refuted). Only
 **confirmed** defects are listed. Result: **35 confirmed** (4 high, 26 medium, 5 low).
 
-This is why the unqualified "WCAG 2.1 AAA" claim is being walked back to an honest
-baseline until these are cleared. Fixed items are struck through as cycles land.
+This audit is why the unqualified "WCAG 2.1 AAA" claim was walked back to an
+honest baseline (WCAG 2.1 AA, with AAA as a tracked aspiration).
+
+## Status
+
+**This section is the authoritative status of the audit.** Other documents
+(README, COMPETITIVE-ANALYSIS, the audit RFP, the demo site) summarise it; `tests/a11y-audit-status.test.ts` fails CI if this table loses a
+finding, names a regression test that does not exist, or if another document
+claims a status this table does not support.
+
+**35 of 35 findings fixed** (4 high, 26 medium, 5 low) across v3.29.0–v3.32.0,
+nothing deferred. The detailed findings below are kept as originally reported;
+IDs are tier + number (H1 = HIGH #1).
+
+| ID | Finding | Status | Fixed in | Regression test |
+|---|---|---|---|---|
+| H1 | TkxDropdown — menu-button keyboard support | Fixed | v3.29.0 | `tests/a11y-high-fixes.test.tsx` › `promotes a NON-interactive trigger to a focusable button and opens on Enter` |
+| H2 | TkxMenu — `aria-activedescendant` | Fixed | v3.29.0 | `tests/a11y-high-fixes.test.tsx` › `TkxMenu exposes the active item via aria-activedescendant on ArrowDown` |
+| H3 | TkxCascader — keyboard-operable tree | Fixed | v3.29.0 | `tests/a11y-high-fixes.test.tsx` › `TkxCascader treeitems are focusable and select on Enter` |
+| H4 | TkxCarousel — pause control (WCAG 2.2.2) | Fixed | v3.29.0 | `tests/a11y-high-fixes.test.tsx` › `TkxCarousel renders a keyboard-accessible pause toggle when autoPlay is on` |
+| M1 | TkxSelect — tag remove / clear all not nested in the trigger | Fixed | v3.30.0 | `tests/TkxSelect.test.tsx` › `tag remove and clear-all are real buttons, not nested inside another interactive element` |
+| M2 | TkxDropdown — no `aria-selected` on menuitems | Fixed | v3.30.0 | `tests/TkxDropdown.test.tsx` › `never emits aria-selected; action-only menus keep plain menuitem role` |
+| M3 | TkxSelect — searchable combobox contract on the input | Fixed | v3.30.0 | `tests/TkxSelect.test.tsx` › `searchable: search input owns the combobox contract and aria-activedescendant follows ArrowDown` |
+| M4 | TkxCommandPalette — focus trap | Fixed | v3.30.0 | `tests/TkxCommandPalette.test.tsx` › `Tab keeps focus inside the dialog` |
+| M5 | TkxCommandPalette — focus restore | Fixed | v3.30.0 | `tests/TkxCommandPalette.test.tsx` › `restores focus to the opener when closed via Escape` |
+| M6 | TkxCascader — combobox↔tree wiring and tree structure | Fixed | v3.30.0 + v3.32.0 | `tests/TkxCascader.test.tsx` › `expanded parent owns its child column group via aria-owns` |
+| M7 | TkxAccordion — collapsed panel hidden from AT | Fixed | v3.30.0 | `tests/TkxAccordion.test.tsx` › `hides collapsed panel content from AT and tab order` |
+| M8 | TkxStepper — clickable steps are buttons | Fixed | v3.30.0 | `tests/TkxStepper.test.tsx` › `exposes clickable steps as focusable buttons and activates on Enter/Space` |
+| M9 | TkxTabs — arrow keys without `tabCount` | Fixed | v3.30.0 | `tests/TkxTabs.test.tsx` › `ArrowRight moves to the next tab WITHOUT a tabCount prop` |
+| M10 | TkxTabs — arrow keys skip disabled tabs | Fixed | v3.30.0 | `tests/TkxTabs.test.tsx` › `ArrowRight skips a disabled tab` |
+| M11 | TkxSpeedDial — focus returns to the FAB | Fixed | v3.30.0 | `tests/TkxSpeedDial.test.tsx` › `returns focus to the FAB when closing while focus is inside the dial` |
+| M12 | TkxPopover — trigger is a real control | Fixed | v3.30.0 | `tests/TkxPopover.test.tsx` › `promotes a NON-interactive trigger to a focusable button and opens on Enter` |
+| M13 | TkxSpeedDial — `aria-controls` resolves to the rendered menu | Fixed | v3.30.0 | `tests/TkxSpeedDial.test.tsx` › `FAB aria-controls resolves to the rendered, visible actions menu` |
+| M14 | TkxDatePicker — dialog wiring, one tab stop in the grid | Fixed | v3.30.0 | `tests/TkxDatePicker.test.tsx` › `exactly one day cell is in the Tab order (roving tabindex)` |
+| M15 | TkxDatePicker — arrow keys move DOM focus | Fixed | v3.30.0 | `tests/TkxDatePicker.test.tsx` › `Arrow keys move DOM focus between day cells (roving tabindex follows)` |
+| M16 | TkxDrawer — dialog always has a name | Fixed | v3.30.0 | `tests/TkxDrawer.test.tsx` › `has a default accessible name when no title is provided` |
+| M17 | TkxColorPicker — dialog focus management | Fixed | v3.30.0 | `tests/TkxColorPicker.test.tsx` › `traps Tab within the dialog (wraps from last to first)` |
+| M18 | TkxColorPicker — keyboard sliders | Fixed | v3.30.0 | `tests/TkxColorPicker.test.tsx` › `exposes sat/bright, hue, and alpha tracks as focusable ARIA sliders` |
+| M19 | TkxRating — active radio exposed | Fixed | v3.30.0 | `tests/TkxRating.test.tsx` › `exposes the active radio via aria-activedescendant as arrow keys change the value` |
+| M20 | TkxMentions — active option exposed | Fixed | v3.30.0 | `tests/TkxMentions.test.tsx` › `exposes the active option via aria-activedescendant and follows arrow keys` |
+| M21 | TkxSlider — `aria-valuetext` from `formatValue` | Fixed | v3.30.0 | `tests/TkxSlider.test.tsx` › `sets aria-valuetext from formatValue when provided` |
+| M22 | TkxDataGrid — grid keyboard model | Fixed | v3.30.0 + v3.32.0 | `tests/TkxDataGrid.test.tsx` › `roving tabindex: exactly one cell has tabIndex=0 (initially the first)` |
+| M23 | TkxCarousel — hidden slides are inert | Fixed | v3.30.0 | `tests/TkxCarousel.test.tsx` › `marks non-current slides inert as well as aria-hidden` |
+| M24 | TkxCarousel — thumbnails are not a fake tablist | Fixed | v3.30.0 | `tests/TkxCarousel.test.tsx` › `thumbnail strip is a plain button group with aria-current, not a tablist` |
+| M25 | TkxTable — `aria-rowcount` in virtual mode | Fixed | v3.30.0 | `tests/TkxTable.test.tsx` › `virtual mode sets aria-rowcount to the FULL (unwindowed) row count` |
+| M26 | TkxTag — remove button not nested in the tag | Fixed | v3.30.0 | `tests/TkxTag.test.tsx` › `clickable + onRemove renders two sibling controls, not nested` |
+| L1 | TkxCommandPalette — input accessible name | Fixed | v3.31.0 | `tests/a11y-low-fixes.test.tsx` › `TkxCommandPalette search input has an accessible name beyond placeholder` |
+| L2 | TkxAccordion — heading structure | Fixed | v3.31.0 | `tests/a11y-low-fixes.test.tsx` › `TkxAccordion wraps each trigger in a heading (default level 3)` |
+| L3 | TkxNumberInput — `role="spinbutton"` | Fixed | v3.31.0 | `tests/a11y-low-fixes.test.tsx` › `TkxNumberInput exposes a spinbutton with range semantics` |
+| L4 | TkxSlider — visible label names the thumb | Fixed | v3.31.0 | `tests/a11y-low-fixes.test.tsx` › `TkxSlider single thumb is named by the visible label via aria-labelledby` |
+| L5 | TkxField — no dangling `aria-describedby` | Fixed | v3.31.0 | `tests/a11y-low-fixes.test.tsx` › `TkxField drops the hint idref while an error is shown` |
+
+Scope: this is an internal audit. A third-party audit has not been done yet
+(see [`docs/audit/ACCESSIBILITY-AUDIT-RFP.md`](audit/ACCESSIBILITY-AUDIT-RFP.md)).
+Findings from later reviews that were not part of this audit are tracked as
+issues, not here.
+
 
 ## HIGH
 
 > **All 4 HIGH items fixed in v3.29.0** (Dropdown menu-button keyboard support,
 > Menu `aria-activedescendant`, Cascader keyboard operability, Carousel WCAG
 > 2.2.2 pause control), each with a regression test in
-> `tests/a11y-high-fixes.test.tsx`. The 26 medium were addressed in v3.30.0
-> (see the MEDIUM banner below for the two partial deferrals); the 5 low remain.
+> `tests/a11y-high-fixes.test.tsx`. See [Status](#status) for the medium
+> and low tiers.
 
 
 ### 1. TkxDropdown trigger wrapper
