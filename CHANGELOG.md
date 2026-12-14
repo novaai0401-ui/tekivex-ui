@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`TkxAgentMessage` image source policy.** Image blocks used to render any URL straight into `<img>`, so a model or injected content could make the user's browser contact any host (a tracking pixel). Now inline base64 raster images and relative URLs render. Absolute URLs render only if their origin is in the new `imagePolicy.allowedOrigins`. Other `http(s)` images show a "Load image from host" button (`remoteImages: 'click-to-load'`, the default) or are refused (`'block'`). Non-http schemes and non-raster inline types are blocked. `imagePolicy.rewrite` can route URLs through your own proxy. Every image now has `referrerPolicy="no-referrer"`. New export: `resolveAgentImage`.
 - *Behaviour change:* remote images no longer load automatically. Add trusted origins to `allowedOrigins` to keep the old behaviour for them. A message containing a click-to-load image renders a stateful component, so render it inside a client component when using React Server Components.
 
+### Performance
+- `TkxThemeBuilder` (`tekivex-ui/quantum`) no longer pulls the whole quantum engine into apps that use it. It went through the `QuantumAI` aggregate object, which references every engine class, so none of them could be tree-shaken. It now imports `optimizeThemeColors` and `qContrastRatio` directly: an app using `TkxThemeBuilder` from the published build is about 3.0 KB gzip smaller (20.1 → 17.1 KB). A test guards against components importing the aggregate again. `QuantumAI` is unchanged as a public export.
+
 ### Fixed
 - **React 18:** `inert` was silently dropped on React 18 (it only understands the string form), leaving collapsed `TkxAccordion` panels and hidden `TkxCarousel` slides in the tab order. Now rendered correctly on React 18 and 19.
 - **React 18 types:** `TkxColorPicker` failed `tsc` against `@types/react@18`.
