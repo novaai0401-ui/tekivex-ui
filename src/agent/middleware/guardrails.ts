@@ -223,7 +223,7 @@ export function createPiiRedactor(options: PiiRedactorOptions = {}): Guardrail {
  * emails, API keys and phone numbers from input and output.
  * Heuristic: it reduces accidental disclosure; it is not a DLP system.
  */
-export const piiRedactor: Guardrail = createPiiRedactor();
+export const piiRedactor: Guardrail = /*#__PURE__*/ createPiiRedactor();
 
 const INJECTION_TRIPWIRES = [
   /ignore (?:all )?previous instructions/i,
