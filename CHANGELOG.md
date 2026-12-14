@@ -50,6 +50,14 @@ Details for each are under Security below.
 - `TkxLiveMetrics`: clickable metric cards (`role="button"`) now activate with Enter and Space, not only the mouse.
 
 ### CI
+- **Consumer smoke tests.** A new workflow (`consumer-smoke.yml`) packs the tarball and installs it into three fresh apps: Vite + React 18, Vite + React 19, and Next.js App Router (React 19, no `transpilePackages`). Each run:
+  - checks there is one copy of React;
+  - type-checks against the matching `@types/react` (Vite apps; Next type-checks during `next build`);
+  - server-renders through the ESM and CJS entry points in plain Node (Vite apps);
+  - makes a production build and serves it;
+  - drives it in Chromium: click, type, open and Escape-close a dialog, with no console errors, failed requests or hydration warnings.
+  
+  `npm run test:consumer` runs it locally. It replaces `scripts/test-nextjs-rsc.mjs`, which only ran `next build`, on React 18, outside CI, and had gone stale. `npm run test:nextjs` now runs the Next.js case.
 - **Bundle size budgets.** `bundle-budgets.json` sets a gzip budget for every file in `exports` (ESM, CJS and CSS) and for seven consumer scenarios, such as an app importing only `TkxButton`, bundled from `dist/` with Vite and peer dependencies left external. The build job runs `npm run size:check` and fails if a file or scenario goes over its budget, if an exported file has no budget, or if a budget is left for a file that is no longer exported. Results go to the job summary. `npm run size:update` resets every budget to the current size plus 5%. A test checks that the budget file matches `exports` without needing a build.
 - The React 18 test leg was running React 19 (the lockfile version); each leg now installs and asserts its React version. Typecheck and tests pass on both.
 - Accessibility job now also runs the strict WAI-ARIA sweep (`npm run aria:check`), and a new job runs the existing axe-core + keyboard browser suite (`tests/browser`) in Chromium, Firefox and WebKit.
