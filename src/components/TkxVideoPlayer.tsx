@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTheme } from '../themes';
-import { sanitizeString } from '../engine/security';
+import { sanitizeHref, sanitizeString } from '../engine/security';
 import { useReducedMotion } from '../hooks';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -482,7 +482,7 @@ export function TkxVideoPlayer({
   // ── Source resolution ─────────────────────────────────────────────────────
 
   const sources = Array.isArray(src) ? src : [{ src, type: 'video/mp4' }];
-  const downloadSrc = Array.isArray(src) ? src[0].src : src;
+  const downloadSrc = sanitizeHref(Array.isArray(src) ? src[0]?.src : src);
 
   // ── Render ────────────────────────────────────────────────────────────────
 
@@ -971,7 +971,7 @@ export function TkxVideoPlayer({
             )}
 
             {/* Download */}
-            {allowDownload && (
+            {allowDownload && downloadSrc && (
               <a
                 href={downloadSrc}
                 download

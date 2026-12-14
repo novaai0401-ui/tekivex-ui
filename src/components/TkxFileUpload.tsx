@@ -12,6 +12,11 @@ import {
 } from 'react';
 import { useTheme } from '../themes';
 import { sanitizeString, sniffMimeType } from '../engine/security';
+
+/** Types sniffMimeType recognises by magic bytes; files claiming one must carry it. */
+const SIGNED_TYPES = new Set([
+  'image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/bmp', 'image/webp', 'application/pdf', 'application/zip',
+]);
 import { useReducedMotion } from '../hooks';
 import { tkx } from '../engine/tkx';
 
@@ -152,7 +157,14 @@ export function TkxFileUpload({
     if (entry.error) return;
     try {
       const sniffed = await sniffMimeType(entry.file);
-      if (sniffed && entry.file.type && !entry.file.type.startsWith(sniffed.split('/')[0])) {
+      const claimed = entry.file.type.toLowerCase();
+      // A type with a known signature must match it exactly: an .exe renamed
+      // to .png has no PNG signature, so it sniffs as null and is rejected.
+      // Other types (mp4, docx, …) are only checked for an obvious mismatch.
+      const forged = SIGNED_TYPES.has(claimed)
+        ? sniffed !== (claimed === 'image/jpg' ? 'image/jpeg' : claimed)
+        : !!sniffed && !!claimed && !claimed.startsWith(sniffed.split('/')[0]);
+      if (forged) {
         const msg = `"${sanitizeString(entry.file.name)}" file content does not match its type`;
         setFiles((prev) => prev.map((f) => f.id === entry.id ? { ...f, error: msg } : f));
         onError?.(msg);

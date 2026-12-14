@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTheme } from '../themes';
-import { sanitizeString } from '../engine/security';
+import { sanitizeHref, sanitizeString } from '../engine/security';
 import { useReducedMotion } from '../hooks';
 import { tkx } from '../engine/tkx';
 
@@ -62,7 +62,7 @@ function AnchorItem({
       <a
         role="treeitem"
         aria-current={isActive ? 'location' : undefined}
-        href={item.href}
+        href={sanitizeHref(item.href) ?? undefined}
         onClick={(e) => {
           e.preventDefault();
           onClick(item.href);
