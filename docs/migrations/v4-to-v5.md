@@ -87,7 +87,8 @@ ids and timestamps that 4.x redacted as card numbers are no longer redacted.
 
 The rest of 5.0 is additive: new exports (`resolveAgentImage`,
 `createPiiRedactor`, `redactPII`, `PII_PATTERNS`, `onColorVars`),
-`Tool.requiresApproval` with the `AgentOptions.authorize` policy hook, and bug
-fixes. A tool marked `requiresApproval` is refused unless `authorize` allows the
+`Tool.requiresApproval` with the `AgentOptions.authorize` policy hook, new agent
+interaction components (`TkxAgentApproval`, `TkxAgentTimeline`, `TkxAgentDiff` and
+others), tree-shaking of the root entry, and bug fixes. A tool marked `requiresApproval` is refused unless `authorize` allows the
 call, but no existing tool has that flag, so nothing changes until you set it.
 See [CHANGELOG.md](../../CHANGELOG.md#500--2026-12-14) for the full list.

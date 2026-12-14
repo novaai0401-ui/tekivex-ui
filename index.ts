@@ -1,7 +1,7 @@
 // ── TekiVex UI — Root Barrel Export ─────────────────────────────────────────
 // Component framework targeting WCAG 2.1 AA, with WAI-ARIA patterns throughout.
-// AAA is an aspiration, not a blanket guarantee — an internal APG audit
-// (docs/A11Y-AUDIT.md) tracks known gaps being cleared release by release.
+// AAA is an aspiration, not a blanket guarantee. The internal APG audit and its
+// status (all 35 findings fixed) are in docs/A11Y-AUDIT.md#status.
 
 import './src/styles/global.css';
 

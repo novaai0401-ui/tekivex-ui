@@ -24,7 +24,7 @@ so we never make a claim a competitor's docs page can refute.
 | Built-in locales | 44 | 60 | 73 | 0 (BYO strings) | Intl-based | 0 (copy-in) | — | — |
 | Paid tier | none | $299–$1,399/dev/yr (MUI X) | none | none | $149–$249 (Pro templates) | free + 3rd-party paid | free | free |
 | Threat model + SBOM published | **yes** | no (verified absent) | no | no | no | no | no | no |
-| Third-party a11y audit | **no** (internal APG audit, all 35 findings fixed) | no (X Data Grid has VPAT) | no | no | no | no (inherits primitives) | no | Adobe a11y team + multi-screen-reader testing |
+| Third-party a11y audit | **no** (internal APG audit, all 35 findings fixed — [status](A11Y-AUDIT.md#status)) | no (X Data Grid has VPAT) | no | no | no | no (inherits primitives) | no | Adobe a11y team + multi-screen-reader testing |
 | Test suite | 2,168 tests / 74 suites | 74.4% coverage | **100% line coverage** | jest-axe + unit | unit | n/a (copy-in) | unit | extensive, SR-tested |
 
 ---
@@ -40,7 +40,8 @@ so we never make a claim a competitor's docs page can refute.
    same thing — at 2.3M downloads/week and 500+ contributors. We are that
    criticism, magnified.
 3. **Accessibility pedigree.** Our APG audit was internal (adversarially
-   verified, all 35 findings fixed with regression tests — but internal).
+   verified, all 35 findings fixed with regression tests — but internal; see
+   [its status table](A11Y-AUDIT.md#status)).
    React Aria is maintained by Adobe's accessibility team and tested against
    VoiceOver/NVDA/JAWS/TalkBack; Radix has years of screen-reader-tested
    reputation. We claim AA-target honesty; they have earned institutional trust.
@@ -74,7 +75,7 @@ so we never make a claim a competitor's docs page can refute.
 4. **Honest a11y accounting.** We are the only library in this table that
    published its own failed audit (35 confirmed APG violations), fixed all 35
    with regression tests, and documented the two partial-fix deferrals until
-   they closed. Ant Design's maintainers responded to a community a11y audit
+   they closed ([status](A11Y-AUDIT.md#status)). Ant Design's maintainers responded to a community a11y audit
    with "no specific plans yet." MUI declines blanket WCAG conformance claims.
    This doesn't outrank React Aria's pedigree — but it beats every *styled* kit
    on transparency.
