@@ -321,7 +321,37 @@ const verdict = await checkGuardrails(streamingText, guardrails, 'output');
 if (!verdict.allow) showBlockedMessage(verdict.reason);
 ```
 
-Built-ins: `piiRedactor` (SSN / credit-card / email), `promptInjectionDetector` (common jailbreak patterns).
+Built-ins: `piiRedactor`, `promptInjectionDetector` (common jailbreak patterns).
+
+`piiRedactor` replaces matches with `[REDACTED:<LABEL>]` in user input (string
+content and `{ type: 'text' }` parts) and, via `checkGuardrails(…, 'output')`, in
+model output:
+
+| Label | Detects | False-positive control |
+|---|---|---|
+| `CREDIT_CARD` | 13–19 digits, spaced or dashed | Luhn + card-network prefix |
+| `IBAN` | `GB82 WEST 1234 …` | ISO 13616 mod-97 |
+| `AADHAAR` | 12 digits, `XXXX XXXX XXXX` | Verhoeff check digit |
+| `PAN` | `ABCPE1234F` | entity code (4th letter) |
+| `SSN` | `123-45-6789` | never-issued ranges excluded |
+| `EMAIL` | addresses | — |
+| `API_KEY` | `sk-`/`pk-`/`rk-`, AWS `AKIA…`, GitHub `ghp_…`, Slack `xox…`, Google `AIza…` | prefixes |
+| `PHONE` | `+<cc>` numbers, Indian mobiles, `(415) 555-2671` | — (a bare 10-digit number starting 6–9 is treated as a phone) |
+
+```ts
+import { createPiiRedactor, redactPII } from 'tekivex-ui/agent';
+
+const pii = createPiiRedactor({
+  categories: ['AADHAAR', 'PAN', 'EMAIL', 'PHONE'],          // default: all
+  custom: [{ label: 'EMPLOYEE_ID', regex: /\bEMP-\d{6}\b/g }],
+  redactOutput: true,                                          // default
+});
+redactPII('PAN ABCPE1234F');  // 'PAN [REDACTED:PAN]'
+```
+
+These are pattern heuristics that reduce accidental disclosure. They are not a
+DLP system: they miss PII written in words, split across messages, or inside
+tool results and retrieved documents.
 
 ## 12 · Deep research
 

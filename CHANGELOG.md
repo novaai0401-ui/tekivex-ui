@@ -5,6 +5,19 @@ All notable changes to TekiVex UI will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+- **Agent PII redaction (`piiRedactor`) expanded and made more precise.**
+  - New categories: Aadhaar (Verhoeff-checked), PAN, IBAN (mod-97), phone numbers (international, Indian mobile, NANP) and API keys (OpenAI/Stripe-style, AWS, GitHub, Slack, Google).
+  - Card numbers now need a valid Luhn checksum and a card-network prefix. The old pattern redacted any 13–16 digit run (order ids, timestamps).
+  - SSNs in never-issued ranges are left alone.
+  - `piiRedactor` now also redacts model output via `checkGuardrails(…, 'output')`.
+  - `guardrailsMiddleware` now checks `{ type: 'text' }` parts of array-form user messages. Before, those bypassed every guardrail.
+  - New: `createPiiRedactor({ categories, custom, redactOutput })`, `redactPII()`, `PII_PATTERNS`.
+- Internal: the Luhn, Verhoeff (Aadhaar), PAN and IBAN validators moved into a React-free module (`src/engine/pii-checksums.ts`). `isValidAadhaar` and `isValidPan` are still exported from their components.
+- *Behaviour change:* more text is redacted (phones, Aadhaar, PAN, IBAN, keys), and `checkGuardrails(text, [piiRedactor], 'output')` now redacts. Use `createPiiRedactor({ categories, redactOutput: false })` to narrow it.
+
 ## [4.7.1] — 2026-10-22
 
 Version-only republish of 4.7.0; the package contents are identical. Cut so
