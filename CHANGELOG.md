@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Accessibility audit status has one source.** `docs/A11Y-AUDIT.md` still said "the 5 low remain" in its HIGH banner while its LOW banner, the README and the competitive analysis said all 35 findings were fixed. The audit now opens with a Status table, the authoritative record, mapping each of the 35 findings to the release that fixed it and its regression test. The other documents link to it. `tests/a11y-audit-status.test.ts` fails if a finding goes missing, a cited test doesn't exist, or a document claims a status the table doesn't support.
+
 ## [5.0.0] — 2026-12-14
 
 ### BREAKING
