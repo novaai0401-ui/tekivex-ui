@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.0] — 2026-12-14
+
+### BREAKING
+Three agent-runtime defaults changed. Each closes a security gap and has an opt-out. Nothing was removed or renamed, and apps that don't use `tekivex-ui/agent` are not affected. Migration guide: [docs/migrations/v4-to-v5.md](docs/migrations/v4-to-v5.md).
+
+- Agent tool input is validated against `inputSchema` by default (`validateToolInput: false` restores 4.x).
+- `TkxAgentMessage` no longer loads remote images automatically (list trusted origins in `imagePolicy.allowedOrigins`).
+- `piiRedactor` redacts more categories and also redacts model output (`createPiiRedactor({ categories, redactOutput: false })` narrows it).
+
+Details for each are under Security below.
+
 ### Security
 - **Agent tool calls are validated by default.** When a tool has no `parse`, `Agent` now checks the model's input against the tool's `inputSchema` before `execute`; invalid input becomes a `tool_error` (`ToolInputValidationError`). Opt out with `validateToolInput: false` or supply your own validator. *Behaviour change:* tools whose schema is stricter than the input they actually accept will now see errors — loosen the schema or add `parse`.
 - **Approval boundary for side-effecting tools.** New `Tool.requiresApproval` and `AgentOptions.authorize` policy hook. Tools marked `requiresApproval` are refused unless the policy allows the call. `ToolContext.toolCallId` is now passed to `execute` for idempotency keys. `cancellable()` preserves `requiresApproval`.
