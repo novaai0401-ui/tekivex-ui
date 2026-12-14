@@ -5,6 +5,12 @@ All notable changes to TekiVex UI will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+- **`TkxAgentMessage` image source policy.** Image blocks used to render any URL straight into `<img>`, so a model or injected content could make the user's browser contact any host (a tracking pixel). Now inline base64 raster images and relative URLs render. Absolute URLs render only if their origin is in the new `imagePolicy.allowedOrigins`. Other `http(s)` images show a "Load image from host" button (`remoteImages: 'click-to-load'`, the default) or are refused (`'block'`). Non-http schemes and non-raster inline types are blocked. `imagePolicy.rewrite` can route URLs through your own proxy. Every image now has `referrerPolicy="no-referrer"`. New export: `resolveAgentImage`.
+- *Behaviour change:* remote images no longer load automatically. Add trusted origins to `allowedOrigins` to keep the old behaviour for them. A message containing a click-to-load image renders a stateful component, so render it inside a client component when using React Server Components.
+
 ## [4.7.1] — 2026-10-22
 
 Version-only republish of 4.7.0; the package contents are identical. Cut so
