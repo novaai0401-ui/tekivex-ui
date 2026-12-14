@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SECURITY.md supported-versions table updated to the 4.x release train; threat model gains T16–T17 (agent runtime).
 - **`TkxAgentMessage` image source policy.** Image blocks used to render any URL straight into `<img>`, so a model or injected content could make the user's browser contact any host (a tracking pixel). Now inline base64 raster images and relative URLs render. Absolute URLs render only if their origin is in the new `imagePolicy.allowedOrigins`. Other `http(s)` images show a "Load image from host" button (`remoteImages: 'click-to-load'`, the default) or are refused (`'block'`). Non-http schemes and non-raster inline types are blocked. `imagePolicy.rewrite` can route URLs through your own proxy. Every image now has `referrerPolicy="no-referrer"`. New export: `resolveAgentImage`.
 - *Behaviour change:* remote images no longer load automatically. Add trusted origins to `allowedOrigins` to keep the old behaviour for them. A message containing a click-to-load image renders a stateful component, so render it inside a client component when using React Server Components.
+- **Agent PII redaction (`piiRedactor`) expanded and made more precise.**
+  - New categories: Aadhaar (Verhoeff-checked), PAN, IBAN (mod-97), phone numbers (international, Indian mobile, NANP) and API keys (OpenAI/Stripe-style, AWS, GitHub, Slack, Google).
+  - Card numbers now need a valid Luhn checksum and a card-network prefix. The old pattern redacted any 13–16 digit run (order ids, timestamps).
+  - SSNs in never-issued ranges are left alone.
+  - `piiRedactor` now also redacts model output via `checkGuardrails(…, 'output')`.
+  - `guardrailsMiddleware` now checks `{ type: 'text' }` parts of array-form user messages. Before, those bypassed every guardrail.
+  - New: `createPiiRedactor({ categories, custom, redactOutput })`, `redactPII()`, `PII_PATTERNS`.
+- Internal: the Luhn, Verhoeff (Aadhaar), PAN and IBAN validators moved into a React-free module (`src/engine/pii-checksums.ts`). `isValidAadhaar` and `isValidPan` are still exported from their components.
+- *Behaviour change:* more text is redacted (phones, Aadhaar, PAN, IBAN, keys), and `checkGuardrails(text, [piiRedactor], 'output')` now redacts. Use `createPiiRedactor({ categories, redactOutput: false })` to narrow it.
 
 ### Performance
 - `TkxThemeBuilder` (`tekivex-ui/quantum`) no longer pulls the whole quantum engine into apps that use it. It went through the `QuantumAI` aggregate object, which references every engine class, so none of them could be tree-shaken. It now imports `optimizeThemeColors` and `qContrastRatio` directly: an app using `TkxThemeBuilder` from the published build is about 3.0 KB gzip smaller (20.1 → 17.1 KB). A test guards against components importing the aggregate again. `QuantumAI` is unchanged as a public export.

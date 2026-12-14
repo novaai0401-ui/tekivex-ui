@@ -25,21 +25,12 @@ import {
 } from 'react';
 import { useTheme } from '../themes';
 import { useLocale } from '../i18n';
+// PAN validation lives in a React-free module so agent guardrails can reuse it.
+import { isValidPan } from '../engine/pii-checksums';
 
 // ── PAN ─────────────────────────────────────────────────────────────────────
 
-const PAN_PATTERN = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
-// 4th character indicates entity type:
-//   P=Individual, F=Firm, C=Company, H=HUF, A=AOP, T=Trust, B=BOI, L=Local,
-//   J=Artificial Juridical, G=Government
-const PAN_ENTITY_CHARS = 'PFCHATBLJG';
-
-export function isValidPan(input: string): boolean {
-  const s = input.toUpperCase().trim();
-  if (!PAN_PATTERN.test(s)) return false;
-  // The 4th character must be one of the entity codes.
-  return PAN_ENTITY_CHARS.includes(s[3]);
-}
+export { isValidPan };
 
 export interface PanChangePayload {
   raw: string;

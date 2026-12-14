@@ -1,6 +1,8 @@
 // ── Security Shield ──────────────────────────────────────────────────────────
 // XSS prevention, CSP, prop validation, tamper-evident audit trail
 
+import { luhnValid } from './pii-checksums';
+
 // ── Sync SHA-256 (FIPS 180-4) ────────────────────────────────────────────────
 // Pure-JS SHA-256 so the audit chain stays synchronous (`crypto.subtle.digest`
 // is async only). ~80 LOC, zero deps, deterministic. Used for tamper-evident
@@ -840,27 +842,6 @@ export async function sniffMimeType(file: File): Promise<string | null> {
 }
 
 // ── PII scrubber ─────────────────────────────────────────────────────────────
-
-/**
- * Luhn (mod-10) check for credit-card numbers. Eliminates the false-positive
- * problem where any 13-19 digit sequence would be redacted as a card number.
- * Returns true if the digit string passes the Luhn checksum.
- */
-function luhnValid(digits: string): boolean {
-  let sum = 0;
-  let alt = false;
-  for (let i = digits.length - 1; i >= 0; i--) {
-    let n = digits.charCodeAt(i) - 48;
-    if (n < 0 || n > 9) return false;
-    if (alt) {
-      n *= 2;
-      if (n > 9) n -= 9;
-    }
-    sum += n;
-    alt = !alt;
-  }
-  return sum > 0 && sum % 10 === 0;
-}
 
 const PII_PATTERNS: Array<{ name: string; re: RegExp; repl: string | ((m: string) => string) }> = [
   { name: 'ssn',    re: /\b\d{3}-\d{2}-\d{4}\b/g, repl: '[redacted-ssn]' },
