@@ -71,7 +71,7 @@ export function Contact() {
       <ul>
         <li>Privacy: <a href="mailto:privacy@tekivex.com">privacy@tekivex.com</a></li>
         <li>Legal / trademark: <a href="mailto:legal@tekivex.com">legal@tekivex.com</a></li>
-        <li>Security disclosure: <a href="mailto:novaai0401@gmail.com">novaai0401@gmail.com</a> (PGP key on request)</li>
+        <li>Security disclosure: <a href="https://github.com/novaai0401-ui/tekivex-ui/security/advisories/new" target="_blank" rel="noopener noreferrer">private GitHub report</a> (preferred) or <a href="mailto:novaai0401@gmail.com">novaai0401@gmail.com</a>. See <a href="https://www.tekivex.com/ui/.well-known/security.txt">security.txt</a>.</li>
       </ul>
 
       <h2>For everything else, the form below</h2>

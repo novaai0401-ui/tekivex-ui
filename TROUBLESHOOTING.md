@@ -381,8 +381,8 @@ If you hit a problem not in this file:
    Include: tekivex-ui version (`npm list tekivex-ui`), React version,
    Next.js / Vite / framework version, Node version, browser, the
    minimal reproduction.
-3. **Security issues** → `novaai0401@gmail.com` per
-   [SECURITY.md](./SECURITY.md). Do NOT open a public issue for security
+3. **Security issues** → the private GitHub report form or
+   `novaai0401@gmail.com`, per [SECURITY.md](./SECURITY.md). Do NOT open a public issue for security
    problems.
 4. **Need a fix faster than the maintainer cadence?** The design-partner
    program ([docs/design-partners/](./docs/design-partners/README.md))

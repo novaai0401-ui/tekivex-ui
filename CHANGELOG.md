@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Disclosure channels.** SECURITY.md, `/.well-known/security.txt`, the issue-template security link and the `package.json` `repository`/`bugs` fields now point at `novaai0401-ui/tekivex-ui`. That is the repository that receives private vulnerability reports; the old advisory link pointed at `007krcs/tekivex-ui`. The `PGP key: [link when live]` and "PGP key on request" placeholders are gone. SECURITY.md now says plainly that no key is published yet and that the GitHub private report form is the encrypted channel. The security.txt `Policy:` URL now uses the default branch (`master`, not `main`).
+- **`npm run verify:pgp`** (`scripts/verify-pgp-key.mjs`, run in CI's Security Scan job) checks that SECURITY.md, security.txt and the published key agree. With no key, neither file may mention one. With a key at `landing/public/.well-known/pgp-key.txt`, the key must:
+  - be a public key only;
+  - not be revoked or expired;
+  - be Ed25519/Cv25519 or RSA of 3072 bits or more;
+  - have an encryption subkey;
+  - carry a UID with the `Contact:` email;
+  - stay valid past security.txt's `Expires:`;
+  - match the fingerprint in SECURITY.md.
+
+  The key file is copied into the deployed site, and `verify:security-artifacts` fails if `Encryption:` names a key that is missing from the build. To generate, publish and rotate the key, see `docs/runbooks/pgp-key.md`.
+
 ## [5.0.0] — 2026-12-14
 
 ### BREAKING

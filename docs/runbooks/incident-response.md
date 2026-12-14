@@ -13,7 +13,7 @@ For CVE reports, supply-chain compromises, and availability incidents in `@tekiv
 
 ## Intake
 
-1. Report arrives via `novaai0401@gmail.com` or GitHub Security Advisory
+1. Report arrives via a GitHub private vulnerability report on `novaai0401-ui/tekivex-ui` or `novaai0401@gmail.com` (encrypted to the PGP key, once one is published; see [pgp-key.md](./pgp-key.md))
 2. **On-call responder** acknowledges within SLA (see `SECURITY.md`)
 3. Open a **private fork** or draft advisory — do not commit to public main
 4. Create an internal tracking issue in a private repo or encrypted notes; include:

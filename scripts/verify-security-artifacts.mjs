@@ -66,10 +66,17 @@ if (!existsSync(securityTxt)) {
     }
     // Check that no Encryption/Acknowledgments line points to an unverifiable URL
     // (we removed these intentionally — flag if someone re-adds them without a real file).
+    // Encryption: must point at a key that ships in this build. Key content,
+    // fingerprint and expiry are checked by scripts/verify-pgp-key.mjs.
     if (/^Encryption:\s*https?:\/\//m.test(txt)) {
       const encMatch = txt.match(/^Encryption:\s*(.+)$/m);
-      log('⚠', `security.txt declares Encryption: ${encMatch[1]}`);
-      log(' ', '  Verify that URL resolves before deploying — otherwise drop the line.');
+      const keyPath = resolve(DIST, '.well-known/pgp-key.txt');
+      if (!existsSync(keyPath)) {
+        log('✗', `security.txt declares Encryption: ${encMatch[1]} but .well-known/pgp-key.txt is not in the build`);
+        failed++;
+      } else {
+        log('✓', `security.txt Encryption: key present (${encMatch[1]})`);
+      }
     }
     if (/^Acknowledgments:\s*https?:\/\//m.test(txt)) {
       const ackMatch = txt.match(/^Acknowledgments:\s*(.+)$/m);
