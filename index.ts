@@ -298,6 +298,7 @@ export {
   sanitizeString,
   escapeHTML,
   sanitizeHref,
+  SAFE_URL_SCHEMES,
   sanitizeHTML,
   sanitizeCSS,
   sanitizeJSON,
@@ -317,7 +318,7 @@ export {
   getAuditLog,
   verifyAuditIntegrity,
 } from './src/engine/security';
-export type { TkxCSPOptions, RateLimiter } from './src/engine/security';
+export type { TkxCSPOptions, RateLimiter, SanitizeHrefOptions } from './src/engine/security';
 export { WCAGEngine, contrastRatio, meetsAA, meetsAAA, getAccessibleForeground, createFocusTrap, prefersReducedMotion, prefersHighContrast } from './src/engine/wcag';
 export { TKX, css, fromObject, responsive, keyframes, cssVar, extractCSS, injectStyles } from './src/engine/css';
 

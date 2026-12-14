@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **Threat model re-reviewed against v5.0.0** (`docs/SECURITY-THREAT-MODEL.md`). Every control is now mapped to its source file and tests, and `tests/security-threat-model.test.ts` fails if that map drifts or a new major ships without a re-review. The review found and fixed:
+  - `sanitizeHref` was a blocklist, not an allow-list. It let through `blob:`, `data:image/svg+xml` and OS protocol handlers (`ms-msdt:`, `search-ms:`). It also trimmed before removing control characters, so `"\x01 javascript:…"` produced a live `javascript:` URL. It now allows only http, https, mailto, tel, relative URLs and raster `data:image/*`. New export `SAFE_URL_SCHEMES`, and a second argument `{ schemes, allowDataImages }`.
+  - TkxBreadcrumb, TkxAnchor, TkxMessageThread attachments and the TkxVideoPlayer download link rendered `href` without any check. Unsafe URLs now render with no link.
+  - TkxRichEditor's link check missed control characters (`<a href="java&#9;script:…">` ran on click). It also parsed untrusted HTML in the live document, which starts image requests before sanitising. It now uses `sanitizeHref` and an inert `DOMParser` document.
+  - `isSafeAttrName` and `sanitizeHTML` never matched camelCase DOM-clobbering names (`firstChild`, `ownerDocument`, …). `sanitizeHTML` also stripped the allowed `title`/`target` attributes. Fixed; links with a `target` get `rel="noopener noreferrer"`.
+  - TkxFileUpload accepted an executable renamed to `.png` because an unrecognised signature counted as a pass. Files claiming PNG/JPEG/GIF/BMP/WebP/PDF/ZIP must now carry that signature.
+  - `buildTkxCSP` gains `requireTrustedTypes`. `reportOnly`, which never changed the output, is deprecated.
+- *Behaviour change:* `sanitizeHref` now rejects schemes outside the allow-list (for example `sms:`, `ftp:`, custom app schemes). Pass `{ schemes: [...SAFE_URL_SCHEMES, 'sms:'] }` to allow more. Links with such schemes in TkxMarkdown, TkxBreadcrumb, TkxAnchor and TkxMessageThread now render as text.
+
 ## [5.0.0] — 2026-12-14
 
 ### BREAKING

@@ -1,18 +1,20 @@
 # TekiVex UI — Security Threat Model
 
-**Version:** v4.7 (T16–T17 added; T1–T15 carried over from v3.0.3)
+**Version:** v5.0 — reviewed against `tekivex-ui@5.0.0`
 **Last updated:** 2026-12-14
 
-> **Review status:** threats T1–T15 and the component matrix were written
-> against v2.6 / v3.0.3 and have not yet been re-reviewed in full against the
-> v4 component set. T16–T17 cover the agent runtime (`tekivex-ui/agent`).
+> **Review status:** T1–T17, the control map and the component matrix were
+> re-reviewed against the v5.0.0 source on 2026-12-14. Every control below
+> names the file and export that implements it and the tests that cover it;
+> `tests/security-threat-model.test.ts` fails if one of them goes missing.
+> The review found and fixed seven defects (see [Review log](#review-log-v50)).
 **Audience:** Security engineers, enterprise architects, procurement teams, auditors.
 
 ---
 
 ## TL;DR
 
-TekiVex UI is the first mainstream React component library to ship a **first-class security kernel (`SecurityCore`)** as part of its public API. Every component that accepts user-controlled strings, URLs, HTML, or files routes that input through `SecurityCore` by default. This document explains which threats are in scope, how each is defended against, and what is **not** covered (so you know what to compensate for at the application layer).
+TekiVex UI ships a **security kernel (`SecurityCore`)** as part of its public API. Components that render URLs, rich HTML or uploaded files route that input through it by default; plain text relies on React's own escaping (see T1). This document explains which threats are in scope, how each is defended against, and what is **not** covered (so you know what to compensate for at the application layer).
 
 No other major React UI library (MUI, Ant Design, Chakra, Mantine, Radix, HeroUI, shadcn/ui) ships equivalent defenses as part of its component contract. If you are building a product where a component vulnerability becomes a CVE against *your* brand, this is the wedge.
 
@@ -23,22 +25,57 @@ No other major React UI library (MUI, Ant Design, Chakra, Mantine, Radix, HeroUI
 | # | Threat | Category | OWASP / CWE | Defense |
 |---|---|---|---|---|
 | T1 | Reflected / stored XSS via component props | Injection | OWASP A03, CWE-79 | React text escaping + `sanitizeString` (control chars), `sanitizeHTML` (allow-list DOMParser), `escapeHTML` for HTML sinks |
-| T2 | `javascript:` / `vbscript:` / `data:text/html` URL injection | Injection | CWE-601, CWE-79 | `sanitizeHref` allow-list |
+| T2 | `javascript:` / `vbscript:` / `data:text/html` / OS-handler URL injection | Injection | CWE-601, CWE-79 | `sanitizeHref` scheme allow-list on every rendered `href` |
 | T3 | CSS-based injection (`expression()`, `url(javascript:)`, `@import`, `-moz-binding`) | Injection | CWE-79 | `sanitizeCSS` |
 | T4 | Prototype pollution via `JSON.parse` | Injection | CWE-1321 | `sanitizeJSON` with `__proto__` / `constructor` / `prototype` reviver scrub |
-| T5 | DOM clobbering via user-controlled `name`/`id` | Injection | CWE-913 | `isSafeAttrName` blocklist (form/document property names) |
+| T5 | DOM clobbering via user-controlled `name`/`id` | Injection | CWE-913 | `isSafeAttrName` blocklist (form/document property names, case-insensitive) |
 | T6 | Trojan Source / homograph attacks (zero-width + bidi-override Unicode) | Deception | CVE-2021-42574 | `sanitizeUnicode` strips U+200B–U+200F, U+202A–U+202E, U+2060–U+206F, U+FEFF, U+00AD |
 | T7 | Clickjacking (component embedded in hostile iframe) | UI Redress | CWE-1021 | `isFramed()` detection + `tkx:framed-*` events + CSP `frame-ancestors 'none'` |
-| T8 | File upload smuggling (content-type spoofing) | Injection | CWE-434 | `sniffMimeType` magic-byte detection |
+| T8 | File upload smuggling (content-type spoofing) | Injection | CWE-434 | `sniffMimeType` magic-byte detection in TkxFileUpload and TkxMessageThread |
 | T9 | Path traversal in uploaded filenames | Injection | CWE-22 | TkxFileUpload regex guard on `../`, `..\`, control chars |
 | T10 | Client-side DoS via unbounded user actions | DoS | CWE-400 | `createRateLimiter` token-bucket |
-| T11 | PII leakage to third-party services (LLMs, analytics) | Data Exposure | GDPR Art. 32 | `scrubPII` (SSN, CC, email, phone, API keys) |
+| T11 | PII leakage to third-party services (LLMs, analytics) | Data Exposure | GDPR Art. 32 | `scrubPII` (SSN, Luhn-valid cards, email, phone, API keys); `createPiiRedactor` for agents |
 | T12 | Missing / weak CSP | Misconfig | CWE-16 | `buildTkxCSP` opinionated strict builder |
-| T13 | `innerHTML` assignment bypassing sanitization | Injection | CWE-79 | `installTrustedTypes` registers a "tkx" Trusted Types policy |
-| T14 | Stale / tampered client config | Integrity | CWE-1104 | `deepFreeze` |
-| T15 | Source-code theft / IP leakage via npm tarball | IP | — | No `src/` in tarball, terser toplevel+property mangle, no sourcemaps, no d.ts comments, anonymous chunk filenames |
+| T13 | `innerHTML` assignment bypassing sanitization | Injection | CWE-79 | `installTrustedTypes` registers a "tkx" policy; `buildTkxCSP({ requireTrustedTypes })` enforces it |
+| T14 | Stale / tampered client config | Integrity | CWE-1104 | `deepFreeze` (opt-in) |
+| T15 | Source-code theft / IP leakage via npm tarball | IP | — | No `src/` in tarball, terser toplevel + `_`-property mangle, no sourcemaps, no `.d.ts` comments, no chunk files |
 | T16 | Model-generated tool input reaching side-effecting tools unchecked (prompt injection → unintended action) | Injection / Excessive agency | OWASP LLM01, LLM06; CWE-20 | `Agent` validates input against each tool's `inputSchema` when the tool has no `parse` (`validateToolInput`); tools marked `requiresApproval` are refused unless the agent's `authorize` policy allows the call |
 | T17 | Sensitive data or injected instructions passing through agent messages | Data Exposure / Injection | OWASP LLM01, LLM02 | `guardrails` middleware: heuristic PII redaction and injection tripwires on user text. **Heuristic only** — does not inspect tool results or retrieved documents, and is not comprehensive prompt-injection protection |
+
+---
+
+## Control map
+
+Where each control lives and what tests it. `tests/security-threat-model.test.ts`
+checks that every file and export named here exists and every test file is
+present.
+
+| Threat | Control | Source | Tests |
+|---|---|---|---|
+| T1 | `sanitizeString` | `src/engine/security.ts` | `tests/security.test.ts` |
+| T1 | `escapeHTML` | `src/engine/security.ts` | `tests/security.test.ts` |
+| T1 | `sanitizeHTML` | `src/engine/security.ts` | `tests/security.test.ts`, `tests/security-threat-model-review.test.tsx` |
+| T1 | `TkxRichEditor` (own sanitiser, inert parse) | `src/components/TkxRichEditor.tsx` | `tests/security-threat-model-review.test.tsx` |
+| T2 | `sanitizeHref` | `src/engine/security.ts` | `tests/security.test.ts`, `tests/security-threat-model-review.test.tsx` |
+| T3 | `sanitizeCSS` | `src/engine/security.ts` | `tests/security.test.ts` |
+| T4 | `sanitizeJSON` | `src/engine/security.ts` | `tests/security.test.ts` |
+| T5 | `isSafeAttrName` | `src/engine/security.ts` | `tests/security.test.ts`, `tests/security-threat-model-review.test.tsx` |
+| T6 | `sanitizeUnicode` | `src/engine/security.ts` | `tests/security.test.ts` |
+| T7 | `isFramed` | `src/engine/security.ts` | `tests/security.test.ts`, `tests/security-threat-model-review.test.tsx` |
+| T7 | `installFrameBuster` | `src/engine/security.ts` | `tests/security-threat-model-review.test.tsx` |
+| T8 | `sniffMimeType` | `src/engine/security.ts` | `tests/security.test.ts`, `tests/security-threat-model-review.test.tsx` |
+| T9 | `TkxFileUpload` (file-name guard) | `src/components/TkxFileUpload.tsx` | `tests/security-threat-model-review.test.tsx` |
+| T10 | `createRateLimiter` | `src/engine/security.ts` | `tests/security.test.ts` |
+| T11 | `scrubPII` | `src/engine/security.ts` | `tests/security.test.ts` |
+| T11 | `createPiiRedactor` | `src/agent/middleware/guardrails.ts` | `tests/agent/guardrails-pii.test.ts` |
+| T12 | `buildTkxCSP` | `src/engine/security.ts` | `tests/security.test.ts`, `tests/security-threat-model-review.test.tsx` |
+| T13 | `installTrustedTypes` | `src/engine/security.ts` | `tests/security-threat-model-review.test.tsx` |
+| T14 | `deepFreeze` | `src/engine/security.ts` | `tests/security.test.ts` |
+| T15 | `verify-zero-deps` / build config | `scripts/verify-zero-deps.mjs` | `npm run verify:zero-deps` (CI) |
+| T16 | `validateToolInput` | `src/agent/core/validateInput.ts` | `tests/agent/toolPolicy.test.ts` |
+| T16 | `createApprovalQueue` | `src/agent/interaction/approvalQueue.ts` | `tests/agent/interaction/runtime.test.ts` |
+| T17 | `promptInjectionDetector` | `src/agent/middleware/guardrails.ts` | `tests/agent/guardrails.test.ts` |
+| Audit | `verifyAuditIntegrity` | `src/engine/security.ts` | `tests/security.test.ts` |
 
 ---
 
@@ -92,26 +129,53 @@ characters, which can smuggle payloads past naïve downstream filters.
 > servers. It added no protection React was not already providing. Escaping now
 > lives in the explicit `escapeHTML()`, for actual HTML sinks only.
 
-Rich-HTML props (TkxMarkdown, TkxRichTextDisplay) go through `sanitizeHTML`, which:
-1. Parses through `DOMParser`
-2. Walks the tree, dropping any tag not on the allow-list (47 safe tags)
-3. Strips every `on*` event handler attribute
-4. Re-validates every `href`/`src` through `sanitizeHref`
-5. Blocks DOM-clobbering `name`/`id` values via `isSafeAttrName`
+**Rich content.** TkxMarkdown and TkxRichTextDisplay never produce HTML: they
+parse their input into React elements, so the escaping above applies to every
+text run and their links go through `sanitizeHref`. TkxRichEditor is the one
+component that reads and writes HTML (a `contentEditable` surface); it uses its
+own allow-list sanitiser, parsing untrusted HTML in an inert `DOMParser`
+document (nothing loads or runs) and routing every link through
+`sanitizeHref`.
 
-**Coverage:** All 80+ components. String props and children sanitized at render time. `dangerouslySetInnerHTML` is never used inside TekiVex components.
+`sanitizeHTML` is the exported allow-list sanitiser for consumers who have an
+HTML sink of their own. It:
+1. Parses through `DOMParser` (inert: no requests, no handlers)
+2. Walks the tree, dropping any tag not on the allow-list (42 tags)
+3. Strips every `on*` event handler attribute and every attribute not allow-listed
+4. Re-validates every `href`/`src` through `sanitizeHref`, and adds
+   `rel="noopener noreferrer"` to links with a `target`
+5. Removes DOM-clobbering `id` values (the same list as `isSafeAttrName`)
+
+Without a DOM (SSR) it falls back to `escapeHTML`.
+
+**Coverage.** 72 of the 128 components call `sanitizeString` on the text they
+render; the rest render text only through React, which escapes it. No
+component uses `dangerouslySetInnerHTML`; TkxRichEditor's `innerHTML` writes
+only ever receive sanitised markup.
 
 #### T2 — Dangerous URL schemes
 
-**Attack:** `<TkxButton href="javascript:alert(document.cookie)">X</TkxButton>`.
+**Attack:** `<TkxBreadcrumb items={[{ label: 'Home', href: 'javascript:alert(document.cookie)' }]} />`,
+or an attachment URL in a chat thread written by another participant.
 
-**Defense:** `sanitizeHref` runs a strict allow-list:
-- Accepts: `http:`, `https:`, `mailto:`, `tel:`, `#fragment`, `/relative`, `./relative`
-- Rejects: `javascript:`, `vbscript:`, `data:` (except `data:image/*`), `file:`
-- Strips control characters (U+0000–U+001F, U+007F)
-- Case-insensitive match (blocks `JAVASCRIPT:` too)
+**Defense:** `sanitizeHref(url, { schemes?, allowDataImages? })` is a scheme allow-list:
+- Accepts relative URLs (`/path`, `./x`, `../x`, `?q`, `#frag`, `//host/…`),
+  `http:`, `https:`, `mailto:`, `tel:` (override with `schemes`, default
+  `SAFE_URL_SCHEMES`), and raster `data:image/(png|jpeg|gif|webp|avif|bmp)`.
+- Rejects every other scheme: `javascript:`, `vbscript:`, `data:text/html`,
+  `data:image/svg+xml`, `file:`, `blob:`, and OS protocol handlers such as
+  `ms-msdt:` or `search-ms:`.
+- Removes C0 control characters and DEL *before* checking, as browsers do
+  (`java\tscript:` and `\x01 javascript:` are both caught), and matches
+  case-insensitively.
 
-Components with URL props: TkxButton (`href`), TkxAvatar (`src`), TkxImage (`src`), TkxVideoPlayer (`src`), TkxOrgChart (avatar URLs), TkxMarkdown (all anchor hrefs).
+Every `href` a component renders goes through it: TkxMarkdown links,
+TkxBreadcrumb, TkxAnchor, TkxMessageThread attachments, the TkxVideoPlayer
+download link, TkxAgentSources, and TkxRichEditor. An unsafe URL renders as
+text with no link. Image `src` props (TkxAvatar, TkxImage, TkxRichTextDisplay,
+TkxOrgChart avatars) are not script sinks in browsers; they are passed through
+`sanitizeString`, and TkxOrgChart additionally rejects non-image `data:` URLs.
+TkxButton has no `href` prop.
 
 #### T3 — CSS injection
 
@@ -126,7 +190,12 @@ Components with URL props: TkxButton (`href`), TkxAvatar (`src`), TkxImage (`src
 - `<` and `>` characters (HTML-escape prevention)
 - Control characters
 
-Used internally by any component accepting user-controllable style fragments (TkxTheme customization entry points).
+Used by `sanitizeHTML` on `style` attributes. The atomic CSS engine
+(`src/engine/tkx.ts`) validates arbitrary values with its own stricter
+property/value checks rather than `sanitizeCSS`. `expression()`, `behavior:`
+and `-moz-binding` only matter to legacy browsers; on current browsers the
+residual CSS risk is data exfiltration through `url(https://…)`, which
+`sanitizeCSS` does not block — do not apply untrusted CSS to pages holding secrets.
 
 #### T4 — Prototype pollution
 
@@ -139,7 +208,7 @@ Used internally by any component accepting user-controllable style fragments (Tk
 
 ```ts
 sanitizeJSON<{ x: number }>('{"__proto__":{"x":1}}')
-// => null-prototyped object with __proto__ removed
+// => {} — a plain object with the __proto__ key removed (prototype untouched)
 ```
 
 #### T5 — DOM clobbering
@@ -149,31 +218,34 @@ sanitizeJSON<{ x: number }>('{"__proto__":{"x":1}}')
 **Defense:** `isSafeAttrName` rejects any name that:
 - Collides with `HTMLFormElement` properties: `submit`, `reset`, `action`, `method`, `enctype`, `target`, `elements`
 - Collides with `HTMLDocument` properties: `cookie`, `domain`, `location`, `body`, `head`, `title`, `documentElement`
-- Collides with traversal properties: `children`, `firstChild`, `nextSibling`, `parentNode`, `ownerDocument`
-- Contains `__proto__`, `constructor`, `prototype`
+- Collides with traversal properties: `children`, `firstChild`, `nextSibling`, `parentNode`, `ownerDocument`, `documentElement`, `contentWindow`, `contentDocument`, `defaultView`
+- Collides with document collections and lookups: `forms`, `images`, `links`, `anchors`, `getElementById`, `querySelector`
+- Is `__proto__`, `constructor`, `prototype`
 - Contains control characters, `<`, `>`, `"`
 
-Used inside `sanitizeHTML` for attribute filtering and available for form-building code.
+Matching is case-insensitive, as HTML `id`/`name` lookups are. (Before v5.0
+the camelCase entries never matched, because the input was lower-cased and the
+list was not.) The same list filters `id` values inside `sanitizeHTML`.
 
 #### T6 — Trojan Source
 
 **Attack:** Hidden bidi-override character in a username (`"admin\u202Eexploit"`) flips rendering to hide malicious content from reviewers (CVE-2021-42574).
 
-**Defense:** `sanitizeUnicode` strips all 32 characters in the dangerous set:
+**Defense:** `sanitizeUnicode` strips the 28 characters in the dangerous set:
 - U+200B–U+200F (zero-width space, joiner, non-joiner, LRM, RLM)
 - U+202A–U+202E (LRE, RLE, PDF, LRO, RLO — bidi overrides)
 - U+2060–U+206F (word joiner, invisible separators, deprecated formatting)
 - U+FEFF (byte-order mark / zero-width no-break space)
 - U+00AD (soft hyphen)
 
-TkxInput applies this by default (`unicodeSafe={true}`). Opt-out explicitly for translation / i18n editing UIs.
+TkxInput applies this by default (`unicodeSafe={true}`), as do TkxTextarea, TkxAutocomplete, TkxComboBox, TkxMentions, TkxOTP, TkxNumberInput, TkxAutoForm, TkxFormulaBar and TkxRichEditor text nodes. Opt out explicitly for translation / i18n editing UIs.
 
 #### T7 — Clickjacking
 
 **Attack:** Your app is iframed by `evil.com` with 0% opacity; victim thinks they're clicking "Like" but actually clicks "Transfer funds" in your app.
 
-**Defense:** Three layers:
-1. **Detection:** `isFramed()` returns `true` if `window.top !== window.self` (or cross-origin access throws)
+**Defense:** Four layers:
+1. **Detection:** `isFramed()` returns `true` if `window.top !== window.self` (or cross-origin access throws). It cannot tell a same-origin parent from a hostile one: any framing counts.
 2. **Component-level:** TkxModal and TkxDrawer dispatch `tkx:framed-modal` / `tkx:framed-drawer` CustomEvents when opened inside a hostile frame. Consumers subscribe and can refuse interactions.
 3. **Navigation-level:** `installFrameBuster(onDetect?)` breaks out of the frame (or invokes your callback for a softer handling)
 4. **Network-level:** `buildTkxCSP()` emits `frame-ancestors 'none'` — the modern, authoritative clickjacking defense (supersedes `X-Frame-Options`)
@@ -194,8 +266,20 @@ TkxInput applies this by default (`unicodeSafe={true}`). Opt-out explicitly for 
 | `25 50 44 46` | `application/pdf` |
 | `50 4B 03 04` | `application/zip` |
 | `7B` or `5B` | `application/json` |
+| no `00` byte in the first 12 | `text/plain` (heuristic) |
 
-TkxFileUpload runs this check after every file drop. Claimed-vs-actual mismatch raises `mime-mismatch` error.
+Anything else returns `null` (unknown).
+
+TkxFileUpload runs this check after every file is added. A file that claims
+one of the types with a signature above (PNG, JPEG, GIF, BMP, WebP, PDF, ZIP)
+must carry exactly that signature, so `evil.exe` renamed to `photo.png`
+(signature `4D 5A`, sniffed as unknown) is rejected with "file content does not
+match its type" through `onError`. Before v5.0 an unknown sniff was treated as
+a pass, so that exact case got through. Other claimed types (MP4, DOCX, …) are
+rejected only on an obvious mismatch, because `sniffMimeType` cannot recognise
+them. TkxMessageThread is stricter: it refuses any attachment it cannot sniff.
+HTML and SVG files sniff as `text/plain`; **never serve uploads inline from your
+origin** — validate and set `Content-Type`/`Content-Disposition` on the server.
 
 #### T9 — Path traversal
 
@@ -209,10 +293,14 @@ TkxFileUpload runs this check after every file drop. Claimed-vs-actual mismatch 
 
 **Defense:** `createRateLimiter(n, intervalMs)` returns a token-bucket limiter:
 
+`n` is the bucket size (burst) and one token refills every `intervalMs`:
+
 ```ts
-const rl = createRateLimiter(5, 1000);  // 5 actions/sec
+const rl = createRateLimiter(5, 1000);  // bursts of 5, then 1 action/sec
 if (rl.check()) submit();
 ```
+
+Client-side only: anyone with devtools can bypass it. Rate-limit on the server too.
 
 #### T11 — PII leakage to third parties
 
@@ -220,12 +308,12 @@ if (rl.check()) submit();
 
 **Defense:** `scrubPII(text)` redacts:
 - SSN: `123-45-6789` → `[redacted-ssn]`
-- Credit card: 13–19 digit sequences → `[redacted-card]`
+- Credit card: 13–19 digit sequences that pass the Luhn check → `[redacted-card]`
 - Email addresses → `[redacted-email]`
 - Phone numbers (with/without country code) → `[redacted-phone]`
 - API keys matching `sk-*`, `pk-*`, `rk-*` patterns → `[redacted-key]`
 
-Use before forwarding user-typed data to any third-party endpoint. Not a GDPR compliance substitute, but a compliance-assistance tool.
+Use before forwarding user-typed data to any third-party endpoint. Not a GDPR compliance substitute, but a compliance-assistance tool. For agent traffic, `createPiiRedactor` (in `tekivex-ui/agent`) covers more categories (Aadhaar, PAN, IBAN, international phones, more key formats) and model output too.
 
 #### T12 — Content Security Policy
 
@@ -247,7 +335,12 @@ object-src 'none';
 upgrade-insecure-requests;
 ```
 
-Options for nonce, report-uri, report-only mode, and additional hosts.
+Options: `scriptNonce`, `reportUri`, extra `imgHosts`/`connectHosts`/`fontHosts`,
+`allowInlineStyles`, and `requireTrustedTypes` (adds
+`require-trusted-types-for 'script'; trusted-types tkx …`, see T13).
+Report-only is chosen by the header name, not the value: send the result as
+`Content-Security-Policy-Report-Only`. (The `reportOnly` option never changed
+the output and is now marked deprecated.)
 
 #### T13 — Trusted Types
 
@@ -258,13 +351,18 @@ Options for nonce, report-uri, report-only mode, and additional hosts.
 - `createScriptURL` routes through `sanitizeHref`
 - `createScript` throws unconditionally (inline scripts forbidden)
 
-Combined with CSP `require-trusted-types-for 'script'`, this turns every `innerHTML =` assignment in your app into a policy-gated operation. **This is the strongest XSS defense available to browser apps today.**
+Combined with CSP `require-trusted-types-for 'script'` (`buildTkxCSP({ requireTrustedTypes: true })`),
+a plain string assigned to `innerHTML` or another DOM XSS sink throws; code has
+to pass the value through a policy such as `tkx` first. This is the strongest
+XSS defense available to browser apps today. Note that the policy is named
+`tkx`, not `default`, so third-party code is not silently sanitised: it fails
+loudly until it uses a policy. Check your dependencies before enforcing.
 
 #### T14 — Config integrity
 
 **Attack:** Runtime code mutates your theme/config objects, breaking security invariants.
 
-**Defense:** `deepFreeze(obj)` recursively freezes objects (including nested arrays). Themes and SecurityCore itself are deep-frozen at export time.
+**Defense:** `deepFreeze(obj)` recursively freezes objects (including nested arrays). It is opt-in: call it on your own config. `SecurityCore` is `Object.freeze`d (its members are functions). The built-in theme objects (`quantumDark`, `auroraLight`) are **not** frozen; treat them as read-only and use `createTheme` to derive new ones.
 
 #### T15 — IP / source-code protection
 
@@ -276,46 +374,67 @@ Combined with CSP `require-trusted-types-for 'script'`, this turns every `innerH
 - Sourcemaps disabled
 - `.d.ts` files stripped of comments (`removeComments: true`)
 - Declaration sourcemaps disabled (`declarationMap: false`)
-- Chunk filenames anonymized (`chunk-[hash].js`)
+- No chunk files: each entry is built as a single file (`inlineDynamicImports`), which Next.js RSC needs
+- `/*#__PURE__*/` annotations kept (`format.preserve_annotations`) so consumer bundlers can tree-shake
 - `sideEffects` limited to CSS only → enables aggressive tree-shaking on consumer builds
 
-Verification: `npm pack --dry-run` shows 147 files, 386 kB, no `.tsx`, no sourcemaps.
+Verification (v5.0.0): `npm pack --dry-run` lists 317 files, 1.07 MB packed
+(5.4 MB unpacked), with no `src/`, no `.tsx`, and no sourcemaps. Minification is
+a speed bump for casual reading, not protection: anything shipped to a browser
+can be reverse-engineered.
 
 ---
 
 ## Threat-to-component matrix
 
+Verified against the v5.0.0 source. "Text" means the component renders the prop
+as React text (escaped by React) after `sanitizeString`.
+
 | Component | Relevant threats | Status |
 |---|---|---|
-| TkxInput | T1, T6 | `sanitizeString` on label/hint/error; `sanitizeUnicode` on value (default on) |
-| TkxButton | T1, T2 | `sanitizeString` on label; `sanitizeHref` on href |
-| TkxModal | T1, T7 | `sanitizeString` on title; `isFramed()` → `tkx:framed-modal` event |
-| TkxDrawer | T1, T7 | `sanitizeString` on title; `isFramed()` → `tkx:framed-drawer` event |
-| TkxFileUpload | T8, T9 | `sniffMimeType` magic-byte check; path-traversal regex |
-| TkxMarkdown | T1, T2, T3 | `sanitizeHTML` on rendered output |
-| TkxRichTextDisplay | T1, T2, T3 | `sanitizeHTML` on rendered output |
-| TkxAvatar | T1, T2 | `sanitizeString` on alt; URL validated |
-| TkxImage | T2 | `sanitizeHref` on src |
-| TkxOrgChart | T1, T2 | `sanitizeString` on labels; `safeAvatarHref` on avatars |
-| TkxTable | T1 | `sanitizeString` on string-typed cells and caption |
-| TkxToast | T1 | `sanitizeString` on title/description/action label |
-| TkxMenu / TkxDropdown | T1 | `sanitizeString` on all text fields |
-| TkxForm | T1 | `sanitizeString` on labels/errors/help |
-| All others | T1 | All rendered text routed through `sanitizeString` |
+| TkxInput, TkxTextarea | T1, T6 | Text: label/hint/error; `sanitizeUnicode` on value (`unicodeSafe`, default on) |
+| TkxAutocomplete, TkxComboBox, TkxMentions, TkxOTP, TkxNumberInput | T1, T6 | Text; `sanitizeUnicode` on typed value |
+| TkxButton | T1 | Text: label and loading text (no `href` prop) |
+| TkxModal | T1, T7 | Text: title; `isFramed()` → `tkx:framed-modal` event |
+| TkxDrawer | T1, T7 | Text: title; `isFramed()` → `tkx:framed-drawer` event |
+| TkxFileUpload | T8, T9 | `sniffMimeType` (exact match for signed types); file-name guard for `../`, `..\`, control chars |
+| TkxMessageThread | T1, T2, T8 | Text; attachment links through `sanitizeHref`; attachments `sniffMimeType`-checked (fail closed) |
+| TkxMarkdown | T1, T2 | Parsed to React elements (no HTML); links through `sanitizeHref` |
+| TkxRichTextDisplay | T1 | Block model rendered as React text; image `src` via `sanitizeString` |
+| TkxRichEditor | T1, T2, T6 | Own allow-list sanitiser on an inert `DOMParser` document; links through `sanitizeHref`; images http(s)/raster `data:` only; `sanitizeUnicode` on text |
+| TkxBreadcrumb, TkxAnchor | T1, T2 | Text; `href` through `sanitizeHref`, unsafe → no link |
+| TkxVideoPlayer | T1, T2 | Text: title/chapters; download link through `sanitizeHref`, unsafe → no link |
+| TkxAvatar, TkxImage | T1 | Text: alt/caption; `src` via `sanitizeString` (image `src` is not a script sink) |
+| TkxOrgChart | T1, T2 | Text: labels; `safeAvatarHref` rejects `javascript:`/`vbscript:`/non-image `data:` |
+| TkxTable, TkxToast, TkxMenu, TkxDropdown, TkxForm | T1 | Text |
+| TkxAgentMessage, TkxAgentSources, TkxAgentArtifact | T1, T2, T17 | Agent output rendered as text; links through an http(s)/mailto/relative allow-list; images through the agent image source policy |
+| All others | T1 | Text rendered through React (72 of 128 components also call `sanitizeString`) |
 
 ---
 
 ## Audit trail
 
-TekiVex exports `audit(action, component, detail?)` and `getAuditLog()`. Every component emits an audit event on meaningful state transitions (dialog open, file accepted/rejected, form submit). Combined with `verifyAuditIntegrity()` (chained hashes), you can detect in-memory tampering of the audit log.
+TekiVex exports `audit(action, component, props?)`, `getAuditLog({ component?, action?, limit? })`
+and `verifyAuditIntegrity()`. Entries are frozen and hash-chained (SHA-256).
+
+What records to it today: the WebMCP tool registry (`src/webmcp/registry.ts`)
+logs every agent tool registration, call, denial, validation failure and rate
+limit. **Components do not write audit entries**; call `audit()` from your own
+handlers for the transitions you care about. Components do report security
+events (control characters stripped, Unicode stripped, uploads rejected, rate
+limits, PII redacted) through `onSecurityEvent`.
 
 ```ts
 import { audit, getAuditLog, verifyAuditIntegrity } from 'tekivex-ui';
 
-// During incident response:
-const logs = getAuditLog({ since: Date.now() - 60_000 });
-if (!verifyAuditIntegrity()) alert('Audit log tampered');
+audit('payment_confirmed', 'Checkout', { amount });
+const recent = getAuditLog({ component: 'webmcp', limit: 50 });
+if (!verifyAuditIntegrity()) reportTampering();
 ```
+
+The hash chain detects accidental or partial modification. It does not stop
+code running in the same page, which can rebuild the chain; ship entries to a
+server you control if you need tamper evidence.
 
 ---
 
@@ -327,7 +446,11 @@ TekiVex UI has **zero runtime dependencies** other than `react` / `react-dom` (p
 - No `event-stream`-style compromises (see CVE-2018-1000620)
 - Every line of code shipped is authored by this project and auditable
 
-The `dist/` tarball is 386 kB (gzip ~96 kB). Compare with MUI Core (several MB, 60+ transitive deps).
+The npm tarball is 1.07 MB (317 files) because it carries every entry point
+in ESM and CJS. What reaches users is much smaller: the root entry tree-shakes,
+so an app that imports only `TkxButton` ships about 10–11 KB gzip
+(`docs/bundle-size-report.md`; per-entry budgets in `bundle-budgets.json`).
+`npm run verify:zero-deps` enforces the no-dependency rule in CI.
 
 ---
 
@@ -352,7 +475,60 @@ Coordinated disclosure is the only path. We do not pay bounties yet but we will 
 
 ---
 
+## Review log (v5.0)
+
+Re-review of T1–T15 and the component matrix against `tekivex-ui@5.0.0`
+(2026-12-14). Each code fix has a regression test in
+`tests/security-threat-model-review.test.tsx` that fails on the v5.0.0 source.
+
+**Defects fixed**
+
+1. **T2 — `sanitizeHref` was a blocklist, not an allow-list.** It passed every
+   scheme except four, including `blob:`, `data:image/svg+xml` and OS protocol
+   handlers (`ms-msdt:`, `search-ms:`). It also trimmed *before* removing
+   control characters, so `"\x01 javascript:…"` passed and became a live
+   `javascript:` URL. Now a scheme allow-list (`SAFE_URL_SCHEMES`, configurable).
+2. **T2 — four components rendered `href` unchecked:** TkxBreadcrumb,
+   TkxAnchor, TkxMessageThread attachments (URLs written by other chat
+   participants) and the TkxVideoPlayer download link. All now use `sanitizeHref`.
+3. **T1/T2 — TkxRichEditor's private sanitiser.** Its link check did not remove
+   control characters, so `<a href="java&#9;script:…">` survived and ran on
+   click. It also parsed untrusted HTML into a live-document `<div>`, where
+   `<img src>` starts loading before the sanitiser runs. It now uses
+   `sanitizeHref` and an inert `DOMParser` document.
+4. **T5 — DOM-clobbering list never matched camelCase names.** Input was
+   lower-cased but the list held `firstChild`, `ownerDocument`, …, so
+   `isSafeAttrName('firstChild')` returned true. List lower-cased and extended.
+5. **T1 — `sanitizeHTML` removed the allowed `title` and `target` attributes**
+   because their names were on the clobbering list. Fixed; links with a
+   `target` get `rel="noopener noreferrer"`.
+6. **T8 — TkxFileUpload accepted a renamed executable.** An unknown sniff
+   counted as a pass, so `evil.exe` → `photo.png` (this document's own example)
+   was accepted. Signed types now need an exact signature match.
+7. **T12/T13 — no way to enforce Trusted Types from `buildTkxCSP`,** and the
+   `reportOnly` option silently did nothing. Added `requireTrustedTypes`;
+   `reportOnly` documented as header-name-only and deprecated.
+
+**Document corrections**
+
+- T1: TkxMarkdown/TkxRichTextDisplay do not use `sanitizeHTML` (they never
+  produce HTML); allow-list is 42 tags, not 47; 72 of 128 components call
+  `sanitizeString`, not "all 80+".
+- T2: TkxButton has no `href`; listed the components that do.
+- T3: `sanitizeCSS` is used by `sanitizeHTML`, not by theme entry points.
+- T4: `sanitizeJSON` returns a plain object, not a null-prototype one.
+- T6: 28 characters, not 32.
+- T8: documented the `text/plain` heuristic and the inline-serving risk.
+- T10: `createRateLimiter(5, 1000)` is a burst of 5 then 1/sec, not 5/sec.
+- T11: card matching is Luhn-checked.
+- T14: themes are not frozen.
+- T15 and dependency surface: sizes and file counts for v5.0.0; no chunk files.
+- Audit trail: components do not write audit entries; `getAuditLog` has no
+  `since` filter; the hash chain's limits stated.
+
 ## Changelog
+
+- **v5.0 (2026-12-14)** — Full re-review of T1–T15 and the component matrix against v5.0.0; seven defects fixed (see Review log). Control map with source files and tests added, checked by `tests/security-threat-model.test.ts`.
 
 - **v4.7 (2026-12-14)** — Added T16 (agent tool-call validation + authorization: `validateToolInput`, `Tool.requiresApproval`, `AgentOptions.authorize`) and T17 (scope of agent guardrails). Supported-versions table in SECURITY.md brought in line with the 4.x release train.
 - **v2.6.0 (2026-04-22)** — Expanded SecurityCore: added `sanitizeHTML`, `sanitizeCSS`, `sanitizeJSON`, `sanitizeUnicode`, `sanitizeHref`, `isSafeAttrName`, `buildTkxCSP`, `installTrustedTypes`, `isFramed`, `installFrameBuster`, `createRateLimiter`, `sniffMimeType`, `scrubPII`, `deepFreeze`. Clickjacking defense wired into TkxModal and TkxDrawer. TkxFileUpload magic-byte verification. TkxInput Unicode sanitization. 87 new test cases.
