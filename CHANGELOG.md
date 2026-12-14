@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Internal: the Luhn, Verhoeff (Aadhaar), PAN and IBAN validators moved into a React-free module (`src/engine/pii-checksums.ts`). `isValidAadhaar` and `isValidPan` are still exported from their components.
 - *Behaviour change:* more text is redacted (phones, Aadhaar, PAN, IBAN, keys), and `checkGuardrails(text, [piiRedactor], 'output')` now redacts. Use `createPiiRedactor({ categories, redactOutput: false })` to narrow it.
 
+### Performance
+- `TkxThemeBuilder` (`tekivex-ui/quantum`) no longer pulls the whole quantum engine into apps that use it. It went through the `QuantumAI` aggregate object, which references every engine class, so none of them could be tree-shaken. It now imports `optimizeThemeColors` and `qContrastRatio` directly: an app using `TkxThemeBuilder` from the published build is about 3.0 KB gzip smaller (20.1 → 17.1 KB). A test guards against components importing the aggregate again. `QuantumAI` is unchanged as a public export.
+
 ### Fixed
 - **React 18:** `inert` was silently dropped on React 18 (it only understands the string form), leaving collapsed `TkxAccordion` panels and hidden `TkxCarousel` slides in the tab order. Now rendered correctly on React 18 and 19.
 - **React 18 types:** `TkxColorPicker` failed `tsc` against `@types/react@18`.
