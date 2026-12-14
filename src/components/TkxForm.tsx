@@ -517,6 +517,10 @@ export function TkxFormField({
 }: TkxFormFieldProps) {
   const theme = useTheme();
   const autoFieldId = useId();
+  // The error-reveal keyframes are injected when the first field mounts, not
+  // at import time, so importing anything from the root entry has no DOM
+  // side effect and the form code can be tree-shaken.
+  useEffect(() => { injectFormStyles(); }, []);
   // Read the context directly rather than via useFormContext() so a field
   // mounted OUTSIDE a <TkxForm> (e.g. an async-rendered shell before the form
   // wrapper exists, or a smoke mount) renders an empty placeholder instead of
@@ -733,6 +737,3 @@ function injectFormStyles(): void {
   `;
   document.head.appendChild(style);
 }
-
-// Auto-inject styles on module load (client only)
-injectFormStyles();

@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - *Behaviour change:* more text is redacted (phones, Aadhaar, PAN, IBAN, keys), and `checkGuardrails(text, [piiRedactor], 'output')` now redacts. Use `createPiiRedactor({ categories, redactOutput: false })` to narrow it.
 
 ### Performance
+- **Unused components are now tree-shaken from the root entry.** An app that imports only `TkxButton` shipped 80–120 KB gzip (webpack 80.5 KB, Vite 91 KB, esbuild 119 KB) because every component in `dist/index.js` survived tree-shaking. It now ships about 10–11 KB with all three. The same fix brings `useDisclosure` from `tekivex-ui/headless` from 25 KB to 0.5 KB. Causes and fixes:
+  - `forwardRef` / `memo` / `createContext` calls were not marked pure. A build-time transform (`scripts/vite-plugin-treeshake.mjs`) now adds `/*#__PURE__*/`, and Terser is told to keep annotations.
+  - Top-level `X.displayName = '…'` writes are side effects that kept each component alive. They now run only when `process.env.NODE_ENV !== 'production'`, guarded by `typeof process` so `dist/` still loads with no bundler. Dev builds keep the names for React DevTools.
+  - Module-level work moved to first use: `TkxForm`'s keyframe `<style>` tag is injected when the first `TkxFormField` mounts, not at import; `TkxQRCode`'s Galois-field tables and `TkxCommandPalette`'s Mac check are computed lazily; the SHA-256 constants, the quantum LRU cache and `SecurityCore` are marked pure.
+  - Importing any entry for side effects only now bundles to nothing. New budget scenarios guard this and the per-component sizes.
 - `TkxThemeBuilder` (`tekivex-ui/quantum`) no longer pulls the whole quantum engine into apps that use it. It went through the `QuantumAI` aggregate object, which references every engine class, so none of them could be tree-shaken. It now imports `optimizeThemeColors` and `qContrastRatio` directly: an app using `TkxThemeBuilder` from the published build is about 3.0 KB gzip smaller (20.1 → 17.1 KB). A test guards against components importing the aggregate again. `QuantumAI` is unchanged as a public export.
 
 ### Fixed

@@ -34,22 +34,28 @@ import { tkx } from '../engine/tkx';
 
 // ── Galois Field GF(256), primitive polynomial 0x11d ─────────────────────────
 
-const GF_EXP = new Uint8Array(512);
-const GF_LOG = new Uint8Array(256);
-(() => {
+// Built on first use rather than at import time, so the tables (and the
+// whole QR encoder) can be tree-shaken from apps that don't render a QR code.
+let gfTables: { exp: Uint8Array; log: Uint8Array } | null = null;
+function gf(): { exp: Uint8Array; log: Uint8Array } {
+  if (gfTables) return gfTables;
+  const exp = new Uint8Array(512);
+  const log = new Uint8Array(256);
   let x = 1;
   for (let i = 0; i < 255; i++) {
-    GF_EXP[i] = x;
-    GF_LOG[x] = i;
+    exp[i] = x;
+    log[x] = i;
     x <<= 1;
     if (x & 0x100) x ^= 0x11d;
   }
-  for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
-})();
+  for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+  return (gfTables = { exp, log });
+}
 
 function gfMul(a: number, b: number): number {
   if (a === 0 || b === 0) return 0;
-  return GF_EXP[GF_LOG[a] + GF_LOG[b]];
+  const { exp, log } = gf();
+  return exp[log[a] + log[b]];
 }
 
 /** Reed–Solomon generator polynomial of the given degree. */
@@ -59,7 +65,7 @@ function rsGeneratorPoly(degree: number): number[] {
     const next = new Array(poly.length + 1).fill(0);
     for (let j = 0; j < poly.length; j++) {
       next[j] ^= poly[j];
-      next[j + 1] ^= gfMul(poly[j], GF_EXP[i]);
+      next[j + 1] ^= gfMul(poly[j], gf().exp[i]);
     }
     poly = next;
   }

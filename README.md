@@ -256,7 +256,8 @@ const theme = themeFromCSSVars({ bg: '--app-canvas', text: '--app-fg', primary: 
 TekiVex UI ships **tree-shakeable entry points** — import only what you need:
 
 ```ts
-// Core components + theme + engine  (~120 kB gzip)
+// Core components + theme + engine  (~234 kB gzip whole entry; an app using
+// only TkxButton ships ~11 kB — unused components are tree-shaken)
 import { TkxButton, ThemeProvider, useTheme } from 'tekivex-ui';
 
 // 7 chart types built on Recharts  (~3 kB gzip on top of recharts)
