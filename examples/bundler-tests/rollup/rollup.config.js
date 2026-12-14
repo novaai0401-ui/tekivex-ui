@@ -19,7 +19,10 @@ export default {
       extensions: ['.mjs', '.js', '.jsx', '.ts', '.tsx'],
     }),
     commonjs(),
-    typescript({ tsconfig: './tsconfig.json' }),
+    // The shared app lives outside this folder; the plugin's default include
+    // only matches files under the cwd, so ../_shared/App.tsx reached Rollup
+    // as untransformed JSX ("Expression expected").
+    typescript({ tsconfig: './tsconfig.json', include: ['src/**/*.tsx', '../_shared/**/*.tsx'] }),
     css({ output: 'bundle.css' }),
   ],
   // Strict — Rollup warnings (e.g. circular deps inside React) are flagged

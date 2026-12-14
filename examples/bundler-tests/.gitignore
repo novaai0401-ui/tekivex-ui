@@ -1,0 +1,6 @@
+# Build output and caches from the bundler smoke tests (CI installs fresh).
+dist/
+.next/
+next-env.d.ts
+.parcel-cache/
+package-lock.json
