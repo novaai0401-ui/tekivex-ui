@@ -5,6 +5,8 @@
 // `parse` is an optional runtime validator — plug Zod/Valibot/Yup here.
 // `requiresApproval` marks side-effecting tools: the agent refuses to run them
 // unless an `authorize` policy on the agent explicitly allows the call.
+// `untrustedOutput` marks tools whose results carry third-party content; the
+// agent's tool-result guard inspects and labels them.
 // ══════════════════════════════════════════════════════════════════════════════
 
 import type { JSONSchema, Message } from './types';
@@ -28,6 +30,13 @@ export interface Tool<TInput = unknown, TOutput = unknown> {
    * returns `{ allowed: true }` for the call.
    */
   requiresApproval?: boolean;
+  /**
+   * The output can contain third-party text (web pages, retrieved documents,
+   * emails, MCP servers), so it may carry injected instructions. The agent's
+   * tool-result guard inspects and labels these results before the model sees
+   * them. `mcpTools()` and `retrievalTool()` set it.
+   */
+  untrustedOutput?: boolean;
 }
 
 /** A pending tool call, as handed to an authorization policy. */

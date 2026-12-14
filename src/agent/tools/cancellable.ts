@@ -21,6 +21,7 @@ export function cancellable<TInput, TOutput>(
     inputSchema: tool.inputSchema,
     parse: tool.parse,
     requiresApproval: tool.requiresApproval,
+    untrustedOutput: tool.untrustedOutput,
     async execute(input, ctx) {
       if (ctx.signal?.aborted) throw new ToolAbortError(tool.name);
       if (!ctx.signal) return tool.execute(input, ctx);

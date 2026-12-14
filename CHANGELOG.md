@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Prompt-injection detector rewritten.** The old detector was three plain regexes; `promptInjectionDetector` is now a scored detector (`src/agent/middleware/injection.ts`).
+  - It covers instruction overrides, system-prompt extraction, jailbreak personas, spoofed chat-template tokens and `<system>` tags, data exfiltration, and tool directives.
+  - It defeats common evasions: full-width letters, zero-width characters and soft hyphens, Cyrillic and Greek look-alikes, leetspeak, letter spacing, hidden Unicode tag characters, and base64 payloads.
+  - New exports: `createPromptInjectionDetector({ threshold, disable, extraPatterns })` and `detectPromptInjection(text)`. `detectPromptInjection` returns the score and matched signals.
+  - A test corpus covers 24 attacks and 15 benign texts (`tests/agent/prompt-injection.test.ts`).
+- **Tool results are inspected before the model sees them.** The new `AgentOptions.toolResultGuard` is on by default for tools marked with the new `Tool.untrustedOutput` flag. `mcpTools()` and `retrievalTool()` set the flag, and `cancellable()` keeps it.
+  - A result that trips the injection detector is withheld. The model gets a `ToolResultBlockedError` message, never the injected text.
+  - Clean results are wrapped in `<untrusted-content source=… id=…>`, and `UNTRUSTED_CONTENT_NOTICE` is appended to the system prompt.
+  - Configure it with `createToolResultGuard({ guardrails, applyTo, onViolation: 'block' | 'quarantine', label })`, or pass `false` to turn it off. A guard that throws blocks the result.
+- *Behaviour change:* results of MCP and retrieval tools now reach the model wrapped in an `<untrusted-content>` envelope, and are withheld if flagged. Those agents also get the notice added to their system prompt. Pass `toolResultGuard: false` to restore 5.0 behaviour.
+
 - **Disclosure channels.** SECURITY.md, `/.well-known/security.txt`, the issue-template security link and the `package.json` `repository`/`bugs` fields now point at `novaai0401-ui/tekivex-ui`. That is the repository that receives private vulnerability reports; the old advisory link pointed at `007krcs/tekivex-ui`. The `PGP key: [link when live]` and "PGP key on request" placeholders are gone. SECURITY.md now says plainly that no key is published yet and that the GitHub private report form is the encrypted channel. The security.txt `Policy:` URL now uses the default branch (`master`, not `main`).
 - **`npm run verify:pgp`** (`scripts/verify-pgp-key.mjs`, run in CI's Security Scan job) checks that SECURITY.md, security.txt and the published key agree. With no key, neither file may mention one. With a key at `landing/public/.well-known/pgp-key.txt`, the key must:
   - be a public key only;
