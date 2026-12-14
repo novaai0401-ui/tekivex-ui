@@ -304,6 +304,39 @@ import { TkxAgentMessage, TkxToolCallCard, TkxReasoningTrace } from 'tekivex-ui/
 
 WAI-ARIA roles are set; you bring the styling (or use `tekivex-ui` theme tokens).
 
+### Images in messages
+
+Image blocks come from models, tools and retrieved content. A remote URL in an
+`<img>` makes the user's browser contact that host (IP address, timing, and with
+a default referrer policy the page URL), so a prompt-injected model could use
+it as a tracking pixel. `TkxAgentMessage` therefore applies an image policy:
+
+| Image | Default behaviour |
+|---|---|
+| Inline base64 (`png`, `jpeg`, `gif`, `webp`, `avif`, `bmp`) | Rendered |
+| Relative URL (same origin) | Rendered |
+| Absolute URL whose origin is in `allowedOrigins` | Rendered |
+| Any other `http(s)` URL | "Load image from host" button; loads on click |
+| Other schemes (`javascript:`, `data:` as a URL, `file:` …), other inline types | Blocked, with a labelled placeholder |
+
+Every `<img>` gets `referrerPolicy="no-referrer"`.
+
+```tsx
+<TkxAgentMessage
+  message={msg}
+  imagePolicy={{
+    allowedOrigins: ['https://cdn.example.com', 'https://app.example.com'],
+    remoteImages: 'block', // or 'click-to-load' (default)
+    // Optional: route absolute URLs through your own proxy (return null to refuse).
+    rewrite: (url) => `/img-proxy?u=${encodeURIComponent(url.href)}`,
+  }}
+/>
+```
+
+Absolute URLs on your own origin load only if listed in `allowedOrigins`. This
+keeps server and client markup identical. `resolveAgentImage(source, policy)`
+is exported if you render images yourself.
+
 ## 11 · Guardrails
 
 ```ts

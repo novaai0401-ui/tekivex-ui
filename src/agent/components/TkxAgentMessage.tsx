@@ -1,15 +1,25 @@
+'use client';
+
 // ══════════════════════════════════════════════════════════════════════════════
 // TkxAgentMessage (#10) — Renders one Message with text + tool_use + tool_result.
+// Image blocks go through an image source policy (see ./imagePolicy): images
+// from origins the app hasn't allowed don't load until the user asks.
 // ══════════════════════════════════════════════════════════════════════════════
 
-import type { CSSProperties, ReactNode } from 'react';
-import type { ContentBlock, Message } from '../core/types';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import type { ContentBlock, ImageSource, Message } from '../core/types';
+import { resolveAgentImage, type AgentImagePolicy } from './imagePolicy';
 
 export interface TkxAgentMessageProps {
   message: Message;
   streamingText?: string;
   renderToolCall?(block: Extract<ContentBlock, { type: 'tool_use' }>): ReactNode;
   renderToolResult?(block: Extract<ContentBlock, { type: 'tool_result' }>): ReactNode;
+  /**
+   * Which image URLs may load. By default only inline (base64) raster images
+   * and relative URLs load; images from any other origin wait for a click.
+   */
+  imagePolicy?: AgentImagePolicy;
   className?: string;
   style?: CSSProperties;
 }
@@ -19,6 +29,7 @@ export function TkxAgentMessage({
   streamingText,
   renderToolCall,
   renderToolResult,
+  imagePolicy,
   className,
   style,
 }: TkxAgentMessageProps) {
@@ -72,15 +83,45 @@ export function TkxAgentMessage({
           );
         }
         if (b.type === 'image') {
-          const src =
-            b.source.kind === 'base64'
-              ? `data:${b.source.mediaType ?? 'image/png'};base64,${b.source.data}`
-              : b.source.data;
-          return <img key={i} src={src} alt="" data-block="image" />;
+          return <AgentImage key={i} source={b.source} policy={imagePolicy} />;
         }
         return null;
       })}
       {streamingText ? <div data-block="streaming">{streamingText}</div> : null}
     </div>
+  );
+}
+
+function PolicyImage({ src }: { src: string }) {
+  // no-referrer: the image host must not learn which page showed the message.
+  return (
+    <img src={src} alt="" data-block="image" referrerPolicy="no-referrer" loading="lazy" decoding="async" />
+  );
+}
+
+function AgentImage({ source, policy }: { source: ImageSource; policy?: AgentImagePolicy }) {
+  const [revealed, setRevealed] = useState(false);
+  const resolved = resolveAgentImage(source, policy);
+
+  if (resolved.status === 'allowed') return <PolicyImage src={resolved.src} />;
+
+  if (resolved.status === 'remote') {
+    if (revealed) return <PolicyImage src={resolved.src} />;
+    return (
+      <button
+        type="button"
+        data-block="image-remote"
+        onClick={() => setRevealed(true)}
+        aria-label={`Load image from ${resolved.host}`}
+      >
+        Load image from {resolved.host}
+      </button>
+    );
+  }
+
+  return (
+    <span data-block="image-blocked" role="img" aria-label={`Image blocked: ${resolved.reason}`}>
+      Image blocked
+    </span>
   );
 }
