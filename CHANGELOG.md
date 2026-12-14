@@ -27,12 +27,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TkxThemeBuilder` (`tekivex-ui/quantum`) no longer pulls the whole quantum engine into apps that use it. It went through the `QuantumAI` aggregate object, which references every engine class, so none of them could be tree-shaken. It now imports `optimizeThemeColors` and `qContrastRatio` directly: an app using `TkxThemeBuilder` from the published build is about 3.0 KB gzip smaller (20.1 → 17.1 KB). A test guards against components importing the aggregate again. `QuantumAI` is unchanged as a public export.
 
 ### Fixed
+- **`import 'tekivex-ui/styles'` failed type checking** in TypeScript projects that check side-effect imports (`noUncheckedSideEffectImports`; Next.js `next build` stops on it). The CSS export had no `types` condition, and its specifier doesn't end in `.css`, so `declare module '*.css'` didn't apply. It now ships empty `dist/styles.d.ts` / `.d.cts` declarations, and `npm run check:types` no longer has to exclude the entry.
 - **React 18:** `inert` was silently dropped on React 18 (it only understands the string form), leaving collapsed `TkxAccordion` panels and hidden `TkxCarousel` slides in the tab order. Now rendered correctly on React 18 and 19.
 - **React 18 types:** `TkxColorPicker` failed `tsc` against `@types/react@18`.
 - **Firefox:** `TkxBadge` text could fall to 2.6–3.4:1 contrast. Its black/white text was chosen only by a CSS relative-colour expression, which Firefox did not apply, so badges kept the inherited text colour. `ThemeProvider` now publishes `--tkx-on-<token>` (black or white, decided in JS from the theme's hex), and the badge reads that first. The CSS expression remains the fallback when no provider is mounted. New export: `onColorVars(theme)`. Found by the new Firefox axe run in CI.
 - `TkxLiveMetrics`: clickable metric cards (`role="button"`) now activate with Enter and Space, not only the mouse.
 
 ### CI
+- **Consumer smoke tests.** A new workflow (`consumer-smoke.yml`) packs the tarball and installs it into three fresh apps: Vite + React 18, Vite + React 19, and Next.js App Router (React 19, no `transpilePackages`). Each run:
+  - checks there is one copy of React;
+  - type-checks against the matching `@types/react` (Vite apps; Next type-checks during `next build`);
+  - server-renders through the ESM and CJS entry points in plain Node (Vite apps);
+  - makes a production build and serves it;
+  - drives it in Chromium: click, type, open and Escape-close a dialog, with no console errors, failed requests or hydration warnings.
+  
+  `npm run test:consumer` runs it locally. It replaces `scripts/test-nextjs-rsc.mjs`, which only ran `next build`, on React 18, outside CI, and had gone stale. `npm run test:nextjs` now runs the Next.js case.
 - **Bundle size budgets.** `bundle-budgets.json` sets a gzip budget for every file in `exports` (ESM, CJS and CSS) and for seven consumer scenarios, such as an app importing only `TkxButton`, bundled from `dist/` with Vite and peer dependencies left external. The build job runs `npm run size:check` and fails if a file or scenario goes over its budget, if an exported file has no budget, or if a budget is left for a file that is no longer exported. Results go to the job summary. `npm run size:update` resets every budget to the current size plus 5%. A test checks that the budget file matches `exports` without needing a build.
 - The React 18 test leg was running React 19 (the lockfile version); each leg now installs and asserts its React version. Typecheck and tests pass on both.
 - Accessibility job now also runs the strict WAI-ARIA sweep (`npm run aria:check`), and a new job runs the existing axe-core + keyboard browser suite (`tests/browser`) in Chromium, Firefox and WebKit.

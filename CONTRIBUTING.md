@@ -22,6 +22,7 @@ Optional, heavier checks:
 npm run build          # all subpath entries, ~3 minutes
 npm run check:pack     # publint + arethetypeswrong (packaging gates)
 npm run test:browser   # Playwright, real Chromium/Firefox/WebKit, needs `npx playwright install`
+npm run test:consumer -- --app vite --react 18   # pack + install into a fresh app, drive it in Chromium (also: --react 19, --app next)
 npm run dev:demo       # the interactive demo at http://localhost:5173
 ```
 

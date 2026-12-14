@@ -1,0 +1,34 @@
+name: Consumer smoke tests
+
+# Installs the packed tarball into fresh apps and drives them in Chromium.
+# See scripts/consumer-smoke.mjs.
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  consumer:
+    name: ${{ matrix.app }} + React ${{ matrix.react }}
+    # Playwright's browser install does not support ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: vite, react: 18 }
+          - { app: vite, react: 19 }
+          - { app: next, react: 19 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Install the tarball into a fresh ${{ matrix.app }} app and drive it
+        run: node scripts/consumer-smoke.mjs --app ${{ matrix.app }} --react ${{ matrix.react }}

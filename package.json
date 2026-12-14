@@ -17,7 +17,16 @@
         "default": "./dist/index.cjs"
       }
     },
-    "./styles": "./dist/tekivex-ui.css",
+    "./styles": {
+      "import": {
+        "types": "./dist/styles.d.ts",
+        "default": "./dist/tekivex-ui.css"
+      },
+      "require": {
+        "types": "./dist/styles.d.cts",
+        "default": "./dist/tekivex-ui.css"
+      }
+    },
     "./themes": {
       "import": {
         "types": "./dist/themes.d.ts",
@@ -179,14 +188,15 @@
     "test:visual": "playwright test",
     "test:visual:landing": "playwright test -c playwright.landing.config.ts",
     "test:bundlers": "node scripts/test-bundlers.mjs",
-    "test:nextjs": "node scripts/test-nextjs-rsc.mjs",
+    "test:consumer": "node scripts/consumer-smoke.mjs",
+    "test:nextjs": "node scripts/consumer-smoke.mjs --app next",
     "aria:sweep": "node scripts/aria.mjs sweep",
     "aria:check": "node scripts/aria.mjs check",
     "aria:report": "node scripts/aria-report.mjs",
     "typecheck:tests": "tsc --noEmit -p tsconfig.tests.json",
     "mcp:catalog": "node scripts/generate-mcp-catalog.mjs",
     "check:exports": "publint",
-    "check:types": "attw --pack . --profile node16 --exclude-entrypoints styles",
+    "check:types": "attw --pack . --profile node16",
     "check:pack": "npm run check:exports && npm run check:types",
     "book:coverage": "node scripts/check-story-coverage.mjs",
     "test:browser": "playwright test -c playwright.browser.config.ts",
