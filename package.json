@@ -1,6 +1,6 @@
 {
   "name": "tekivex-ui",
-  "version": "4.7.1",
+  "version": "5.0.0",
   "description": "Production-grade React component library — 116 components (plus 4 experimental, opt-in), WCAG 2.1 AA with WAI-ARIA APG patterns, built-in security kernel with published threat model, built-in charts, headless primitives, zero-runtime CSS engine, 44-locale i18n, Indian KYC pack, agent runtime (Anthropic/OpenAI/Gemini/Ollama/MCP/A2A), TypeScript-first.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -188,7 +188,8 @@
     "test:visual": "playwright test",
     "test:visual:landing": "playwright test -c playwright.landing.config.ts",
     "test:bundlers": "node scripts/test-bundlers.mjs",
-    "test:nextjs": "node scripts/test-nextjs-rsc.mjs",
+    "test:consumer": "node scripts/consumer-smoke.mjs",
+    "test:nextjs": "node scripts/consumer-smoke.mjs --app next",
     "aria:sweep": "node scripts/aria.mjs sweep",
     "aria:check": "node scripts/aria.mjs check",
     "aria:report": "node scripts/aria-report.mjs",

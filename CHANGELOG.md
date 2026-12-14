@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.0] — 2026-12-14
+
+### BREAKING
+Three agent-runtime defaults changed. Each closes a security gap and has an opt-out. Nothing was removed or renamed, and apps that don't use `tekivex-ui/agent` are not affected. Migration guide: [docs/migrations/v4-to-v5.md](docs/migrations/v4-to-v5.md).
+
+- Agent tool input is validated against `inputSchema` by default (`validateToolInput: false` restores 4.x).
+- `TkxAgentMessage` no longer loads remote images automatically (list trusted origins in `imagePolicy.allowedOrigins`).
+- `piiRedactor` redacts more categories and also redacts model output (`createPiiRedactor({ categories, redactOutput: false })` narrows it).
+
+Details for each are under Security below.
+
 ### Security
 - **Agent tool calls are validated by default.** When a tool has no `parse`, `Agent` now checks the model's input against the tool's `inputSchema` before `execute`; invalid input becomes a `tool_error` (`ToolInputValidationError`). Opt out with `validateToolInput: false` or supply your own validator. *Behaviour change:* tools whose schema is stricter than the input they actually accept will now see errors — loosen the schema or add `parse`.
 - **Approval boundary for side-effecting tools.** New `Tool.requiresApproval` and `AgentOptions.authorize` policy hook. Tools marked `requiresApproval` are refused unless the policy allows the call. `ToolContext.toolCallId` is now passed to `execute` for idempotency keys. `cancellable()` preserves `requiresApproval`.
@@ -44,6 +55,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TkxLiveMetrics`: clickable metric cards (`role="button"`) now activate with Enter and Space, not only the mouse.
 
 ### CI
+- **Consumer smoke tests.** A new workflow (`consumer-smoke.yml`) packs the tarball and installs it into three fresh apps: Vite + React 18, Vite + React 19, and Next.js App Router (React 19, no `transpilePackages`). Each run:
+  - checks there is one copy of React;
+  - type-checks against the matching `@types/react` (Vite apps; Next type-checks during `next build`);
+  - server-renders through the ESM and CJS entry points in plain Node (Vite apps);
+  - makes a production build and serves it;
+  - drives it in Chromium: click, type, open and Escape-close a dialog, with no console errors, failed requests or hydration warnings.
+  
+  `npm run test:consumer` runs it locally. It replaces `scripts/test-nextjs-rsc.mjs`, which only ran `next build`, on React 18, outside CI, and had gone stale. `npm run test:nextjs` now runs the Next.js case.
 - **Bundle size budgets.** `bundle-budgets.json` sets a gzip budget for every file in `exports` (ESM, CJS and CSS) and for seven consumer scenarios, such as an app importing only `TkxButton`, bundled from `dist/` with Vite and peer dependencies left external. The build job runs `npm run size:check` and fails if a file or scenario goes over its budget, if an exported file has no budget, or if a budget is left for a file that is no longer exported. Results go to the job summary. `npm run size:update` resets every budget to the current size plus 5%. A test checks that the budget file matches `exports` without needing a build.
 - The React 18 test leg was running React 19 (the lockfile version); each leg now installs and asserts its React version. Typecheck and tests pass on both.
 - Accessibility job now also runs the strict WAI-ARIA sweep (`npm run aria:check`), and a new job runs the existing axe-core + keyboard browser suite (`tests/browser`) in Chromium, Firefox and WebKit.
