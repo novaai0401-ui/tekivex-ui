@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { useTheme } from '../themes';
 import { useLocale } from '../i18n';
-import { sanitizeString } from '../engine/security';
+import { sanitizeHref, sanitizeString } from '../engine/security';
 import { useReducedMotion } from '../hooks';
 import { tkx } from '../engine/tkx';
 
@@ -222,7 +222,9 @@ export function TkxBreadcrumb({
       );
     }
 
-    const isLink = !!item.href;
+    // Unsafe schemes (javascript:, data:text/html, …) render as plain text.
+    const safeHref = sanitizeHref(item.href);
+    const isLink = !!safeHref;
 
     const commonStyle: CSSProperties = {
       color: theme.css.textMuted,
@@ -254,7 +256,7 @@ export function TkxBreadcrumb({
       return (
         <li key={`item-${originalIndex}`} data-tkx-breadcrumb-index={originalIndex}>
           <a
-            href={item.href}
+            href={safeHref ?? undefined}
             onClick={(e) => {
               if (onNavigate) {
                 e.preventDefault();

@@ -6,7 +6,7 @@
 
 WCAG 2.1 AAA target (third-party audit on roadmap, not yet completed) · WAI-ARIA 1.2 · **SecurityCore** (XSS · clickjacking · Trojan Source · CSP · PII · magic-byte MIME · Trusted Types) · **116 production components** (+ 4 experimental, opt-in) · Zero runtime dependencies in core
 
-📄 **[Security Threat Model](./docs/SECURITY-THREAT-MODEL.md)** — the only mainstream React UI library that publishes one. 15 STRIDE-mapped threats with CWE references.
+📄 **[Security Threat Model](./docs/SECURITY-THREAT-MODEL.md)** — the only mainstream React UI library that publishes one. 17 threats with CWE/OWASP references, each mapped to the source file and tests that implement its control (re-reviewed for v5.0).
 
 [![npm version](https://img.shields.io/npm/v/tekivex-ui?color=00f5d4&label=tekivex-ui&logo=npm)](https://www.npmjs.com/package/tekivex-ui)
 [![npm downloads](https://img.shields.io/npm/dw/tekivex-ui?color=00f5d4)](https://www.npmjs.com/package/tekivex-ui)
@@ -69,8 +69,8 @@ current install matrix.
 TekiVex UI is **pre-1.0** and currently maintained by a single developer
 ([007krcs](https://github.com/007krcs)) on `novaai0401@gmail.com`. We
 ship a public [CycloneDX SBOM](https://www.tekivex.com/ui/security/sbom.json),
-a [security threat model](./docs/SECURITY-THREAT-MODEL.md) (15 STRIDE
-threats with CWE refs), and 1,798 tests at the published version — but
+a [security threat model](./docs/SECURITY-THREAT-MODEL.md) (17
+threats with CWE/OWASP refs, re-reviewed for v5.0), and 1,798 tests at the published version — but
 none of that substitutes for the human-scale risk of any pre-1.0,
 single-maintainer library.
 

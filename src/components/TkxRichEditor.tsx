@@ -43,7 +43,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTheme } from '../themes';
-import { sanitizeUnicode } from '../engine/security';
+import { sanitizeHref as sanitizeUrl, sanitizeUnicode } from '../engine/security';
 
 // ── HTML sanitiser (inline so it ships in the bundle without an extra dep) ──
 
@@ -66,40 +66,27 @@ const DROP_WITH_CONTENT = new Set([
 
 const ALLOWED_ATTRS = new Set(['href', 'src', 'alt', 'title']);
 
+// Links: the shared allow-list (http, https, mailto, tel, relative). It strips
+// the control characters browsers ignore, so `java&#9;script:` is caught.
 function sanitizeHref(url: string): string | null {
-  if (!url) return null;
-  const trimmed = url.trim().toLowerCase();
-  if (
-    trimmed.startsWith('javascript:') ||
-    trimmed.startsWith('data:') ||
-    trimmed.startsWith('vbscript:')
-  ) {
-    return null;
-  }
-  return url.trim();
+  return sanitizeUrl(url, { allowDataImages: false });
 }
 
 function sanitizeImgSrc(url: string): string | null {
-  if (!url) return null;
-  const trimmed = url.trim().toLowerCase();
-  if (
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith('http://') ||
-    trimmed.startsWith('data:image/')
-  ) {
-    return url.trim();
-  }
-  return null;
+  const safe = sanitizeUrl(url, { schemes: ['http:', 'https:'] });
+  // Absolute http(s) or an inline raster image only; no relative paths.
+  return safe && /^(?:https?:|data:)/i.test(safe) ? safe : null;
 }
 
 function sanitizeHTML(html: string): string {
-  if (typeof document === 'undefined') return html;
-  // Use a real <div> rather than <template> — jsdom + some older browsers
-  // serialize template content inconsistently.
-  const div = document.createElement('div');
-  div.innerHTML = html;
-  walk(div);
-  return div.innerHTML;
+  if (typeof DOMParser === 'undefined') return '';
+  // Parse in an inert document (DOMParser): nothing in it loads or runs, so
+  // `<img src=… onerror=…>` cannot fire or make a request before walk() runs.
+  // A <div> created with document.createElement belongs to the live document,
+  // where the browser starts fetching <img src> as soon as it is parsed.
+  const { body } = new DOMParser().parseFromString(html, 'text/html');
+  walk(body);
+  return body.innerHTML;
 }
 
 function walk(node: Node) {

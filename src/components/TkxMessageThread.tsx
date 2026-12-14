@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { useTheme } from '../themes';
 import { tkx, cx } from '../engine/tkx';
-import { sanitizeString, sniffMimeType } from '../engine/security';
+import { sanitizeHref, sanitizeString, sniffMimeType } from '../engine/security';
 import { useReducedMotion, useVariableVirtualList } from '../hooks';
 
 // useLayoutEffect warns on the server; fall back to useEffect there. The
@@ -212,10 +212,12 @@ function Avatar({ sender, color, bg }: { sender: PeerSender; color: string; bg: 
 
 function AttachmentBlock({ att, theme }: { att: PeerAttachment; theme: ReturnType<typeof useTheme> }) {
   const safeName = sanitizeString(att.name);
+  // Attachment URLs come from other participants: unsafe schemes get no link.
+  const href = sanitizeHref(att.url) ?? undefined;
   if (att.kind === 'image') {
     return (
       <a
-        href={att.url}
+        href={href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={safeName}
@@ -257,7 +259,7 @@ function AttachmentBlock({ att, theme }: { att: PeerAttachment; theme: ReturnTyp
   // file
   return (
     <a
-      href={att.url}
+      href={href}
       download={att.name}
       target="_blank"
       rel="noopener noreferrer"

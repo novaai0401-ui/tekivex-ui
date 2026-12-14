@@ -446,22 +446,44 @@ export function verifyAuditIntegrity(): boolean {
 
 // ── URL / href sanitization ──────────────────────────────────────────────────
 
+/** Schemes `sanitizeHref` accepts by default. */
+export const SAFE_URL_SCHEMES: readonly string[] = /*#__PURE__*/ Object.freeze(['http:', 'https:', 'mailto:', 'tel:']);
+
+/** Inline images allowed as `data:` URLs (raster only: SVG can carry script). */
+const SAFE_DATA_IMAGE = /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp)[;,]/i;
+
+export interface SanitizeHrefOptions {
+  /** Schemes to accept, lower case with the colon. Default {@link SAFE_URL_SCHEMES}. */
+  schemes?: readonly string[];
+  /** Accept `data:image/…` raster URLs. Default true. */
+  allowDataImages?: boolean;
+}
+
 /**
- * Allow-list URL sanitizer. Blocks javascript:, vbscript:, and non-image
- * data: URLs (known XSS vectors). Accepts http(s), mailto:, tel:, and
- * relative URLs. Returns null for rejected inputs.
+ * Allow-list URL sanitizer. Accepts relative URLs (`/path`, `./x`, `?q`,
+ * `#frag`, `//host/…`), the schemes in `options.schemes` (default http, https,
+ * mailto, tel) and inline raster images (`data:image/png;…`). Everything else —
+ * `javascript:`, `vbscript:`, `data:text/html`, `data:image/svg+xml`, `file:`,
+ * `blob:`, OS protocol handlers (`ms-msdt:`, `search-ms:`, …) — returns null.
+ *
+ * ASCII control characters and whitespace are removed first, as browsers
+ * remove them when parsing a URL (`java\tscript:` is `javascript:`).
  */
-export function sanitizeHref(raw: unknown): string | null {
+export function sanitizeHref(raw: unknown, options: SanitizeHrefOptions = {}): string | null {
   if (typeof raw !== 'string') return null;
-  const t = raw.trim();
-  if (!t) return null;
+  const { schemes = SAFE_URL_SCHEMES, allowDataImages = true } = options;
+  // Browsers strip leading/trailing C0 controls and spaces, and tab/LF/CR
+  // anywhere; strip every C0 control + DEL so the scheme check sees what the
+  // browser will.
   // eslint-disable-next-line no-control-regex
-  const clean = t.replace(/[\u0000-\u001F\u007F]/g, '');
-  if (/^javascript:/i.test(clean)) return null;
-  if (/^vbscript:/i.test(clean)) return null;
-  if (/^data:/i.test(clean) && !/^data:image\//i.test(clean)) return null;
-  if (/^file:/i.test(clean)) return null;
-  return clean;
+  const clean = raw.replace(/[\u0000-\u001F\u007F]/g, '').trim();
+  if (!clean) return null;
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(clean);
+  // No scheme: a relative URL (path, query, fragment or `//host`).
+  if (!scheme) return clean;
+  const name = `${scheme[1].toLowerCase()}:`;
+  if (name === 'data:') return allowDataImages && SAFE_DATA_IMAGE.test(clean) ? clean : null;
+  return schemes.includes(name) ? clean : null;
 }
 
 // ── HTML sanitization (allow-list DOM parser) ────────────────────────────────
@@ -485,10 +507,11 @@ const ALLOWED_ATTRS: Record<string, Set<string>> = {
 const CLOBBER_NAMES = new Set([
   'constructor','prototype','__proto__',
   'submit','reset','action','method','enctype','target','elements',
-  'children','firstChild','nextSibling','parentNode','ownerDocument',
-  'cookie','domain','location','documentElement','body','head','title',
-  'contentWindow','contentDocument',
-]);
+  'children','firstchild','nextsibling','parentnode','ownerdocument',
+  'cookie','domain','location','documentelement','body','head','title',
+  'contentwindow','contentdocument','forms','images','links','anchors',
+  'getelementbyid','queryselector','defaultview',
+].map((n) => n.toLowerCase()));
 
 /**
  * Safe HTML sanitizer. Parses input through the browser's DOMParser and walks
@@ -525,7 +548,6 @@ function scrubNode(node: Element): void {
     for (const attr of Array.from(child.attributes)) {
       const name = attr.name.toLowerCase();
       if (name.startsWith('on')) { child.removeAttribute(attr.name); continue; }
-      if (CLOBBER_NAMES.has(name)) { child.removeAttribute(attr.name); continue; }
       if (name === 'style') { child.setAttribute('style', sanitizeCSS(attr.value)); continue; }
       const tagAttrs = ALLOWED_ATTRS[tag] ?? new Set<string>();
       if (!tagAttrs.has(name) && !ALLOWED_ATTRS['*'].has(name)) {
@@ -542,6 +564,8 @@ function scrubNode(node: Element): void {
         child.removeAttribute(attr.name);
       }
     }
+    // A link that opens a new browsing context must not hand it `window.opener`.
+    if (tag === 'a' && child.hasAttribute('target')) child.setAttribute('rel', 'noopener noreferrer');
     scrubNode(child);
   }
 }
@@ -651,8 +675,19 @@ export interface TkxCSPOptions {
   fontHosts?: string[];
   /** nonce to inject on inline <script> (strongly recommended in prod). */
   scriptNonce?: string;
-  /** Report-only mode — browser reports violations but does not enforce. */
+  /**
+   * Not used by the header value: report-only is chosen by the header NAME.
+   * Send the value as `Content-Security-Policy-Report-Only` to only report.
+   * @deprecated Has no effect; kept for compatibility.
+   */
   reportOnly?: boolean;
+  /**
+   * Enforce Trusted Types: adds `require-trusted-types-for 'script'` and
+   * `trusted-types tkx` (plus any names given), so string assignments to
+   * `innerHTML` and other DOM XSS sinks throw unless they go through a policy
+   * such as the one `installTrustedTypes()` registers.
+   */
+  requireTrustedTypes?: boolean | readonly string[];
   /** URL to report violations. */
   reportUri?: string;
 }
@@ -670,6 +705,7 @@ export function buildTkxCSP(opts: TkxCSPOptions = {}): string {
     fontHosts = [],
     scriptNonce,
     reportUri,
+    requireTrustedTypes,
   } = opts;
 
   const script = scriptNonce ? `'self' 'nonce-${scriptNonce}'` : `'self'`;
@@ -691,6 +727,10 @@ export function buildTkxCSP(opts: TkxCSPOptions = {}): string {
     `object-src 'none'`,
     `upgrade-insecure-requests`,
   ];
+  if (requireTrustedTypes) {
+    const extra = Array.isArray(requireTrustedTypes) ? requireTrustedTypes : [];
+    parts.push(`require-trusted-types-for 'script'`, `trusted-types ${['tkx', ...extra].join(' ')}`);
+  }
   if (reportUri) parts.push(`report-uri ${reportUri}`);
   return parts.join('; ');
 }
