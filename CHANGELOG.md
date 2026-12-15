@@ -17,6 +17,22 @@ tekivex-ui 6.0, planned for March 2027, will require React 19 and drop React 18.
 - **React 18.** Support ends in 6.0. On React 18, `ThemeProvider` and `useTheme` (used by nearly every component) now log a one-time `console.warn` in development builds, pointing to the migration guide. Production builds don't warn, and React 19 apps see nothing.
 - `useFormState` (`tekivex-ui/headless`): renamed `useFormFields`, because the old name clashed with the react-dom hook React 19 replaced with `useActionState`. It still works, and logs a one-time `console.warn` in development builds. It will be removed in 6.0.
 
+### Accessibility
+
+- **Per-component accessibility report** ([`docs/component-a11y.md`](docs/component-a11y.md), generated, with data in `metrics/component-a11y.json`). For each of the 184 exported components it shows:
+  - the unit test files that render it, all of which pass the WAI-ARIA validator;
+  - axe results on its demo page in light and dark;
+  - real-browser keyboard tests, forced-colours and AAA contrast checks;
+  - the manual screen-reader results and the APG audit findings.
+- **New axe sweep of every demo page** (`tests/browser/a11y-sweep.spec.ts`): 77 pages × light and dark in Chromium, against WCAG 2.1 A + AA.
+  - It found serious or critical violations on 25 demo pages (49 findings, untriaged): contrast, `aria-prohibited-attr` (Badge, Avatar, Chat), broken list or tree structure (OrgChart, TransferList, Chat), unlabelled inputs in the Tabs demo, and unfocusable scroll regions (Stepper, Table).
+  - The results are committed in `metrics/a11y-sweep.json`, and a run fails when they change either way. `npm run a11y:sweep` re-measures and regenerates the report.
+- The report also flags records that disagree:
+  - 11 components the screen-reader matrix marks as passing everywhere have open axe findings;
+  - two matrix rows name components that are not exported (`TkxDataGridInfinite`, `TkxToast`).
+- 9 components are rendered by no unit test: `TkxChatBubble`, `TkxCountdown`, `TkxSecurityDashboard`, `TkxThinkingIndicator`, `TkxPlayground`, `TkxThemeBuilder`, `TkxReasoningTrace`, `TkxToolCallCard` and `TkxQuantumForm`.
+- CI regenerates the report after the build and fails if the committed copy is stale (`npm run a11y:report:check`).
+
 ## [5.0.0] — 2026-12-15
 
 ### BREAKING

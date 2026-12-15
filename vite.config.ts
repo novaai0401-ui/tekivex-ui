@@ -39,6 +39,7 @@ const entries: Record<string, string> = {
   quantum: 'src/quantum/index.ts',
   realtime: 'src/realtime/index.ts',
   agent: 'src/agent/index.ts',
+  'agent-runtime': 'src/agent/runtime.ts',
   experimental: 'src/experimental/index.ts',
   'a11y-aria': 'src/a11y/aria/index.ts',
   mcp: 'src/mcp/index.ts',

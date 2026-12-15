@@ -133,6 +133,24 @@ Token-level checks (7:1 for every text token on every surface of the
 high-contrast themes, the two stylesheet copies identical, no
 `forced-color-adjust: none`) run in jsdom in `tests/high-contrast.test.ts`.
 
+## Every demo page (`tests/browser/a11y-sweep.spec.ts`)
+
+The specs above go deep on 20 components. The sweep goes wide: every
+`/components/<page>` route in `demo/App.tsx` (77 pages), with
+`prefers-color-scheme` light and dark, in Chromium. It runs axe-core's WCAG 2.1
+A + AA rules on the live examples and nothing else: no excludes and no
+keyboard.
+
+Its serious and critical results are committed in `metrics/a11y-sweep.json`.
+A run fails when they change in either direction: a new rule is a regression,
+and a missing one is a fix that has not been recorded. `npm run a11y:sweep`
+re-measures and regenerates [component-a11y.md](component-a11y.md), the
+per-component report that lists every finding, still untriaged.
+
+`TkxOTP` requests WebOTP (`navigator.credentials.get({ otp })`) on mount, and
+headless Chromium crashes the tab on that call, so the sweep hides
+`OTPCredential` before loading pages.
+
 ## Open defects (found by this suite)
 
 Each is reproduced in Chromium, Firefox and WebKit unless stated.

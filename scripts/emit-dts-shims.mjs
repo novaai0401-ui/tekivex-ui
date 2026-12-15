@@ -47,6 +47,7 @@ const ENTRIES = [
   { name: 'quantum',      src: './src/quantum/index' },
   { name: 'realtime',     src: './src/realtime/index' },
   { name: 'agent',        src: './src/agent/index' },
+  { name: 'agent-runtime', src: './src/agent/runtime' },
   { name: 'experimental', src: './src/experimental/index' },
   { name: 'a11y-aria', src: './src/a11y/aria/index' },
   { name: 'mcp', src: './src/mcp/index' },
