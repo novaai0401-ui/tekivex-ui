@@ -7,7 +7,7 @@ import { Aside } from '@astrojs/starlight/components';
 
 Naive async validation fires a `fetch` on every keystroke, hammers your auth
 API, races itself, and ends up showing the user a stale result that
-contradicts what they just typed. `useFormState` ships `validateAsync`,
+contradicts what they just typed. `useFormFields` ships `validateAsync`,
 `debounceMs`, and a per-field `validating` flag so the safe version is the
 default version.
 
@@ -54,7 +54,7 @@ validator you already have.
 ```tsx
 'use client';
 
-import { useFormState } from 'tekivex-ui/headless';
+import { useFormFields } from 'tekivex-ui/headless';
 
 async function checkUsername(value: string): Promise<string | null> {
   if (!value) return null;
@@ -65,7 +65,7 @@ async function checkUsername(value: string): Promise<string | null> {
 }
 
 export function SignupForm() {
-  const form = useFormState({
+  const form = useFormFields({
     initialValues: { username: '' },
     validateAsync: {
       username: (value) => checkUsername(String(value ?? '')),
@@ -108,7 +108,7 @@ winning when both fire on the same field.
 'use client';
 
 import { z } from 'zod';
-import { useFormState, zodResolver } from 'tekivex-ui/headless';
+import { useFormFields, zodResolver } from 'tekivex-ui/headless';
 
 const schema = z.object({
   email: z.string().email('Enter a valid email'),
@@ -124,7 +124,7 @@ async function checkEmailRegistered(value: string): Promise<string | null> {
 }
 
 export function SignupForm() {
-  const form = useFormState({
+  const form = useFormFields({
     initialValues: { email: '', password: '' },
     validate: zodResolver(schema),
     validateAsync: {
@@ -188,7 +188,7 @@ spinner across all fields.
 ### Real-world wiring — racing requests
 
 The library handles cancellation. Source comment from
-`useFormState.ts`:
+`useFormFields.ts`:
 
 > If the value changes again before the validator resolves, the
 > in-flight call is cancelled (its result is ignored — no state
@@ -215,7 +215,7 @@ validateAsync: {
 ```
 
 This is covered by the test `cancelled async validators do not update
-state` in `tests/useFormState-async.test.tsx`: a first call's resolved
+state` in `tests/useFormFields-async.test.tsx`: a first call's resolved
 "STALE" result is dropped because a second `setValue` bumped the
 token, and `asyncErrors.name` stays `undefined`.
 
@@ -342,14 +342,14 @@ fires, so the validator always sees the freshest input even if it
 was scheduled five keystrokes ago. Don't memo-capture `values` from
 outside; trust the function arguments.
 
-**Submit doesn't auto-block on `validating`.** Neither `useFormState`
+**Submit doesn't auto-block on `validating`.** Neither `useFormFields`
 nor `useFormWithZod`'s `handleSubmit` checks the `validating` map
 before running. Your submit handler is responsible for
 short-circuiting if `Object.keys(form.validating).length > 0`.
 
 ## Related
 
-- `useFormState` — the underlying primitive (API reference page pending)
+- `useFormFields` — the underlying primitive (API reference page pending)
 - `useFormWithZod` — Zod resolver that composes with this (page pending)
 - `createRHFBindings` — React Hook Form adapter (RHF has its own
   async validation; use that if you're already on RHF; page pending)

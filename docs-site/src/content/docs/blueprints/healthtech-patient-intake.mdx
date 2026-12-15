@@ -90,7 +90,7 @@ identity layer.
 
 `useFormWithZod` is the zero-runtime-dep adapter shipped in
 `tekivex-ui/headless`. It takes a Zod schema you've installed yourself
-and returns the same shape as `useFormState` plus a `handleSubmit`
+and returns the same shape as `useFormFields` plus a `handleSubmit`
 helper.
 
 ```tsx
@@ -165,7 +165,7 @@ A few things worth calling out before the next step:
   data URL produced by `TkxSignaturePad`, and the uploads are `File`
   objects produced by `TkxFileUpload`. We carry those alongside the
   form state and validate them in `handleSubmit`.
-- `dob` is a string in ISO format, not a `Date`. `useFormState` accepts
+- `dob` is a string in ISO format, not a `Date`. `useFormFields` accepts
   `string | number | boolean | string[] | null | undefined` for field
   values, so dates round-trip as ISO strings and the Zod refinement
   bounds-checks them.
@@ -642,7 +642,7 @@ Security Rule from § 164.312, and tekivex-ui addresses **none** of it:
   execution environment — assume any client validation can be
   bypassed.
 
-- **`useFormState` field values are `string | number | boolean |
+- **`useFormFields` field values are `string | number | boolean |
   string[] | null | undefined`.** Complex types (File, Blob, Date
   objects, Map) live outside the form state — that's why this
   blueprint keeps `cardFront`, `cardBack`, and the signature

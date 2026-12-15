@@ -3,6 +3,7 @@
 import { createContext, useContext, useLayoutEffect, useEffect, useMemo, useState, type ReactNode, createElement } from 'react';
 import { cssVar } from '../engine/css';
 import { getAccessibleForeground, meetsAA, meetsAAA } from '../engine/wcag';
+import { warnIfReact18 } from '../engine/reactVersion';
 
 // useLayoutEffect on client, useEffect on server (avoids SSR warning)
 const useIsomorphicLayoutEffect =
@@ -503,6 +504,7 @@ export function ThemeProvider({
   highContrastDarkTheme = highContrastDark,
   children,
 }: ThemeProviderProps) {
+  warnIfReact18();
   // Resolution rules:
   //  1. If `theme` is explicitly provided, honour it (pre-2.7 behaviour).
   //  2. Else if `mode` is "light"/"dark", pin to that built-in theme.
@@ -675,6 +677,7 @@ export function onColorVars(theme: ThemeTokens): Record<string, string> {
 }
 
 export function useTheme(): ResolvedTheme {
+  warnIfReact18();
   return useContext(ThemeContext);
 }
 

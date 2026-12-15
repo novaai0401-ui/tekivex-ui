@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Announcement: 6.0 will require React 19
+tekivex-ui 6.0, planned for March 2027, will require React 19 and drop React 18. 5.x keeps supporting React 18 and 19, and gets security fixes for 6 months after 6.0 ships. What changes and how to prepare: [docs/migrations/v5-to-v6.md](docs/migrations/v5-to-v6.md).
+
 ### Security
 
 - **The SBOM now describes the package, and is checked against it.** The hosted `security/sbom.json` listed 348 components: this repository's dev tooling (vitest, eslint, jsdom, an old `react@16.3.2` pulled in by tooling…), because it was generated from the dev install. That contradicted the "zero runtime dependencies" claim it was linked to as proof, and its purl pointed at the old repository.
@@ -19,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `useFormFields` in `tekivex-ui/headless`: the headless form hook under its new name, with the same options and return value. Its option and return types are exported as `UseFormFieldsOptions` and `UseFormFieldsReturn`, along with `FormFieldValue`.
 - **Per-component bundle sizes, measured and enforced.** `npm run size:components` bundles every `Tkx*` export of every entry point, one at a time, from `dist/`. It uses the same Vite setup as the bundle budgets (minified, tree-shaken, production, peers external), records two gzip numbers per component and checks them in CI:
   - **alone**: the cost of an app that uses only that component;
   - **added**: what it adds to an app that already uses `TkxButton`.
@@ -28,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`tekivex-ui/agent/runtime`**: the agent runtime without React. It is `tekivex-ui/agent` minus the React components and hooks, with the same objects.
   - Importing the Vue, Svelte or Solid bindings from `tekivex-ui/agent` bundled React, which the components need and which can't be tree-shaken away. From `agent/runtime`, those bindings come to about 3.4 kB gzip instead of about 13.6 kB.
   - `tests/agent/runtime-entry.test.ts` fails if any module the entry reaches imports React.
+
+### Deprecated
+- **React 18.** Support ends in 6.0. On React 18, `ThemeProvider` and `useTheme` (used by nearly every component) now log a one-time `console.warn` in development builds, pointing to the migration guide. Production builds don't warn, and React 19 apps see nothing.
+- `useFormState` (`tekivex-ui/headless`): renamed `useFormFields`, because the old name clashed with the react-dom hook React 19 replaced with `useActionState`. It still works, and logs a one-time `console.warn` in development builds. It will be removed in 6.0.
 
 ### Accessibility
 

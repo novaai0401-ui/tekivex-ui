@@ -8,7 +8,7 @@
 // Import from 'tekivex-ui/headless' — no CSS, no theme tokens, no components.
 //
 // @example
-// import { useDisclosure, useFocusTrap, useFormState, useRovingTabIndex } from 'tekivex-ui/headless';
+// import { useDisclosure, useFocusTrap, useFormFields, useRovingTabIndex } from 'tekivex-ui/headless';
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ── Accessibility hooks ──────────────────────────────────────────────────────
@@ -80,6 +80,9 @@ export type {
 
 export { useDisclosure } from './useDisclosure';
 export { useRovingTabIndex } from './useRovingTabIndex';
+export { useFormFields } from './useFormFields';
+export type { UseFormFieldsOptions, UseFormFieldsReturn, FormFieldValue } from './useFormFields';
+/** @deprecated Renamed to `useFormFields`; removed in 6.0. See docs/migrations/v5-to-v6.md. */
 export { useFormState } from './useFormState';
 export { useListSelection } from './useListSelection';
 export { useDebounce } from './useDebounce';

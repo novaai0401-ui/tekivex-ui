@@ -16,7 +16,7 @@ primitive defends against AND what it does not.
 | [PII redaction before LLM](/recipes/pii-redaction-before-llm/) | Strip SSN, Luhn-validated cards, email, phone, API keys before crossing the boundary to OpenAI / Anthropic / analytics | `scrubPII()` |
 | [Peer chat with media](/recipes/peer-chat-with-media/) | Real-people messaging with attachments, reactions, replies, edit/delete, delivery states, typing indicator | `TkxPeerChat` + `sniffMimeType` |
 | [DataGrid with tree data](/recipes/data-grid-with-tree-data/) | Org chart, file browser, or chart of accounts as a sortable, editable grid with disclosure carets | `TkxDataGrid` with `childRowsKey` |
-| [Async field validation](/recipes/async-field-validation/) | "Is this username available?" / "Does this email already have an account?" — debounced, race-condition-safe, cancellable | `useFormState` `validateAsync` |
+| [Async field validation](/recipes/async-field-validation/) | "Is this username available?" / "Does this email already have an account?" — debounced, race-condition-safe, cancellable | `useFormFields` `validateAsync` |
 | [AAA dark mode (SSR-safe)](/recipes/aaa-dark-mode-ssr-safe/) | Theme toggle that survives Next.js / Remix SSR with no hydration mismatch and no FOUC, with verified ≥7:1 contrast on both modes | `ThemeProvider` + `themeInitScript()` + `meetsAAA()` |
 | [India address form](/recipes/india-address-form/) | Cascading Country → State → District → Sub-district → PIN picker with region-correct labels (Taluka / Tehsil / Mandal / Block) — both PIN lookup and explicit dropdowns | `TkxAddressInput` + `tekivex-india-admin` (or bring-your-own loader) |
 

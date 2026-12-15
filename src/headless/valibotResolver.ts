@@ -1,12 +1,12 @@
 'use client';
 
 /**
- * Valibot resolver for `useFormState` — bring-your-own-valibot.
+ * Valibot resolver for `useFormFields` — bring-your-own-valibot.
  *
  * Why this exists:
  *   Valibot is a tree-shakable alternative to Zod. Same story as the Zod
  *   resolver — wrap `safeParse` output into the `Record<string, string>`
- *   shape `useFormState` expects.
+ *   shape `useFormFields` expects.
  *
  * Why we don't `import 'valibot'`:
  *   tekivex-ui ships zero runtime deps. Valibot's `safeParse` is a free
@@ -35,7 +35,7 @@
  */
 
 import { useCallback } from 'react';
-import { useFormState, type FormFieldValue, type UseFormStateReturn } from './useFormState';
+import { useFormFields, type FormFieldValue, type UseFormFieldsReturn } from './useFormFields';
 
 export interface ValibotIssueLike {
   path?: { key: string | number }[];
@@ -59,7 +59,7 @@ export interface ValibotResolverConfig<T extends Record<string, FormFieldValue>>
 
 /**
  * Wrap a Valibot schema + its `safeParse` into a `validate` function for
- * `useFormState`. Nested paths flatten to dot-notation keys.
+ * `useFormFields`. Nested paths flatten to dot-notation keys.
  */
 export function valibotResolver<T extends Record<string, FormFieldValue>>(
   safeParse: ValibotSafeParseFn,
@@ -79,12 +79,12 @@ export function valibotResolver<T extends Record<string, FormFieldValue>>(
 }
 
 /**
- * Convenience hook: `useFormState` + Valibot schema in one call.
+ * Convenience hook: `useFormFields` + Valibot schema in one call.
  */
 export function useFormWithValibot<T extends Record<string, FormFieldValue>>(
   opts: ValibotResolverConfig<T>,
-): UseFormStateReturn<T> & { handleSubmit: (e?: { preventDefault?: () => void }) => Promise<void> } {
-  const form = useFormState<T>({
+): UseFormFieldsReturn<T> & { handleSubmit: (e?: { preventDefault?: () => void }) => Promise<void> } {
+  const form = useFormFields<T>({
     initialValues: opts.initialValues,
     validate: valibotResolver<T>(opts.safeParse, opts.schema),
   });
