@@ -365,6 +365,10 @@ npm pack tekivex-ui --dry-run
 # Verify the SBOM (lists peer deps + zero runtime deps)
 curl https://www.tekivex.com/ui/security/sbom.json | jq '.metadata.component, .components'
 
+# Check a release's SBOM (sbom.cdx.json on the GitHub release) against the
+# tarball npm serves: hashes, every file, dependencies and peers
+node scripts/verify-sbom.mjs sbom.cdx.json --registry tekivex-ui@<version>
+
 # Verify the threat model (15 STRIDE-mapped threats, public)
 open https://github.com/007krcs/tekivex-ui/blob/main/docs/SECURITY-THREAT-MODEL.md
 ```

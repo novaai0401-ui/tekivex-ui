@@ -1,130 +1,60 @@
 #!/usr/bin/env node
-/**
- * generate-sbom.mjs
- *
- * Generates a CycloneDX 1.5 JSON SBOM for tekivex-ui.
- *
- * Strategy:
- *   1. Try @cyclonedx/cyclonedx-npm via npx (authoritative).
- *   2. Fall back to a hand-crafted minimal SBOM derived from package.json.
- *
- * The hand-crafted path is the source of truth for tekivex-ui's
- * "zero runtime dependencies" claim: the components[] array only
- * lists peerDependencies (react, react-dom, recharts, three) — there
- * are no transitive runtime deps to enumerate.
- *
- * Output: landing/public/security/sbom.json
- */
+// ─────────────────────────────────────────────────────────────────────────────
+// generate-sbom — a CycloneDX 1.5 SBOM that describes the package npm users
+// actually install, not this repository's development tree.
+//
+//   node scripts/generate-sbom.mjs
+//       Summary SBOM → landing/public/security/sbom.json (served at
+//       /security/sbom.json). States the package, version, licence, runtime
+//       dependencies (resolved from package-lock.json) and peer dependencies.
+//       No hashes and no timestamp, so it only changes when those facts do;
+//       tests/sbom.test.ts fails if it falls out of step with package.json.
+//
+//   node scripts/generate-sbom.mjs --pack | --tarball <tgz> | --registry <spec>
+//       [--out <file>]
+//       Tarball SBOM: the summary plus the tarball's SHA-512 / SHA-256 and npm
+//       integrity, and every packed file with its SHA-256. CI makes one from
+//       `npm pack`; the publish workflow makes one from the registry tarball
+//       and attaches it to the GitHub release. Default --out: sbom.cdx.json.
+//
+// Check any of them with scripts/verify-sbom.mjs.
+// ─────────────────────────────────────────────────────────────────────────────
 
-import { execSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { randomUUID } from "node:crypto";
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildSbom, formatSbom, packageFacts } from './sbom-lib.mjs';
+import { ROOT, loadSource, repoLock } from './sbom-source.mjs';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(__dirname, "..");
-const pkgPath = resolve(repoRoot, "package.json");
-const outPath = resolve(repoRoot, "landing/public/security/sbom.json");
+export const SUMMARY_FILE = join(ROOT, 'landing/public/security/sbom.json');
 
-const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
-
-function ensureOutDir() {
-  const dir = dirname(outPath);
-  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+/** The summary SBOM for this checkout (pure apart from reading two files). */
+export function summarySbom() {
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  return buildSbom(packageFacts(pkg, repoLock()));
 }
 
-function tryCycloneDxNpm() {
-  try {
-    execSync(
-      `npx -y @cyclonedx/cyclonedx-npm --output-format JSON --output-file "${outPath}" --spec-version 1.5`,
-      { cwd: repoRoot, stdio: "inherit" },
-    );
-    return existsSync(outPath);
-  } catch (err) {
-    console.warn(
-      "[generate-sbom] @cyclonedx/cyclonedx-npm unavailable, falling back to hand-crafted SBOM.",
-    );
-    return false;
+async function main() {
+  const argv = process.argv.slice(2);
+  const src = await loadSource(argv);
+  if (!src) {
+    mkdirSync(dirname(SUMMARY_FILE), { recursive: true });
+    const sbom = summarySbom();
+    writeFileSync(SUMMARY_FILE, formatSbom(sbom));
+    console.log(`✓ Summary SBOM for ${sbom.metadata.component.name}@${sbom.metadata.component.version} → landing/public/security/sbom.json (${sbom.components.length} components)`);
+    return;
   }
+  const i = argv.indexOf('--out');
+  const out = i < 0 ? 'sbom.cdx.json' : argv[i + 1];
+  const timestamp = process.env.SOURCE_DATE_EPOCH
+    ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000).toISOString()
+    : new Date().toISOString();
+  const sbom = buildSbom(src.facts, { tarball: src, timestamp });
+  writeFileSync(out, formatSbom(sbom));
+  const files = sbom.components.filter((c) => c.type === 'file').length;
+  console.log(`✓ SBOM for ${src.facts.name}@${src.facts.version} (${src.label}) → ${out}: ${files} files, ${src.facts.runtime.length} runtime dependencies, ${src.facts.peers.length} peers`);
 }
 
-function buildHandCraftedSbom() {
-  const peers = pkg.peerDependencies || {};
-  const peerMeta = pkg.peerDependenciesMeta || {};
-
-  const components = Object.entries(peers).map(([name, range]) => {
-    const optional = Boolean(peerMeta[name]?.optional);
-    return {
-      type: "library",
-      "bom-ref": `pkg:npm/${name}`,
-      name,
-      version: range,
-      scope: optional ? "optional" : "required",
-      purl: `pkg:npm/${name}@${encodeURIComponent(range)}`,
-      description: optional
-        ? `Optional peer dependency — host-provided when used.`
-        : `Peer dependency (host-provided).`,
-    };
-  });
-
-  return {
-    bomFormat: "CycloneDX",
-    specVersion: "1.5",
-    serialNumber: `urn:uuid:${randomUUID()}`,
-    version: 1,
-    metadata: {
-      timestamp: new Date().toISOString(),
-      tools: [
-        {
-          vendor: "TekiVex",
-          name: "scripts/generate-sbom.mjs",
-          version: "1.0.0",
-        },
-      ],
-      component: {
-        type: "library",
-        "bom-ref": `pkg:npm/${pkg.name}@${pkg.version}`,
-        name: pkg.name,
-        version: pkg.version,
-        description: pkg.description,
-        licenses: [{ license: { id: pkg.license || "MIT" } }],
-        purl: `pkg:npm/${pkg.name}@${pkg.version}`,
-        externalReferences: [
-          pkg.homepage && { type: "website", url: pkg.homepage },
-          pkg.repository?.url && { type: "vcs", url: pkg.repository.url },
-          pkg.bugs?.url && { type: "issue-tracker", url: pkg.bugs.url },
-        ].filter(Boolean),
-      },
-    },
-    components,
-  };
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main().catch((err) => { console.error(`✗ ${err.message}`); process.exit(1); });
 }
-
-function writeHandCrafted() {
-  const sbom = buildHandCraftedSbom();
-  ensureOutDir();
-  writeFileSync(outPath, JSON.stringify(sbom, null, 2) + "\n", "utf8");
-  return sbom;
-}
-
-ensureOutDir();
-const usedTool = tryCycloneDxNpm();
-let componentCount;
-if (usedTool) {
-  try {
-    const written = JSON.parse(readFileSync(outPath, "utf8"));
-    componentCount = Array.isArray(written.components)
-      ? written.components.length
-      : 0;
-  } catch {
-    componentCount = 0;
-  }
-} else {
-  const sbom = writeHandCrafted();
-  componentCount = sbom.components.length;
-}
-
-console.log(
-  `✓ SBOM written to landing/public/security/sbom.json (v${pkg.version}, ${componentCount} components)`,
-);

@@ -17,6 +17,7 @@
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageFacts, verifySbom } from './sbom-lib.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -102,19 +103,23 @@ if (!existsSync(sbomJson)) {
     } else if (!sbom.specVersion?.startsWith('1.')) {
       log('✗', `sbom.json specVersion "${sbom.specVersion}" is not a CycloneDX 1.x spec`);
       failed++;
-    } else if (!sbom.metadata?.component?.version) {
-      log('✗', 'sbom.json missing metadata.component.version');
-      failed++;
     } else {
-      // Sanity-check the version matches package.json (drift is a real risk)
+      // The hosted SBOM must describe the package npm users install: same
+      // name, version and licence, no devDependencies, the same peers.
       const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
-      if (sbom.metadata.component.version !== pkg.version) {
-        log('✗', `sbom.json version (${sbom.metadata.component.version}) does not match package.json (${pkg.version})`);
+      const lockFile = resolve(ROOT, 'package-lock.json');
+      const lock = existsSync(lockFile) ? JSON.parse(readFileSync(lockFile, 'utf8')) : undefined;
+      const problems = verifySbom(sbom, {
+        facts: packageFacts(pkg, lock),
+        devDependencies: Object.keys(pkg.devDependencies ?? {}),
+      });
+      if (problems.length) {
+        for (const p of problems) log('✗', `sbom.json ${p}`);
         log(' ', '  Run `npm run sbom:generate` and re-commit.');
         failed++;
       } else {
         const compCount = Array.isArray(sbom.components) ? sbom.components.length : 0;
-        log('✓', `sbom.json valid CycloneDX ${sbom.specVersion} — v${sbom.metadata.component.version}, ${compCount} components`);
+        log('✓', `sbom.json valid CycloneDX ${sbom.specVersion} — v${sbom.metadata.component.version}, ${compCount} components, matches package.json`);
       }
     }
   } catch (err) {

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **The SBOM now describes the package, and is checked against it.** The hosted `security/sbom.json` listed 348 components: this repository's dev tooling (vitest, eslint, jsdom, an old `react@16.3.2` pulled in by tooling…), because it was generated from the dev install. That contradicted the "zero runtime dependencies" claim it was linked to as proof, and its purl pointed at the old repository.
+  - `scripts/generate-sbom.mjs` (no new dependencies) now writes a CycloneDX 1.5 SBOM from the package itself: name, version, licence, runtime dependencies resolved from the lockfile (none today) and the four peer dependencies with their ranges and optional flags.
+  - With `--pack`, `--tarball <tgz>` or `--registry <spec>` it describes a real tarball: SHA-512, SHA-256, npm integrity, and every packed file with its SHA-256.
+  - New `scripts/verify-sbom.mjs` checks an SBOM against a package. It fails on another name, version or licence, a dependency the package does not install (any devDependency), a missing one, a peer that differs from `package.json`, or any tarball hash, file or file count that differs; with `--registry` it also checks the integrity npm reports.
+  - CI packs the built package, generates its SBOM and verifies it. It also verifies the hosted summary, as does `verify:security-artifacts`; `tests/sbom.test.ts` keeps it identical to what `npm run sbom:generate` writes.
+  - The publish workflow now builds the release SBOM from the tarball npm serves for the new version and verifies it against that tarball before attaching it to the GitHub release.
+  - Verified locally against the published `tekivex-ui@4.7.1` (293 files; the tarball hash matches npm's integrity), and all outputs validate against the official CycloneDX 1.5 JSON schema.
+
 ### Added
 
 - **Per-component bundle sizes, measured and enforced.** `npm run size:components` bundles every `Tkx*` export of every entry point, one at a time, from `dist/`. It uses the same Vite setup as the bundle budgets (minified, tree-shaken, production, peers external), records two gzip numbers per component and checks them in CI:
