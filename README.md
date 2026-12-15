@@ -84,7 +84,7 @@ if it matters to your supply-chain policy.
 
 - **Pin your version** (`"tekivex-ui": "3.18.0"`, not `"^3.18.0"`) until v4.0
 - **Read [TROUBLESHOOTING.md](./TROUBLESHOOTING.md)** before integrating — covers known Next.js / RSC / SSR / hydration issues
-- **Audit the SBOM** at [`www.tekivex.com/ui/security/sbom.json`](https://www.tekivex.com/ui/security/sbom.json) — verifies zero runtime deps
+- **Audit the SBOM** at [`www.tekivex.com/ui/security/sbom.json`](https://www.tekivex.com/ui/security/sbom.json) — lists the peer dependencies and zero runtime deps, checked against `package.json` in CI; each GitHub release adds an SBOM with the tarball's hashes and every file, checkable with `node scripts/verify-sbom.mjs sbom.cdx.json --registry tekivex-ui@<version>`
 - **Verify the package** with `npm view tekivex-ui` before installing if you're concerned about typosquats (the legitimate name is exactly `tekivex-ui`)
 - **Check Socket.dev** [![Socket.dev](https://socket.dev/api/badge/npm/package/tekivex-ui)](https://socket.dev/npm/package/tekivex-ui) for supply-chain risk score
 - **For regulated-industry teams**: we're open to design-partner collaborations with regulated-industry teams — see [`docs/design-partners/README.md`](./docs/design-partners/README.md) for the playbook. No reserved slots, no formal program in place yet; reach out if it fits your situation.

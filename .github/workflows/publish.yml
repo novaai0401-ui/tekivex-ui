@@ -1,9 +1,10 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # publish.yml — publish tekivex-ui to npm when master has a new version.
 #
-# To release: merge a PR that bumps "version" in package.json and adds a
-# matching "## [X.Y.Z] — YYYY-MM-DD" section to CHANGELOG.md. That's all; no
-# tag to push. On every push to master this workflow asks
+# To release: merge a PR that bumps "version" in package.json, adds a
+# matching "## [X.Y.Z] — YYYY-MM-DD" section to CHANGELOG.md and runs
+# `npm run sbom:generate` (tests fail until the hosted SBOM names the new
+# version). That's all; no tag to push. On every push to master this workflow asks
 # scripts/release-check.mjs whether npm already has that version:
 #
 #   - yes → nothing to do (most pushes end here, in a few seconds);
@@ -130,9 +131,21 @@ jobs:
         if: steps.check.outputs.publish == 'true'
         run: npm publish --access public --provenance --tag "${{ steps.check.outputs.npm_tag }}"
 
-      - name: Generate SBOM
+      # The SBOM is made from the tarball npm now serves for this version, so
+      # it describes exactly what users install (hashes and every file), then
+      # checked against that tarball and the integrity npm reports. Both steps
+      # retry while a new version propagates.
+      - name: Generate SBOM from the published tarball
         if: steps.check.outputs.release == 'true'
-        run: npx --yes @cyclonedx/cyclonedx-npm@2 --output-format JSON --output-file sbom.cdx.json
+        env:
+          SPEC: tekivex-ui@${{ steps.check.outputs.version }}
+        run: node scripts/generate-sbom.mjs --registry "$SPEC" --out sbom.cdx.json
+
+      - name: Verify the SBOM against the published tarball
+        if: steps.check.outputs.release == 'true'
+        env:
+          SPEC: tekivex-ui@${{ steps.check.outputs.version }}
+        run: node scripts/verify-sbom.mjs sbom.cdx.json --registry "$SPEC"
 
       # Created with GITHUB_TOKEN, so it starts no other workflow.
       - name: Create tag and GitHub release
