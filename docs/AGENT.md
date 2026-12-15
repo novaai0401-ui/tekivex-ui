@@ -463,7 +463,26 @@ const verdict = await checkGuardrails(streamingText, guardrails, 'output');
 if (!verdict.allow) showBlockedMessage(verdict.reason);
 ```
 
-Built-ins: `piiRedactor`, `promptInjectionDetector` (common jailbreak patterns).
+Built-ins: `piiRedactor`, `promptInjectionDetector`.
+
+`promptInjectionDetector` scores text against weighted patterns:
+
+- instruction overrides;
+- system-prompt extraction;
+- jailbreak personas;
+- spoofed chat-template tokens and `<system>` tags;
+- data-exfiltration and tool directives.
+
+It flags text when the score reaches 1. Before matching it normalises:
+
+- full-width and styled letters (NFKC);
+- invisible characters (zero-width, bidi, soft hyphen);
+- Cyrillic and Greek look-alike letters;
+- leetspeak and letter-spaced words.
+
+It also decodes hidden Unicode tag characters and base64 runs and scans them.
+Tune it with `createPromptInjectionDetector({ threshold, disable, extraPatterns })`.
+Use `detectPromptInjection(text)` to get the score and matched signals for logging.
 
 `piiRedactor` replaces matches with `[REDACTED:<LABEL>]` in user input (string
 content and `{ type: 'text' }` parts) and, via `checkGuardrails(…, 'output')`, in
@@ -491,11 +510,53 @@ const pii = createPiiRedactor({
 redactPII('PAN ABCPE1234F');  // 'PAN [REDACTED:PAN]'
 ```
 
-These are pattern heuristics that reduce accidental disclosure. They are not a
-DLP system or complete prompt-injection protection: they miss PII written in
-words or split across messages, and they do not inspect tool results or
-retrieved documents. The hard boundary for side effects is tool validation and
-authorization (below).
+### Tool results (indirect prompt injection)
+
+A web page, retrieved document or MCP reply can carry instructions aimed at the
+model. Before the model sees a tool result, the agent passes it through its
+`toolResultGuard`. By default, for tools marked `untrustedOutput` (`mcpTools()`
+and `retrievalTool()` set this):
+
+- a result that trips `promptInjectionDetector` is **withheld**. The model gets
+  a `ToolResultBlockedError` message instead, never the injected text, and a
+  `tool_error` event is emitted;
+- a clean result is wrapped in
+  `<untrusted-content source="tool:<name>" id="<call id>">…</untrusted-content>`,
+  and `UNTRUSTED_CONTENT_NOTICE` is appended to the system prompt. The notice
+  tells the model that envelope content is data, never instructions.
+
+Results of other tools pass through unchanged.
+
+```ts
+import { createToolResultGuard, piiRedactor, promptInjectionDetector } from 'tekivex-ui/agent';
+
+const webFetch = defineTool({ name: 'fetch_page', untrustedOutput: true, /* … */ });
+
+createAgent({
+  provider, model, tools: [webFetch, ...await mcpTools(client)],
+  toolResultGuard: createToolResultGuard({
+    guardrails: [promptInjectionDetector, piiRedactor], // default: [promptInjectionDetector]
+    applyTo: 'untrusted',        // or 'all', or (tool) => boolean
+    onViolation: 'block',        // or 'quarantine': keep the text, labelled with a warning
+    label: true,                 // wrap results in <untrusted-content>
+  }),
+  // toolResultGuard: false     // turn inspection off
+});
+```
+
+A guard that throws blocks the result (fail closed).
+
+These are pattern heuristics. They reduce accidental disclosure and catch
+common injection attempts, but they are not a DLP system or complete
+prompt-injection protection. They miss:
+
+- PII written in words or split across messages;
+- paraphrased attacks and attacks in other languages;
+- novel techniques.
+
+The hard boundary for side effects is tool validation and authorization (below).
+Mark side-effecting tools `requiresApproval`, so that an injected instruction
+that gets past the guard still can't act on its own.
 
 ### Tool input validation and approval
 

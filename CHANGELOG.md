@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Prompt-injection detector rewritten.** The old detector was three plain regexes; `promptInjectionDetector` is now a scored detector (`src/agent/middleware/injection.ts`).
+  - It covers instruction overrides, system-prompt extraction, jailbreak personas, spoofed chat-template tokens and `<system>` tags, data exfiltration, and tool directives.
+  - It defeats common evasions: full-width letters, zero-width characters and soft hyphens, Cyrillic and Greek look-alikes, leetspeak, letter spacing, hidden Unicode tag characters, and base64 payloads.
+  - New exports: `createPromptInjectionDetector({ threshold, disable, extraPatterns })` and `detectPromptInjection(text)`. `detectPromptInjection` returns the score and matched signals.
+  - A test corpus covers 24 attacks and 15 benign texts (`tests/agent/prompt-injection.test.ts`).
+- **Tool results are inspected before the model sees them.** The new `AgentOptions.toolResultGuard` is on by default for tools marked with the new `Tool.untrustedOutput` flag. `mcpTools()` and `retrievalTool()` set the flag, and `cancellable()` keeps it.
+  - A result that trips the injection detector is withheld. The model gets a `ToolResultBlockedError` message, never the injected text.
+  - Clean results are wrapped in `<untrusted-content source=… id=…>`, and `UNTRUSTED_CONTENT_NOTICE` is appended to the system prompt.
+  - Configure it with `createToolResultGuard({ guardrails, applyTo, onViolation: 'block' | 'quarantine', label })`, or pass `false` to turn it off. A guard that throws blocks the result.
+- *Behaviour change:* results of MCP and retrieval tools now reach the model wrapped in an `<untrusted-content>` envelope, and are withheld if flagged. Those agents also get the notice added to their system prompt. Pass `toolResultGuard: false` to restore 5.0 behaviour.
 - **Outbound data rules for agent tools.** New `createEgressPolicy`, passed as `AgentOptions.egress`. It limits what tools may send out of the app.
   - Mark a tool `egress: true` (or `{ hosts, allowPii }` to narrow the policy) and its input is checked before it runs, and before `authorize`, so approvers see what will really be sent:
     - every URL in the input must use an allowed protocol (`https:` by default) and host (`allowedHosts`, `blockedHosts`; `*.example.com` and `host:port` forms);
