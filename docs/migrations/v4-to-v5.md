@@ -1,9 +1,10 @@
 # Migrating from tekivex-ui 4.x to 5.0
 
 5.0 has no removed exports and no renamed props or types. It is a major release
-because three agent-runtime **defaults** changed. Each one closes a security gap,
-and each has an opt-out if you need the 4.x behaviour back. If you don't use
-`tekivex-ui/agent`, there is nothing to change.
+because four **defaults** changed: three in the agent runtime and one in URL
+sanitising. Each closes a security gap, and each has an opt-out if you need the
+4.x behaviour back. If you don't use `tekivex-ui/agent` and your links use only
+http, https, mailto or tel URLs, there is nothing to change.
 
 No codemod is provided: each change is a single option, set where you already
 configure the agent.
@@ -83,12 +84,34 @@ const pii = createPiiRedactor({
 The narrower redactor still uses the stricter card and SSN checks, so order
 ids and timestamps that 4.x redacted as card numbers are no longer redacted.
 
+## 4. `sanitizeHref` is an allow-list
+
+**Before:** `sanitizeHref` blocked a list of known-bad schemes (`javascript:` and
+similar) and let everything else through, including `blob:`, `data:image/svg+xml`
+and OS protocol handlers such as `ms-msdt:`.
+
+**Now:** it allows only `http:`, `https:`, `mailto:`, `tel:`, relative URLs and
+raster `data:image/*` URLs. Anything else returns no URL. `TkxMarkdown`,
+`TkxBreadcrumb`, `TkxAnchor` and `TkxMessageThread` render such links as plain text,
+and `TkxVideoPlayer` drops the download link.
+
+**Who is affected:** apps that link to other schemes, such as `sms:`, `ftp:` or a
+custom app scheme (`myapp://`).
+
+**What to do:** pass the extra schemes you trust:
+
+```ts
+import { sanitizeHref, SAFE_URL_SCHEMES } from 'tekivex-ui';
+
+sanitizeHref(url, { schemes: [...SAFE_URL_SCHEMES, 'sms:'] });
+```
+
 ## Also in 5.0
 
 The rest of 5.0 is additive: new exports (`resolveAgentImage`,
 `createPiiRedactor`, `redactPII`, `PII_PATTERNS`, `onColorVars`),
 `Tool.requiresApproval` with the `AgentOptions.authorize` policy hook, new agent
 interaction components (`TkxAgentApproval`, `TkxAgentTimeline`, `TkxAgentDiff` and
-others), tree-shaking of the root entry, and bug fixes. A tool marked `requiresApproval` is refused unless `authorize` allows the
+others), per-tool time limits (`AgentOptions.toolTimeoutMs`), tree-shaking of the root entry, and bug fixes. A tool marked `requiresApproval` is refused unless `authorize` allows the
 call, but no existing tool has that flag, so nothing changes until you set it.
-See [CHANGELOG.md](../../CHANGELOG.md#500--2026-12-14) for the full list.
+See [CHANGELOG.md](../../CHANGELOG.md#500--2026-12-15) for the full list.
