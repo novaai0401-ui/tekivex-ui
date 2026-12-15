@@ -45,6 +45,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Demo pages**: labelled the Tabs settings inputs, made the Table sticky-header scroll box focusable, and replaced inline colours that failed contrast (Button, Badge, Layout, Masonry, Tooltip, Tour, Command, Stepper, Timeline, Color Picker).
 - With new regression tests, `TkxChatBubble` and `TkxThinkingIndicator` are now rendered by unit tests (7 components left unrendered, was 9). The 11 components whose screen-reader matrix row disagreed with axe no longer disagree.
 
+### Added
+
+- **`tekivex-ui/agent/runtime`**: the agent runtime without React. It is `tekivex-ui/agent` minus the React components and hooks, with the same objects.
+  - Importing the Vue, Svelte or Solid bindings from `tekivex-ui/agent` bundled React, which the components need and which can't be tree-shaken away. From `agent/runtime`, those bindings come to about 3.4 kB gzip instead of about 13.6 kB.
+  - `tests/agent/runtime-entry.test.ts` fails if any module the entry reaches imports React.
+
+### Documentation
+
+- README now says plainly that the components are React only. Its new *Framework support* section lists what works in Vue, Svelte, Solid and vanilla JS (the agent runtime, through its bindings) and where to import it from.
+
 ## [5.0.0] — 2026-12-15
 
 ### BREAKING
