@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Results: `metrics/component-sizes.json` and the generated table in `docs/component-sizes.md` (184 components; median added cost 1.5 KB).
   - CI fails when a component is new, removed, or its alone size grows by more than 5% and 512 B, until `npm run size:components:update` is run and the diff committed.
   - The table puts a number on the known cost of mixing entry points: each entry carries its own copy of the shared engine (about 9 KB gzip), because entries are built without shared chunks for webpack compatibility.
+- **`tekivex-ui/agent/runtime`**: the agent runtime without React. It is `tekivex-ui/agent` minus the React components and hooks, with the same objects.
+  - Importing the Vue, Svelte or Solid bindings from `tekivex-ui/agent` bundled React, which the components need and which can't be tree-shaken away. From `agent/runtime`, those bindings come to about 3.4 kB gzip instead of about 13.6 kB.
+  - `tests/agent/runtime-entry.test.ts` fails if any module the entry reaches imports React.
 
 ### Accessibility
 
@@ -41,6 +44,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - two matrix rows name components that are not exported (`TkxDataGridInfinite`, `TkxToast`).
 - 9 components are rendered by no unit test: `TkxChatBubble`, `TkxCountdown`, `TkxSecurityDashboard`, `TkxThinkingIndicator`, `TkxPlayground`, `TkxThemeBuilder`, `TkxReasoningTrace`, `TkxToolCallCard` and `TkxQuantumForm`.
 - CI regenerates the report after the build and fails if the committed copy is stale (`npm run a11y:report:check`).
+
+### Fixed
+
+- **All 49 serious and critical axe findings from the demo-page sweep.** The sweep now records none on any of the 77 pages, light or dark, so its committed baseline is empty and any new one fails.
+  - **Theme colours.** Components write text in every colour token (outlined buttons and badges, tags, code tokens, logos), and three built-in tokens were below 4.5:1. They are adjusted, and a unit test now requires every text token of both built-in themes to reach 4.5:1 on every surface:
+    - `quantumDark.secondary` `#7b2ff7` → `#a06bff` (was 3.18:1 on surface);
+    - `auroraLight.warning` `#d4a017` → `#8a6400` (was 2.37:1 on white);
+    - `auroraLight.primary` and `success` `#0d7c5f` → `#0c7358` (was 4.41:1 on surfaceAlt).
+  - **`TkxAvatar`** status dot and **`TkxBadge`** labelled dot: `role="img"`, since a bare `<span>` may not carry `aria-label`.
+  - **`TkxBadge`** outlined `default` writes its text in the `text` token, not the `border` token (1.42:1).
+  - **`TkxChat`**:
+    - the thinking indicator is a named `role="status"`;
+    - a `TkxChatBubble` is a list item only inside `TkxChat`'s list, and standalone bubbles drop the role;
+    - the error mark is a named image.
+  - **`TkxOrgChart`**: the zoom buttons were owned by the `role="tree"`, which may own only tree items. The tree is now a layer inside the chart, beside the zoom controls.
+  - **`TkxTransferList`**: an empty panel was a listbox with a non-option child. It is now a plain list whose one item reads "No items".
+  - **`TkxMessageThread`**:
+    - the per-message actions no longer fade the muted colour with opacity (3.87:1 light, 4.44:1 dark);
+    - the delivery icons ("Sent", "Read" and so on) were `aria-hidden` while carrying a label, so they were never announced; they are now named images.
+  - **`TkxStepper`** (horizontal): the last step had a zero flex basis, so its label spilled past the end of the stepper and made its container scroll.
+  - **Demo pages**: labelled the Tabs settings inputs, made the Table sticky-header scroll box focusable, and replaced inline colours that failed contrast (Button, Badge, Layout, Masonry, Tooltip, Tour, Command, Stepper, Timeline, Color Picker).
+- With new regression tests, `TkxChatBubble` and `TkxThinkingIndicator` are now rendered by unit tests (7 components left unrendered, was 9). The 11 components whose screen-reader matrix row disagreed with axe no longer disagree.
+
+### Documentation
+
+- README now says plainly that the components are React only. Its new *Framework support* section lists what works in Vue, Svelte, Solid and vanilla JS (the agent runtime, through its bindings) and where to import it from.
 
 ## [5.0.0] — 2026-12-15
 

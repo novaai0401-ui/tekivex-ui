@@ -346,9 +346,12 @@ function ListPanel({
       <ul
         id={listId}
         ref={listRef}
-        role="listbox"
+        // A listbox must own at least one option (axe
+        // aria-required-children), so an empty panel is a plain list whose
+        // one item says so.
+        role={filtered.length === 0 ? undefined : 'listbox'}
         aria-label={safeTitle}
-        aria-multiselectable="true"
+        aria-multiselectable={filtered.length === 0 ? undefined : true}
         className={tkx('list-none m-0 p-1 overflow-y-auto')}
         style={{ height, minHeight: 100 }}
         onScroll={virtualize ? v.onScroll : undefined}
@@ -357,7 +360,6 @@ function ListPanel({
           <li
             className={tkx('text-xs text-center py-4')}
             style={{ color: theme.css.textMuted }}
-            aria-disabled="true"
           >
             No items
           </li>

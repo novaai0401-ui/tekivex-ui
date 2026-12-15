@@ -159,7 +159,7 @@ export function CommandPage({ theme }: { theme: ThemeTokens }) {
     alignItems: 'center',
     gap: '10px',
     background: theme.primary,
-    color: '#fff',
+    color: theme.bg,
     border: 'none',
     borderRadius: '8px',
     padding: '10px 20px',

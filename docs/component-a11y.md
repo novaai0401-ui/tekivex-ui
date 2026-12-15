@@ -11,8 +11,8 @@ The overall audit status is in [A11Y-AUDIT.md](A11Y-AUDIT.md).
 ## Summary
 
 - **184** exported components (1 is an alias: a second name for the same component, sharing its evidence).
-- **175** are rendered by unit tests. Every such render passes the WAI-ARIA 1.2 validator (`npm run aria:check`, a CI gate). **9** are not rendered by any unit test.
-- **80** have a demo page that the axe sweep scans in light and dark (Chromium, WCAG 2.1 A + AA, axe-core 4.13.0). **54** of those have no serious or critical violations; **26** have open findings (below).
+- **177** are rendered by unit tests. Every such render passes the WAI-ARIA 1.2 validator (`npm run aria:check`, a CI gate). **7** are not rendered by any unit test.
+- **80** have a demo page that the axe sweep scans in light and dark (Chromium, WCAG 2.1 A + AA, axe-core 4.13.0). **80** of those have no serious or critical violations; **0** have open findings (below).
 - **20** have real-browser keyboard tests (Chromium, Firefox, WebKit); **61** have keyboard tests in jsdom.
 - **12** are checked in forced-colours mode and **10** against AAA contrast in the high-contrast themes.
 - **66** appear in the manual screen-reader matrix; **22** had findings in the APG audit (all fixed).
@@ -31,37 +31,37 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxAccessibilityChecker` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxAccordion` | `tekivex-ui` | 2 (0) | ✅ | 1 | FC | 5/5 ✅ | 2/2 |
 | `TkxAddressInput` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
-| `TkxAffix` | `tekivex-ui` | 2 (0) | ❌ `color-contrast` | — | — | — | — |
+| `TkxAffix` | `tekivex-ui` | 2 (0) | ✅ | — | — | — | — |
 | `TkxAlert` | `tekivex-ui` | 2 (0) | ✅ | — | AAA | 10/10 ✅ | — |
 | `TkxAnchor` | `tekivex-ui` | 3 (0) | ✅ | — | — | 5/5 ✅ | — |
 | `TkxAppBar` | `tekivex-ui` | 1 (0) | ✅ | — | — | 5/5 ✅ | — |
 | `TkxAutoForm` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxAutocomplete` | `tekivex-ui` | 1 (0) | ✅ | — | — | 5/5 ✅ | — |
-| `TkxAvatar` | `tekivex-ui` | 1 (0) | ❌ `aria-prohibited-attr` | — | — | 5/5 ✅ | — |
-| `TkxBadge` | `tekivex-ui` | 3 (0) | ❌ `aria-prohibited-attr`, `color-contrast` | — | AAA | 5/5 ✅ | — |
+| `TkxAvatar` | `tekivex-ui` | 2 (0) | ✅ | — | — | 5/5 ✅ | — |
+| `TkxBadge` | `tekivex-ui` | 4 (0) | ✅ | — | AAA | 5/5 ✅ | — |
 | `TkxBillingCycleToggle` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxBottomNav` | `tekivex-ui` | 2 (1) | ✅ | — | — | 2/2 ✅ | — |
 | `TkxBreadcrumb` | `tekivex-ui` | 2 (0) | ✅ | 2 | — | 5/5 ✅ | — |
-| `TkxButton` | `tekivex-ui` | 5 (1) | ❌ `color-contrast` | 2 | FC · AAA | 5/5 ✅ | — |
+| `TkxButton` | `tekivex-ui` | 5 (1) | ✅ | 2 | FC · AAA | 5/5 ✅ | — |
 | `TkxCalendarHeatmap` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxCalendarLunar` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxCaptcha` | `tekivex-ui` | 2 (1) | — | — | — | 5/5 ✅ | — |
-| `TkxCard` | `tekivex-ui` | 3 (1) | ❌ `color-contrast` | — | AAA | 5/5 ✅ | — |
+| `TkxCard` | `tekivex-ui` | 3 (1) | ✅ | — | AAA | 5/5 ✅ | — |
 | `TkxCardBody` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxCardFooter` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxCardHeader` | `tekivex-ui` | 2 (0) | — | — | — | — | — |
 | `TkxCarousel` | `tekivex-ui` | 5 (2) | ✅ | — | — | — | 3/3 |
 | `TkxCascader` | `tekivex-ui` | 5 (1) | ✅ | — | — | — | 2/2 |
-| `TkxChat` | `tekivex-ui` | 1 (0) | ❌ `aria-prohibited-attr`, `aria-required-parent` | — | — | — | — |
-| `TkxChatBubble` | `tekivex-ui` | **0** | — | — | — | — | — |
+| `TkxChat` | `tekivex-ui` | 2 (0) | ✅ | — | — | — | — |
+| `TkxChatBubble` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxCheckbox` | `tekivex-ui` | 1 (0) | ✅ | 3 | FC · AAA | 5/5 ✅ | — |
 | `TkxCheckout` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxClock` | `tekivex-ui` | 2 (0) | ✅ | — | — | — | — |
-| `TkxCode` | `tekivex-ui` | 1 (0) | ❌ `color-contrast` | — | — | — | — |
+| `TkxCode` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
 | `TkxCol` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
-| `TkxColorPicker` | `tekivex-ui` | 4 (1) | ❌ `color-contrast` | — | — | ⚠️ 4/5 (+1 caveat) | 2/2 |
+| `TkxColorPicker` | `tekivex-ui` | 4 (1) | ✅ | — | — | ⚠️ 4/5 (+1 caveat) | 2/2 |
 | `TkxComboBox` | `tekivex-ui` | 1 (1) | ✅ | — | — | — | — |
-| `TkxCommand` | `tekivex-ui` | 2 (1) | ❌ `color-contrast` | — | — | — | — |
+| `TkxCommand` | `tekivex-ui` | 2 (1) | ✅ | — | — | — | — |
 | `TkxCommandPalette` | `tekivex-ui` | 3 (1) | — | — | — | — | 3/3 |
 | `TkxConfetti` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxConfigProvider` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
@@ -99,34 +99,34 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxHolographicProgress` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxHolographicSurface` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxHolographicTerminal` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
-| `TkxIcon` | `tekivex-ui` | 1 (0) | ❌ `color-contrast` | — | — | — | — |
+| `TkxIcon` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
 | `TkxImage` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
 | `TkxImageEditor` | `tekivex-ui` | 1 (0) | — | — | — | ⚠️ 0/5 (+5 caveat) | — |
 | `TkxInput` | `tekivex-ui` | 2 (1) | ✅ | 1 | FC · AAA | 5/5 ✅ | — |
 | `TkxKanban` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
-| `TkxLayout` | `tekivex-ui` | 2 (1) | ❌ `color-contrast` | — | — | — | — |
+| `TkxLayout` | `tekivex-ui` | 2 (1) | ✅ | — | — | — | — |
 | `TkxList` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxLogo` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxMarkdown` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
-| `TkxMasonry` | `tekivex-ui` | 2 (0) | ❌ `color-contrast` | — | — | — | — |
+| `TkxMasonry` | `tekivex-ui` | 2 (0) | ✅ | — | — | — | — |
 | `TkxMentions` | `tekivex-ui` | 4 (1) | ✅ | — | — | — | 1/1 |
-| `TkxMenu` | `tekivex-ui` | 3 (3) | ❌ `color-contrast` | 3 | FC | 5/5 ✅ | 1/1 |
-| `TkxMessageThread` | `tekivex-ui` | 2 (1) | ❌ `color-contrast` | — | — | — | — |
+| `TkxMenu` | `tekivex-ui` | 3 (3) | ✅ | 3 | FC | 5/5 ✅ | 1/1 |
+| `TkxMessageThread` | `tekivex-ui` | 3 (1) | ✅ | — | — | — | — |
 | `TkxMindMap` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxModal` | `tekivex-ui` | 2 (1) | ✅ | 1 | — | 5/5 ✅ | — |
 | `TkxNumberInput` | `tekivex-ui` | 4 (0) | ✅ | — | — | 5/5 ✅ | 1/1 |
 | `TkxOTP` | `tekivex-ui` | 1 (0) | ✅ | — | — | 5/5 ✅ | — |
-| `TkxOrgChart` | `tekivex-ui` | 1 (1) | ❌ `aria-required-children` | — | — | ⚠️ 0/5 (+5 caveat) | — |
-| `TkxPagination` | `tekivex-ui` | 1 (0) | ❌ `color-contrast` | 1 | FC · AAA | 5/5 ✅ | — |
+| `TkxOrgChart` | `tekivex-ui` | 2 (1) | ✅ | — | — | ⚠️ 0/5 (+5 caveat) | — |
+| `TkxPagination` | `tekivex-ui` | 1 (0) | ✅ | 1 | FC · AAA | 5/5 ✅ | — |
 | `TkxPanInput` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxParagraph` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
 | `TkxPaymentButton` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
-| `TkxPeerChat` (= `TkxMessageThread`) | `tekivex-ui` | 2 (1) | ❌ `color-contrast` | — | — | — | — |
+| `TkxPeerChat` (= `TkxMessageThread`) | `tekivex-ui` | 3 (1) | ✅ | — | — | — | — |
 | `TkxPhoneInput` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxPivotTable` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxPlanSelector` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxPopover` | `tekivex-ui` | 2 (2) | ✅ | 2 | — | 5/5 ✅ | 1/1 |
-| `TkxProgress` | `tekivex-ui` | 1 (0) | ❌ `color-contrast` | — | — | 5/5 ✅ | — |
+| `TkxProgress` | `tekivex-ui` | 1 (0) | ✅ | — | — | 5/5 ✅ | — |
 | `TkxProrationPreview` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxQRCode` | `tekivex-ui` | 3 (0) | ✅ | — | — | — | — |
 | `TkxRadio` | `tekivex-ui` | 1 (0) | ✅ | 2 | FC | 5/5 ✅ | — |
@@ -153,27 +153,27 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxSplitterPane` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxSpreadsheet` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxStatistic` | `tekivex-ui` | 2 (1) | ✅ | — | — | 5/5 ✅ | — |
-| `TkxStepper` | `tekivex-ui` | 4 (2) | ❌ `scrollable-region-focusable`, `color-contrast` | — | — | 5/5 ✅ | 1/1 |
+| `TkxStepper` | `tekivex-ui` | 5 (2) | ✅ | — | — | 5/5 ✅ | 1/1 |
 | `TkxTab` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxTabList` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxTabPanel` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxTabPanels` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
-| `TkxTable` | `tekivex-ui` | 1 (1) | ❌ `scrollable-region-focusable` | 1 | AAA | ⚠️ 3/5 (+2 caveat) | 1/1 |
-| `TkxTabs` | `tekivex-ui` | 1 (1) | ❌ `label` | 2 | FC · AAA | 5/5 ✅ | 2/2 |
-| `TkxTag` | `tekivex-ui` | 3 (1) | ❌ `color-contrast` | — | — | — | 1/1 |
+| `TkxTable` | `tekivex-ui` | 1 (1) | ✅ | 1 | AAA | ⚠️ 3/5 (+2 caveat) | 1/1 |
+| `TkxTabs` | `tekivex-ui` | 1 (1) | ✅ | 2 | FC · AAA | 5/5 ✅ | 2/2 |
+| `TkxTag` | `tekivex-ui` | 3 (1) | ✅ | — | — | — | 1/1 |
 | `TkxTagInput` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxText` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
 | `TkxTextarea` | `tekivex-ui` | 1 (0) | ✅ | 1 | FC | — | — |
 | `TkxThemeStudio` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
-| `TkxThinkingIndicator` | `tekivex-ui` | **0** | — | — | — | — | — |
-| `TkxTimeline` | `tekivex-ui` | 1 (0) | ❌ `color-contrast` | — | — | 5/5 ✅ | — |
+| `TkxThinkingIndicator` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
+| `TkxTimeline` | `tekivex-ui` | 1 (0) | ✅ | — | — | 5/5 ✅ | — |
 | `TkxTitle` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
 | `TkxToastProvider` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
 | `TkxToggle` | `tekivex-ui` | 1 (0) | ✅ | 1 | FC · AAA | ⚠️ 4/5 (+1 caveat) | — |
 | `TkxToolbar` | `tekivex-ui` | 2 (1) | ✅ | — | — | — | — |
-| `TkxTooltip` | `tekivex-ui` | 1 (1) | ❌ `color-contrast` | 1 | — | 3/3 ✅ | — |
-| `TkxTour` | `tekivex-ui` | 2 (1) | ❌ `color-contrast` | — | — | — | — |
-| `TkxTransferList` | `tekivex-ui` | 4 (0) | ❌ `aria-required-children`, `listitem` | — | — | — | — |
+| `TkxTooltip` | `tekivex-ui` | 1 (1) | ✅ | 1 | — | 3/3 ✅ | — |
+| `TkxTour` | `tekivex-ui` | 2 (1) | ✅ | — | — | — | — |
+| `TkxTransferList` | `tekivex-ui` | 5 (0) | ✅ | — | — | — | — |
 | `TkxTreeView` | `tekivex-ui` | 2 (1) | ✅ | — | — | — | — |
 | `TkxTreemap` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxVideoPlayer` | `tekivex-ui` | 3 (0) | ✅ | — | — | — | — |
@@ -214,83 +214,10 @@ AT combinations) · APG audit findings fixed / found.
 
 ## Open axe findings
 
-Serious and critical violations on the demo pages, as measured by `tests/browser/a11y-sweep.spec.ts`. 49 findings across 25 pages.
-They are **untriaged**: the scan covers each page's live examples, so some
-may come from markup or colours the demo page sets itself rather than from
-the component. Each one needs attributing, then fixing in the component or
-the demo. CI fails when this list changes, so it cannot go stale.
-
-| Page | Theme | Rule | Impact | Elements |
-|---|---|---|---|---:|
-| `chat` | dark | [`aria-required-parent`](https://dequeuniversity.com/rules/axe/4.13/aria-required-parent) | critical | 7 |
-| `chat` | light | [`aria-required-parent`](https://dequeuniversity.com/rules/axe/4.13/aria-required-parent) | critical | 7 |
-| `org-chart` | dark | [`aria-required-children`](https://dequeuniversity.com/rules/axe/4.13/aria-required-children) | critical | 4 |
-| `org-chart` | light | [`aria-required-children`](https://dequeuniversity.com/rules/axe/4.13/aria-required-children) | critical | 4 |
-| `tabs` | dark | [`label`](https://dequeuniversity.com/rules/axe/4.13/label) | critical | 3 |
-| `tabs` | light | [`label`](https://dequeuniversity.com/rules/axe/4.13/label) | critical | 3 |
-| `transfer-list` | dark | [`aria-required-children`](https://dequeuniversity.com/rules/axe/4.13/aria-required-children) | critical | 1 |
-| `transfer-list` | light | [`aria-required-children`](https://dequeuniversity.com/rules/axe/4.13/aria-required-children) | critical | 1 |
-| `affix` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 1 |
-| `avatar` | dark | [`aria-prohibited-attr`](https://dequeuniversity.com/rules/axe/4.13/aria-prohibited-attr) | serious | 13 |
-| `avatar` | light | [`aria-prohibited-attr`](https://dequeuniversity.com/rules/axe/4.13/aria-prohibited-attr) | serious | 13 |
-| `badge` | dark | [`aria-prohibited-attr`](https://dequeuniversity.com/rules/axe/4.13/aria-prohibited-attr) | serious | 15 |
-| `badge` | light | [`aria-prohibited-attr`](https://dequeuniversity.com/rules/axe/4.13/aria-prohibited-attr) | serious | 15 |
-| `badge` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 6 |
-| `badge` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 6 |
-| `button` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 3 |
-| `button` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 2 |
-| `card` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 1 |
-| `card` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 1 |
-| `chat` | dark | [`aria-prohibited-attr`](https://dequeuniversity.com/rules/axe/4.13/aria-prohibited-attr) | serious | 1 |
-| `chat` | light | [`aria-prohibited-attr`](https://dequeuniversity.com/rules/axe/4.13/aria-prohibited-attr) | serious | 1 |
-| `code` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 1 |
-| `code` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 1 |
-| `color-picker` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 1 |
-| `color-picker` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 1 |
-| `command` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 1 |
-| `icon` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 1 |
-| `icon` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 2 |
-| `layout` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 6 |
-| `layout` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 6 |
-| `masonry` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 7 |
-| `masonry` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 7 |
-| `menu` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 3 |
-| `message-thread` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 28 |
-| `message-thread` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 28 |
-| `pagination` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 8 |
-| `progress` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 1 |
-| `stepper` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 2 |
-| `stepper` | dark | [`scrollable-region-focusable`](https://dequeuniversity.com/rules/axe/4.13/scrollable-region-focusable) | serious | 4 |
-| `stepper` | light | [`scrollable-region-focusable`](https://dequeuniversity.com/rules/axe/4.13/scrollable-region-focusable) | serious | 4 |
-| `table` | dark | [`scrollable-region-focusable`](https://dequeuniversity.com/rules/axe/4.13/scrollable-region-focusable) | serious | 1 |
-| `table` | light | [`scrollable-region-focusable`](https://dequeuniversity.com/rules/axe/4.13/scrollable-region-focusable) | serious | 1 |
-| `tag` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 4 |
-| `tag` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 4 |
-| `timeline` | dark | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 1 |
-| `tooltip` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 3 |
-| `tour` | light | [`color-contrast`](https://dequeuniversity.com/rules/axe/4.13/color-contrast) | serious | 2 |
-| `transfer-list` | dark | [`listitem`](https://dequeuniversity.com/rules/axe/4.13/listitem) | serious | 1 |
-| `transfer-list` | light | [`listitem`](https://dequeuniversity.com/rules/axe/4.13/listitem) | serious | 1 |
+None. `tests/browser/a11y-sweep.spec.ts` finds no serious or critical
+violation on any demo page in either theme, and CI fails if one appears.
 
 ## Records that disagree
-
-The manual screen-reader matrix records only passes for these components, but
-the axe sweep has open serious or critical findings on their demo pages. If a
-finding is the component's, the matrix is out of date for it; if it is the
-demo's, say so when triaging. Until then, re-test these before relying on
-the matrix:
-
-- `TkxAvatar`
-- `TkxBadge`
-- `TkxButton`
-- `TkxCard`
-- `TkxMenu`
-- `TkxPagination`
-- `TkxProgress`
-- `TkxStepper`
-- `TkxTabs`
-- `TkxTimeline`
-- `TkxTooltip`
 
 The screen-reader matrix has rows for names that `tekivex-ui` does not export
 (sister packages, renamed or removed components):

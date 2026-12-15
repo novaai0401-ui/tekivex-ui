@@ -476,11 +476,11 @@ function App() {
           {/* Simulated brand colors via style override */}
           {[
             { label: 'Violet', bg: '#7c3aed', color: '#fff' },
-            { label: 'Sky', bg: '#0ea5e9', color: '#fff' },
-            { label: 'Emerald', bg: '#10b981', color: '#fff' },
-            { label: 'Rose', bg: '#f43f5e', color: '#fff' },
+            { label: 'Sky', bg: '#0369a1', color: '#fff' },
+            { label: 'Emerald', bg: '#047857', color: '#fff' },
+            { label: 'Rose', bg: '#be123c', color: '#fff' },
             { label: 'Amber', bg: '#f59e0b', color: '#000' },
-            { label: 'Teal', bg: '#14b8a6', color: '#fff' },
+            { label: 'Teal', bg: '#0f766e', color: '#fff' },
           ].map(({ label, bg, color }) => (
             <TkxBadge key={label} style={{ backgroundColor: bg, color, border: 'none' }}>
               {label}

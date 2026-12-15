@@ -108,10 +108,10 @@ function SettingsField({ label, value, theme }: { label: string; value: string; 
     backgroundColor: theme.bg, color: theme.text, fontSize: '14px', boxSizing: 'border-box',
   };
   return (
-    <div style={{ marginBottom: 12 }}>
+    <label style={{ display: 'block', marginBottom: 12 }}>
       <div style={labelStyle}>{label}</div>
       <input style={inputStyle} defaultValue={value} />
-    </div>
+    </label>
   );
 }
 

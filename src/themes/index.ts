@@ -35,7 +35,7 @@ export const quantumDark: ThemeTokens = {
   text: '#e8e8f4',
   textMuted: '#8888aa',
   primary: '#00f5d4',
-  secondary: '#7b2ff7',
+  secondary: '#a06bff',
   danger: '#f72585',
   warning: '#ffbe0b',
   success: '#06d6a0',
@@ -49,11 +49,11 @@ export const auroraLight: ThemeTokens = {
   border: '#ddd8cc',
   text: '#1a1815',
   textMuted: '#6b6560',
-  primary: '#0d7c5f',
+  primary: '#0c7358',
   secondary: '#6930c3',
   danger: '#c1121f',
-  warning: '#d4a017',
-  success: '#0d7c5f',
+  warning: '#8a6400',
+  success: '#0c7358',
   info: '#1d4ed8',
 };
 
@@ -235,7 +235,7 @@ export interface ThemeFromCSSVarsOptions {
  * ```ts
  * const theme = themeFromCSSVars({ bg: '--my-bg', primary: '--brand-500' });
  * // theme.bg      === 'var(--my-bg, #f8f6f1)'
- * // theme.primary === 'var(--brand-500, #0d7c5f)'
+ * // theme.primary === 'var(--brand-500, #0c7358)'
  * // theme.surface === '#ffffff'   (unmapped → base theme value)
  * <ThemeProvider theme={theme}>…</ThemeProvider>
  * ```

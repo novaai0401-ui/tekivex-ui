@@ -271,7 +271,7 @@ export default function App() {
 import { ThemeProvider, themeFromCSSVars } from 'tekivex-ui';
 
 const theme = themeFromCSSVars({ bg: '--app-canvas', text: '--app-fg', primary: '--brand-500' });
-// theme.primary === 'var(--brand-500, #0d7c5f)'; unmapped tokens come from auroraLight
+// theme.primary === 'var(--brand-500, #0c7358)'; unmapped tokens come from auroraLight
 
 <ThemeProvider theme={theme}>…</ThemeProvider>
 ```
@@ -655,7 +655,7 @@ That audit covered the APG keyboard and ARIA patterns. For everything else, [`do
 - real-browser keyboard, forced-colours and AAA contrast coverage;
 - the manual screen-reader results.
 
-It is generated from the test suites, and CI fails when it is out of date. It also lists the axe findings on demo pages that are still to be triaged.
+It is generated from the test suites, and CI fails when it is out of date. Every demo page is free of serious and critical axe violations in both themes, and CI fails if one appears.
 
 - ✅ Contrast ratio ≥ **7:1** for all text (AAA, not just AA's 4.5:1) — verified via internal `meetsAAA()` helper
 - ✅ Full **keyboard navigation** — Tab, Enter, Space, Arrow keys, Escape (APG-audited)

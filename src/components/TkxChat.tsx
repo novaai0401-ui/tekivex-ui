@@ -5,6 +5,8 @@ import {
   useRef,
   useEffect,
   useCallback,
+  createContext,
+  useContext,
   type ReactNode,
   type KeyboardEvent,
   type ChangeEvent,
@@ -105,6 +107,11 @@ function DefaultAssistantAvatar() {
   );
 }
 
+// A bubble is a list item only inside TkxChat's `role="list"`. Rendered on
+// its own, a `role="listitem"` with no list parent is invalid ARIA (axe
+// aria-required-parent), so standalone bubbles drop the role.
+const InChatListContext = createContext(false);
+
 // ── TkxThinkingIndicator ──────────────────────────────────────────────────────
 
 export function TkxThinkingIndicator() {
@@ -113,6 +120,7 @@ export function TkxThinkingIndicator() {
     <div
       className={tkx('flex items-center gap-1.5 px-4 py-3 rounded-2xl w-fit')}
       style={{ backgroundColor: theme.css.surface, border: `1px solid ${theme.css.border}` }}
+      role="status"
       aria-label="Assistant is thinking"
     >
       <span
@@ -136,6 +144,7 @@ export function TkxThinkingIndicator() {
 export function TkxChatBubble({ message, showTimestamp, avatarUser, avatarAssistant }: TkxChatBubbleProps) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
+  const itemRole = useContext(InChatListContext) ? 'listitem' : undefined;
   // Tolerate a missing message (e.g. data still loading) instead of crashing on
   // the destructure below.
   if (!message) return null;
@@ -149,7 +158,7 @@ export function TkxChatBubble({ message, showTimestamp, avatarUser, avatarAssist
 
   if (role === 'system') {
     return (
-      <div role="listitem" className={tkx('flex justify-center my-2')}>
+      <div role={itemRole} className={tkx('flex justify-center my-2')}>
         <p
           className={tkx('text-xs italic px-3 py-1 rounded-full')}
           style={{ color: theme.css.textMuted, backgroundColor: theme.css.surfaceAlt }}
@@ -178,7 +187,7 @@ export function TkxChatBubble({ message, showTimestamp, avatarUser, avatarAssist
 
   return (
     <div
-      role="listitem"
+      role={itemRole}
       className={tkx('flex gap-2 mb-4', isUser ? 'flex-row-reverse' : 'flex-row')}
     >
       <div
@@ -197,7 +206,7 @@ export function TkxChatBubble({ message, showTimestamp, avatarUser, avatarAssist
         >
           {safeContent}
           {error && (
-            <span aria-label="Error" style={{ marginLeft: 6, color: theme.css.danger }}>⚠</span>
+            <span role="img" aria-label="Error" style={{ marginLeft: 6, color: theme.css.danger }}>⚠</span>
           )}
         </div>
         {showTimestamp && formattedTime && (
@@ -355,6 +364,7 @@ export function TkxChat({
         style={{ paddingBottom: isFloating ? 80 : undefined }}
       >
         <div role="list">
+          <InChatListContext.Provider value>
           {messages.map((msg) => (
             <TkxChatBubble
               key={msg.id}
@@ -370,6 +380,7 @@ export function TkxChat({
               <TkxThinkingIndicator />
             </div>
           )}
+          </InChatListContext.Provider>
         </div>
       </div>
       {inputArea}

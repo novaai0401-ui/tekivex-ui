@@ -394,9 +394,9 @@ function handleSubmit() {
         code={`import { createTheme, ThemeProvider, TkxButton } from 'tekivex-ui';
 
 const brandTheme = createTheme({
-  primary: '#ff6b35',   // brand orange
+  primary: '#c2410c',   // brand orange
   secondary: '#1d3557', // navy
-  success: '#2ec4b6',   // teal
+  success: '#0f766e',   // teal
   danger: '#e63946',
   warning: '#f4a261',
 });
@@ -413,7 +413,7 @@ function App() {
       >
         {/* Live preview uses current theme — the code snippet shows the pattern */}
         <TkxButton
-          style={{ background: '#ff6b35', color: '#fff', border: 'none', boxShadow: '0 0 18px #ff6b3540' }}
+          style={{ background: '#c2410c', color: '#fff', border: 'none', boxShadow: '0 0 18px #c2410c40' }}
         >
           Brand Primary
         </TkxButton>
@@ -423,7 +423,7 @@ function App() {
           Brand Navy
         </TkxButton>
         <TkxButton
-          style={{ background: '#2ec4b6', color: '#fff', border: 'none', boxShadow: '0 0 18px #2ec4b640' }}
+          style={{ background: '#0f766e', color: '#fff', border: 'none', boxShadow: '0 0 18px #0f766e40' }}
         >
           Teal Glow
         </TkxButton>

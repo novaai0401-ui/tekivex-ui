@@ -228,7 +228,7 @@ function RichTooltipDemo({ theme }: { theme: ThemeTokens }) {
             <tr key={r.name}>
               <td style={tdStyle}>{r.name}</td>
               <td style={tdStyle}>{r.score}</td>
-              <td style={{ ...tdStyle, color: r.trend.startsWith('+') ? '#06d6a0' : '#f72585' }}>{r.trend}</td>
+              <td style={{ ...tdStyle, color: r.trend.startsWith('+') ? theme.success : theme.danger }}>{r.trend}</td>
             </tr>
           ))}
         </tbody>

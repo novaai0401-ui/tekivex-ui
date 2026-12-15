@@ -3,13 +3,13 @@
 // Verifies color contrast ratios for both built-in themes
 
 const quantumDark = {
-  bg: '#0a0a0f', text: '#e8e8f4', primary: '#00f5d4', secondary: '#7b2ff7',
+  bg: '#0a0a0f', text: '#e8e8f4', primary: '#00f5d4', secondary: '#a06bff',
   textMuted: '#8888aa', danger: '#f72585', warning: '#ffbe0b', success: '#06d6a0', info: '#3a86ff',
 };
 
 const auroraLight = {
-  bg: '#f8f6f1', text: '#1a1815', primary: '#0d7c5f', secondary: '#6930c3',
-  textMuted: '#6b6560', danger: '#c1121f', warning: '#d4a017', success: '#0d7c5f', info: '#1d4ed8',
+  bg: '#f8f6f1', text: '#1a1815', primary: '#0c7358', secondary: '#6930c3',
+  textMuted: '#6b6560', danger: '#c1121f', warning: '#8a6400', success: '#0c7358', info: '#1d4ed8',
 };
 
 function hexToRgb(hex) {

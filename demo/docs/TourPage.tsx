@@ -156,8 +156,8 @@ export function TourPage({ theme }: { theme: ThemeTokens }) {
           <div id="tour-stats-card" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 16 }}>
             {[
               { label: 'Users', value: '12,845', color: theme.primary },
-              { label: 'Revenue', value: '$48.2K', color: '#10b981' },
-              { label: 'Uptime', value: '99.97%', color: '#f59e0b' },
+              { label: 'Revenue', value: '$48.2K', color: theme.success },
+              { label: 'Uptime', value: '99.97%', color: theme.warning },
             ].map(({ label, value, color }) => (
               <div key={label} style={{ padding: '14px 16px', borderRadius: 8, border: `1px solid ${theme.border}`, backgroundColor: theme.surfaceAlt }}>
                 <p style={{ margin: '0 0 4px', fontSize: 12, color: theme.textMuted }}>{label}</p>

@@ -72,7 +72,7 @@ export function StepperPage({ theme }: { theme: ThemeTokens }) {
     borderRadius: '8px',
     border: `1px solid ${theme.border}`,
     backgroundColor: disabled ? theme.surfaceAlt : theme.primary,
-    color: disabled ? theme.textMuted : '#fff',
+    color: disabled ? theme.textMuted : theme.bg,
     fontSize: '13px',
     fontWeight: 600,
     cursor: disabled ? 'not-allowed' : 'pointer',

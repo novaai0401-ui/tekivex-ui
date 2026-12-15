@@ -299,7 +299,14 @@ export function TablePage({ theme }: Props) {
   />
 </div>`}
       >
-        <div style={{ maxHeight: 220, overflowY: 'auto', borderRadius: 8, border: `1px solid ${theme.border}` }}>
+        {/* A scroll container must take keyboard focus so keyboard users can
+            scroll it (axe scrollable-region-focusable). */}
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Sticky header table"
+          style={{ maxHeight: 220, overflowY: 'auto', borderRadius: 8, border: `1px solid ${theme.border}` }}
+        >
           <TkxTable
             columns={USER_COLUMNS}
             data={[...USERS, ...USERS]}
