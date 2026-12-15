@@ -18,3 +18,7 @@ verify-*.ndjson
 # tekivex-mcp build output (generated from src via tsc)
 packages/tekivex-mcp/dist/
 packages/tekivex-mcp/node_modules/
+
+# written by scripts/release-check.mjs
+release-notes.md
+sbom.cdx.json

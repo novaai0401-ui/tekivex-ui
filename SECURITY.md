@@ -7,13 +7,13 @@ We take security seriously. tekivex-ui ships a dedicated security kernel (`@teki
 | Version   | Supported                                   |
 | --------- | ------------------------------------------- |
 | 5.x       | ✅ active (latest: 5.0.x)                    |
-| 4.x       | ✅ security fixes only, until 2027-06-14     |
+| 4.x       | ✅ security fixes only, until 2027-06-15     |
 | 3.x       | ✅ security fixes only, until 2027-01-10     |
 | ≤ 2.x     | ❌ upgrade required                          |
 
 Backport policy is defined in [VERSIONING.md](./VERSIONING.md#security-backports):
 the current major always, the previous major for 6 months after the next
-major's release (5.0.0 shipped 2026-12-14). Keep this table in step with
+major's release (5.0.0 shipped 2026-12-15). Keep this table in step with
 `package.json` on every major release.
 
 Pro-tier customers: see SLA terms in your contract.
