@@ -1,7 +1,7 @@
 # Migrating from tekivex-ui 4.x to 5.0
 
 5.0 has no removed exports and no renamed props or types. It is a major release
-because four **defaults** changed: three in the agent runtime and one in URL
+because five **defaults** changed: four in the agent runtime and one in URL
 sanitising. Each closes a security gap, and each has an opt-out if you need the
 4.x behaviour back. If you don't use `tekivex-ui/agent` and your links use only
 http, https, mailto or tel URLs, there is nothing to change.
@@ -106,6 +106,35 @@ import { sanitizeHref, SAFE_URL_SCHEMES } from 'tekivex-ui';
 sanitizeHref(url, { schemes: [...SAFE_URL_SCHEMES, 'sms:'] });
 ```
 
+## 5. MCP and retrieval tool results are guarded
+
+**Before:** whatever an MCP server or a retrieval tool returned went to the
+model as is, so instructions hidden in a web page, a document or a tool response
+reached it like any other text.
+
+**Now:** tools marked `untrustedOutput` have their results checked by the
+prompt-injection detector before the model sees them. `mcpTools()` and
+`retrievalTool()` set that flag. A flagged result is withheld: the model gets a
+`ToolResultBlockedError` message instead. Clean results are wrapped in
+`<untrusted-content source=… id=…>`, and `UNTRUSTED_CONTENT_NOTICE` is added to
+the system prompt.
+
+**Who is affected:** agents that use `mcpTools()` or `retrievalTool()`. Prompts
+or evaluations that expect the raw tool text, and tools whose legitimate output
+trips the detector.
+
+**What to do:** tune or turn it off:
+
+```ts
+import { createToolResultGuard } from 'tekivex-ui/agent';
+
+// Quarantine instead of block, or your own guardrails:
+new Agent({ …, toolResultGuard: createToolResultGuard({ onViolation: 'quarantine' }) });
+
+// The 4.x behaviour:
+new Agent({ …, toolResultGuard: false });
+```
+
 ## Also in 5.0
 
 The rest of 5.0 is additive: new exports (`resolveAgentImage`,
@@ -114,4 +143,10 @@ The rest of 5.0 is additive: new exports (`resolveAgentImage`,
 interaction components (`TkxAgentApproval`, `TkxAgentTimeline`, `TkxAgentDiff` and
 others), per-tool time limits (`AgentOptions.toolTimeoutMs`), tree-shaking of the root entry, and bug fixes. A tool marked `requiresApproval` is refused unless `authorize` allows the
 call, but no existing tool has that flag, so nothing changes until you set it.
+`ThemeProvider` without a `theme` prop now switches to the new
+`highContrastLight` / `highContrastDark` themes when the OS asks for more
+contrast; pass `followContrastPreference={false}` to keep your default theme.
+Other additions are opt-in: outbound data rules (`createEgressPolicy`), signed
+approval tokens (`createApprovalSigner`) and the rewritten
+`promptInjectionDetector`.
 See [CHANGELOG.md](../../CHANGELOG.md#500--2026-12-15) for the full list.

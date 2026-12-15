@@ -127,9 +127,27 @@ jobs:
 
       # prepublishOnly also runs: MCP catalog, build, publint, attw.
       # No NODE_AUTH_TOKEN: npm authenticates through OIDC (Trusted Publishing).
+      # npm explains a refused Trusted Publishing exchange only at verbose
+      # level, which reaches its debug log but not the console. On failure,
+      # print those lines: a bare E404 on the PUT usually means npm found no
+      # Trusted Publisher matching this repository and workflow file.
       - name: Publish to npm
         if: steps.check.outputs.publish == 'true'
-        run: npm publish --access public --provenance --tag "${{ steps.check.outputs.npm_tag }}"
+        env:
+          NPM_TAG: ${{ steps.check.outputs.npm_tag }}
+        run: |
+          npm --version
+          if npm publish --access public --provenance --tag "$NPM_TAG"; then
+            exit 0
+          fi
+          echo "::group::npm authentication diagnostics (from the npm debug log)"
+          # Tokens are redacted before printing: JWTs (eyJ…) and npm tokens.
+          grep -ihE "oidc|trusted|provenance|E40[134]|ENEEDAUTH" ~/.npm/_logs/*-debug-0.log \
+            | sed -E 's/eyJ[A-Za-z0-9._-]{20,}/[redacted-jwt]/g; s/npm_[A-Za-z0-9]{20,}/[redacted-npm-token]/g' \
+            || echo "(no matching lines)"
+          echo "::endgroup::"
+          echo "::error::npm refused the publish. If the diagnostics above show no successful OIDC exchange, check the Trusted Publisher on npmjs.com: owner novaai0401-ui, repository tekivex-ui, workflow publish.yml, no environment."
+          exit 1
 
       # The SBOM is made from the tarball npm now serves for this version, so
       # it describes exactly what users install (hashes and every file), then
