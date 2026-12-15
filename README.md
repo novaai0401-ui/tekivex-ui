@@ -280,7 +280,9 @@ const theme = themeFromCSSVars({ bg: '--app-canvas', text: '--app-fg', primary: 
 
 ## Package Exports
 
-TekiVex UI ships **tree-shakeable entry points** — import only what you need:
+TekiVex UI ships **tree-shakeable entry points** — import only what you need.
+[docs/component-sizes.md](docs/component-sizes.md) lists the measured gzip cost of
+every component.
 
 ```ts
 // Core components + theme + engine  (~234 kB gzip whole entry; an app using

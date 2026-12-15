@@ -83,7 +83,7 @@ export function formatBudgets(budgets) {
   ].join('\n');
 }
 
-async function measureScenario(scenario) {
+export async function measureScenario(scenario) {
   const { build } = await import('vite');
   const dir = mkdtempSync(join(tmpdir(), 'tkx-budget-'));
   try {
