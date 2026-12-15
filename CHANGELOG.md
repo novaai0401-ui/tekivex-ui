@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Announcement: 6.0 will require React 19
+tekivex-ui 6.0, planned for March 2027, will require React 19 and drop React 18. 5.x keeps supporting React 18 and 19, and gets security fixes for 6 months after 6.0 ships. What changes and how to prepare: [docs/migrations/v5-to-v6.md](docs/migrations/v5-to-v6.md).
+
+### Added
+- `useFormFields` in `tekivex-ui/headless`: the headless form hook under its new name, with the same options and return value. Its option and return types are exported as `UseFormFieldsOptions` and `UseFormFieldsReturn`, along with `FormFieldValue`.
+
+### Deprecated
+- `useFormState` (`tekivex-ui/headless`): renamed `useFormFields`, because the old name clashed with the react-dom hook React 19 replaced with `useActionState`. It still works, and logs a one-time `console.warn` in development builds. It will be removed in 6.0.
+
 ## [5.0.0] — 2026-12-15
 
 ### BREAKING

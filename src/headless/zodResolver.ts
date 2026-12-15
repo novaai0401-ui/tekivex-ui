@@ -1,10 +1,10 @@
 'use client';
 
 /**
- * Zod resolver for `useFormState` — bring-your-own-zod.
+ * Zod resolver for `useFormFields` — bring-your-own-zod.
  *
  * Why this exists:
- *   `useFormState` accepts a plain `(values) => Record<string, string>` validator.
+ *   `useFormFields` accepts a plain `(values) => Record<string, string>` validator.
  *   This adapter converts a Zod schema's `safeParse` output into that shape so
  *   teams already invested in Zod don't have to hand-roll a validator.
  *
@@ -33,7 +33,7 @@
  */
 
 import { useCallback } from 'react';
-import { useFormState, type FormFieldValue, type UseFormStateReturn } from './useFormState';
+import { useFormFields, type FormFieldValue, type UseFormFieldsReturn } from './useFormFields';
 
 export interface ZodIssueLike {
   path: (string | number)[];
@@ -55,7 +55,7 @@ export interface ZodResolverConfig<T extends Record<string, FormFieldValue>> {
 }
 
 /**
- * Wrap a Zod schema into a `validate` function compatible with `useFormState`.
+ * Wrap a Zod schema into a `validate` function compatible with `useFormFields`.
  * Nested paths (e.g. `user.email`) are flattened with dot-notation keys.
  */
 export function zodResolver<T extends Record<string, FormFieldValue>>(
@@ -74,13 +74,13 @@ export function zodResolver<T extends Record<string, FormFieldValue>>(
 }
 
 /**
- * Convenience hook: `useFormState` + Zod schema in one call.
- * Returns the same shape as `useFormState` plus `handleSubmit`.
+ * Convenience hook: `useFormFields` + Zod schema in one call.
+ * Returns the same shape as `useFormFields` plus `handleSubmit`.
  */
 export function useFormWithZod<T extends Record<string, FormFieldValue>>(
   opts: ZodResolverConfig<T>,
-): UseFormStateReturn<T> & { handleSubmit: (e?: { preventDefault?: () => void }) => Promise<void> } {
-  const form = useFormState<T>({
+): UseFormFieldsReturn<T> & { handleSubmit: (e?: { preventDefault?: () => void }) => Promise<void> } {
+  const form = useFormFields<T>({
     initialValues: opts.initialValues,
     validate: zodResolver<T>(opts.schema),
   });

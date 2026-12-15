@@ -2,20 +2,20 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
 // Flush all microtasks queued by Promise.resolve().then chains.
-// useFormState's async path goes: Promise.resolve().then(validator).then(setState) —
+// useFormFields's async path goes: Promise.resolve().then(validator).then(setState) —
 // so we need a few microtask turns before the state actually updates.
 async function flushMicrotasks(times = 6): Promise<void> {
   for (let i = 0; i < times; i++) {
     await Promise.resolve();
   }
 }
-import { useFormState } from '../src/headless/useFormState';
+import { useFormFields } from '../src/headless/useFormFields';
 
 // ────────────────────────────────────────────────────────────────────────────
 // Deliverables A (async field validation) + B (form-level _root error)
 // ────────────────────────────────────────────────────────────────────────────
 
-describe('useFormState — async field validation', () => {
+describe('useFormFields — async field validation', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
@@ -24,7 +24,7 @@ describe('useFormState — async field validation', () => {
       v === 'taken@x.com' ? 'Already taken' : null,
     );
     const { result } = renderHook(() =>
-      useFormState({
+      useFormFields({
         initialValues: { email: '' as string },
         validateAsync: { email: validator },
         debounceMs: 300,
@@ -50,7 +50,7 @@ describe('useFormState — async field validation', () => {
       () => new Promise<string | null>((res) => { resolveFn = res; }),
     );
     const { result } = renderHook(() =>
-      useFormState({
+      useFormFields({
         initialValues: { email: '' as string },
         validateAsync: { email: validator },
         debounceMs: 100,
@@ -76,7 +76,7 @@ describe('useFormState — async field validation', () => {
   it('debounces — two rapid changes only fire the validator once', async () => {
     const validator = vi.fn(async () => null);
     const { result } = renderHook(() =>
-      useFormState({
+      useFormFields({
         initialValues: { email: '' as string },
         validateAsync: { email: validator },
         debounceMs: 300,
@@ -99,7 +99,7 @@ describe('useFormState — async field validation', () => {
 
   it('async error appears in merged errors object', async () => {
     const { result } = renderHook(() =>
-      useFormState({
+      useFormFields({
         initialValues: { name: '' as string },
         validateAsync: { name: async () => 'Reserved' },
         debounceMs: 50,
@@ -118,7 +118,7 @@ describe('useFormState — async field validation', () => {
 
   it('async error overrides sync error for the same field', async () => {
     const { result } = renderHook(() =>
-      useFormState({
+      useFormFields({
         initialValues: { name: '' as string },
         validate: () => ({ name: 'Sync error' }),
         validateAsync: { name: async () => 'Async error' },
@@ -140,7 +140,7 @@ describe('useFormState — async field validation', () => {
 
   it('_root error from validator appears in rootError', () => {
     const { result } = renderHook(() =>
-      useFormState({
+      useFormFields({
         initialValues: { email: 'same', password: 'same' },
         validate: (v) => ({
           _root: v.email === v.password ? 'Must not match' : undefined,
@@ -155,7 +155,7 @@ describe('useFormState — async field validation', () => {
 
   it('_root does not appear in errors (kept separate)', () => {
     const { result } = renderHook(() =>
-      useFormState({
+      useFormFields({
         initialValues: { a: '' as string },
         validate: () => ({ _root: 'captcha failed' }),
       }),
@@ -169,7 +169,7 @@ describe('useFormState — async field validation', () => {
 
   it('async + _root work together', async () => {
     const { result } = renderHook(() =>
-      useFormState({
+      useFormFields({
         initialValues: { email: '' as string, password: '' as string },
         validate: (v) => ({
           _root: v.email === v.password && v.email ? 'Must differ' : undefined,
@@ -207,7 +207,7 @@ describe('useFormState — async field validation', () => {
       });
     });
     const { result } = renderHook(() =>
-      useFormState({
+      useFormFields({
         initialValues: { name: '' as string },
         validateAsync: { name: validator },
         debounceMs: 100,
@@ -240,7 +240,7 @@ describe('useFormState — async field validation', () => {
 
   it('existing consumers without validateAsync still work (no breaking change)', () => {
     const { result } = renderHook(() =>
-      useFormState({
+      useFormFields({
         initialValues: { x: '' as string },
         validate: (v) => ({ x: v.x ? undefined : 'Required' }),
       }),

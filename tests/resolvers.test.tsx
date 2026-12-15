@@ -263,7 +263,7 @@ describe('valibotResolver', () => {
     expect(validate({ email: '' })).toEqual({ email: 'first' });
   });
 
-  it('renderHook: useFormWithValibot exposes useFormState shape + handleSubmit', () => {
+  it('renderHook: useFormWithValibot exposes useFormFields shape + handleSubmit', () => {
     const { safeParse, schema } = fakeValibot(() => []);
     const { result } = renderHook(() =>
       useFormWithValibot({

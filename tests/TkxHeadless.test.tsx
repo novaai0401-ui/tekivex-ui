@@ -6,7 +6,7 @@ import { useThrottle, useThrottledCallback } from '../src/headless/useThrottle';
 import { useControllable } from '../src/headless/useControllable';
 import { useListSelection } from '../src/headless/useListSelection';
 import { useLocalStorage } from '../src/headless/useLocalStorage';
-import { useFormState } from '../src/headless/useFormState';
+import { useFormFields } from '../src/headless/useFormFields';
 import { useDisclosure as useDisclosure2 } from '../src/headless/useDisclosure';
 
 // ── useDisclosure ─────────────────────────────────────────────────────────────
@@ -226,12 +226,12 @@ describe('useLocalStorage', () => {
   });
 });
 
-// ── useFormState ──────────────────────────────────────────────────────────────
+// ── useFormFields ──────────────────────────────────────────────────────────────
 
-describe('useFormState', () => {
+describe('useFormFields', () => {
   const setup = () =>
     renderHook(() =>
-      useFormState({
+      useFormFields({
         initialValues: { name: '', email: '' },
         validate: (vals) => {
           const errs: Record<string, string> = {};

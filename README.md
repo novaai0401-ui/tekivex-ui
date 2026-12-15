@@ -206,10 +206,15 @@ pnpm add tekivex-ui
 yarn add tekivex-ui
 ```
 
-**Peer dependencies** (already in most React projects):
+**Peer dependencies** (already in most React projects): React 18 or 19.
 ```bash
-npm install react@^18 react-dom@^18
+npm install react react-dom
 ```
+
+> **React 18 support ends in 6.0.** tekivex-ui 6.0, planned for March 2027,
+> will require React 19. 5.x supports React 18 and 19, and keeps security fixes
+> for 6 months after 6.0 ships. How to prepare:
+> [docs/migrations/v5-to-v6.md](./docs/migrations/v5-to-v6.md).
 
 **Optional** — for chart components:
 ```bash
@@ -264,7 +269,7 @@ import { TkxButton, ThemeProvider, useTheme } from 'tekivex-ui';
 import { TkxAreaChart, TkxBarChart, TkxLineChart, TkxPieChart } from 'tekivex-ui/charts';
 
 // 10 headless hooks — zero styles, your UI  (~2.6 kB gzip)
-import { useDisclosure, useFormState, useListSelection } from 'tekivex-ui/headless';
+import { useDisclosure, useFormFields, useListSelection } from 'tekivex-ui/headless';
 
 // Agent runtime — Anthropic/OpenAI/Gemini/Ollama, RAG, MCP, A2A, tools (~16 kB gzip)
 import { createAgent, AnthropicProvider, useAgent } from 'tekivex-ui/agent';
@@ -460,7 +465,7 @@ import {
   useLocalStorage,   // SSR-safe persisted state
   useMediaQuery,     // reactive media query
   useBreakpoint,     // sm/md/lg/xl/xxl/isMobile/isTablet/isDesktop
-  useFormState,      // headless form with validation + dirty tracking
+  useFormFields,     // headless form with validation + dirty tracking (was useFormState)
   useRovingTabIndex, // WAI-ARIA roving tabIndex keyboard navigation
   useIntersectionObserver, // viewport visibility
 } from 'tekivex-ui/headless';
@@ -468,8 +473,8 @@ import {
 // Example — useDisclosure
 const { isOpen, open, close, toggle } = useDisclosure(false);
 
-// Example — useFormState
-const { values, errors, touched, isValid, setValue, validate } = useFormState({
+// Example — useFormFields
+const { values, errors, touched, isValid, setValue, validate } = useFormFields({
   initialValues: { name: '', email: '' },
   validate: (vals) => {
     const errs: Record<string, string> = {};
