@@ -126,9 +126,31 @@ jobs:
 
       # prepublishOnly also runs: MCP catalog, build, publint, attw.
       # No NODE_AUTH_TOKEN: npm authenticates through OIDC (Trusted Publishing).
+      #
+      # npm explains a refused Trusted Publishing exchange only at verbose
+      # level ("npm verbose oidc …"). Its debug log isn't usable for that:
+      # prepublishOnly starts enough npm commands that npm prunes the publish
+      # command's own log (logs-max). So the publish runs at verbose level and
+      # its output is streamed here, with token-shaped strings redacted, and
+      # the oidc lines are repeated in a group at the end.
       - name: Publish to npm
         if: steps.check.outputs.publish == 'true'
-        run: npm publish --access public --provenance --tag "${{ steps.check.outputs.npm_tag }}"
+        env:
+          NPM_TAG: ${{ steps.check.outputs.npm_tag }}
+        run: |
+          set -o pipefail
+          echo "npm $(npm --version)"
+          redact() {
+            sed -E 's/eyJ[A-Za-z0-9._-]{20,}/[redacted-jwt]/g; s/npm_[A-Za-z0-9]{20,}/[redacted-npm-token]/g; s/([Bb]earer) [A-Za-z0-9._~+\/=-]+/\1 [redacted]/g'
+          }
+          if npm publish --access public --provenance --tag "$NPM_TAG" --loglevel verbose 2>&1 | redact | tee publish.log; then
+            exit 0
+          fi
+          echo "::group::npm Trusted Publishing (oidc) lines"
+          grep -i "oidc" publish.log || echo "(npm logged no oidc lines: it did not attempt Trusted Publishing)"
+          echo "::endgroup::"
+          echo "::error::npm refused the publish. The oidc lines above give npm's reason. Trusted Publisher on npmjs.com must be: owner novaai0401-ui, repository tekivex-ui, workflow publish.yml, no environment."
+          exit 1
 
       - name: Generate SBOM
         if: steps.check.outputs.release == 'true'

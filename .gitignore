@@ -21,4 +21,5 @@ packages/tekivex-mcp/node_modules/
 
 # written by scripts/release-check.mjs
 release-notes.md
+publish.log
 sbom.cdx.json
