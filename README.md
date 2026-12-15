@@ -216,6 +216,33 @@ npm install react@^18 react-dom@^18
 npm install recharts
 ```
 
+### Framework support
+
+**The components are React only** (React 18 or 19; `react` and `react-dom`
+are peer dependencies). There are no Vue, Svelte, Solid or Angular versions
+of the components, and none are planned for 5.x.
+
+The **agent runtime** is the one part that works outside React. The model
+loop, providers, tools, guardrails, memory, MCP and server route are plain
+TypeScript, and thin bindings wrap the agent's state for each framework:
+
+| Framework | What you get | Import from |
+|---|---|---|
+| React | everything: components, `useAgent`, agent UI components | `tekivex-ui`, `tekivex-ui/agent` |
+| Vue 3 | `createUseAgentVue` (agent state as refs) | `tekivex-ui/agent/runtime` |
+| Svelte | `createAgentStore` (a Svelte store) | `tekivex-ui/agent/runtime` |
+| Solid | `createUseAgentSolid` (signals) | `tekivex-ui/agent/runtime` |
+| Vanilla JS, Node, edge | `createAgentController`, `createAgent`, `createAgentRoute` | `tekivex-ui/agent/runtime` |
+
+Outside React, import from **`tekivex-ui/agent/runtime`**, not
+`tekivex-ui/agent`. The runtime entry has no React imports, so your bundle
+doesn't include React: the Vue, Svelte and Solid bindings come to about
+3.4 kB gzip from it, against about 13.6 kB from `tekivex-ui/agent`. You build
+the chat UI yourself; the agent UI components (`TkxAgentMessage`,
+`TkxAgentApproval`, …) are React components. npm and pnpm may still install
+`react` alongside the package as a peer dependency, but nothing imports it.
+See [docs/AGENT.md § 13](./docs/AGENT.md#13--vue--svelte--solid).
+
 ---
 
 ## Quick Start
@@ -268,6 +295,9 @@ import { useDisclosure, useFormState, useListSelection } from 'tekivex-ui/headle
 
 // Agent runtime — Anthropic/OpenAI/Gemini/Ollama, RAG, MCP, A2A, tools (~16 kB gzip)
 import { createAgent, AnthropicProvider, useAgent } from 'tekivex-ui/agent';
+
+// The same agent runtime without React: for Vue, Svelte, Solid, vanilla and servers
+import { createAgent, createUseAgentVue } from 'tekivex-ui/agent/runtime';
 ```
 
 📘 **[Full agent runtime reference → docs/AGENT.md](./docs/AGENT.md)**
@@ -616,6 +646,14 @@ const aaa   = meetsAAA('#00f5d4', '#0a0a1a');       // → true  (≥ 7:1)
 We ship **WCAG 2.1 AA with WAI-ARIA APG patterns throughout**, and work toward AAA as a tracked aspiration. **A third-party audit is on the roadmap and has not been completed** — treat this section as our internal compliance target, not a certification.
 
 In July 2026 we ran an adversarially-verified internal audit of every interactive component against its APG pattern. It confirmed **35 violations** (4 high, 26 medium, 5 low) — published in full in [`docs/A11Y-AUDIT.md`](docs/A11Y-AUDIT.md) — and **all 35 were fixed across v3.29.0–v3.32.0** with regression tests (suite: 2,058 → 2,168 tests). The [status table](docs/A11Y-AUDIT.md#status) maps each finding to its fix and test, and is the authoritative source. Highlights: focus traps + focus restore in every dialog surface, full keyboard models for DataGrid (roving tabindex, virtualization-aware navigation) and DatePicker (roving calendar grid), real ARIA sliders in ColorPicker, correct menu semantics in Dropdown, and `inert` off-screen carousel slides. Details on the [Accessibility docs page](https://www.tekivex.com/ui/docs/accessibility/).
+
+That audit covered the APG keyboard and ARIA patterns. For everything else, [`docs/component-a11y.md`](docs/component-a11y.md) is the per-component record:
+- which unit tests render each component under the WAI-ARIA validator;
+- axe results on every demo page in light and dark;
+- real-browser keyboard, forced-colours and AAA contrast coverage;
+- the manual screen-reader results.
+
+It is generated from the test suites, and CI fails when it is out of date. It also lists the axe findings on demo pages that are still to be triaged.
 
 - ✅ Contrast ratio ≥ **7:1** for all text (AAA, not just AA's 4.5:1) — verified via internal `meetsAAA()` helper
 - ✅ Full **keyboard navigation** — Tab, Enter, Space, Arrow keys, Escape (APG-audited)
