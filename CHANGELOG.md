@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Results: `metrics/component-sizes.json` and the generated table in `docs/component-sizes.md` (184 components; median added cost 1.5 KB).
   - CI fails when a component is new, removed, or its alone size grows by more than 5% and 512 B, until `npm run size:components:update` is run and the diff committed.
   - The table puts a number on the known cost of mixing entry points: each entry carries its own copy of the shared engine (about 9 KB gzip), because entries are built without shared chunks for webpack compatibility.
+- **`tekivex-ui/agent/runtime`**: the agent runtime without React. It is `tekivex-ui/agent` minus the React components and hooks, with the same objects.
+  - Importing the Vue, Svelte or Solid bindings from `tekivex-ui/agent` bundled React, which the components need and which can't be tree-shaken away. From `agent/runtime`, those bindings come to about 3.4 kB gzip instead of about 13.6 kB.
+  - `tests/agent/runtime-entry.test.ts` fails if any module the entry reaches imports React.
 
 ### Accessibility
 
@@ -53,12 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **`TkxStepper`** (horizontal): the last step had a zero flex basis, so its label spilled past the end of the stepper and made its container scroll.
   - **Demo pages**: labelled the Tabs settings inputs, made the Table sticky-header scroll box focusable, and replaced inline colours that failed contrast (Button, Badge, Layout, Masonry, Tooltip, Tour, Command, Stepper, Timeline, Color Picker).
 - With new regression tests, `TkxChatBubble` and `TkxThinkingIndicator` are now rendered by unit tests (7 components left unrendered, was 9). The 11 components whose screen-reader matrix row disagreed with axe no longer disagree.
-
-### Added
-
-- **`tekivex-ui/agent/runtime`**: the agent runtime without React. It is `tekivex-ui/agent` minus the React components and hooks, with the same objects.
-  - Importing the Vue, Svelte or Solid bindings from `tekivex-ui/agent` bundled React, which the components need and which can't be tree-shaken away. From `agent/runtime`, those bindings come to about 3.4 kB gzip instead of about 13.6 kB.
-  - `tests/agent/runtime-entry.test.ts` fails if any module the entry reaches imports React.
 
 ### Documentation
 
