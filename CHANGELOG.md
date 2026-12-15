@@ -16,6 +16,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI fails when a component is new, removed, or its alone size grows by more than 5% and 512 B, until `npm run size:components:update` is run and the diff committed.
   - The table puts a number on the known cost of mixing entry points: each entry carries its own copy of the shared engine (about 9 KB gzip), because entries are built without shared chunks for webpack compatibility.
 
+### Accessibility
+
+- **Per-component accessibility report** ([`docs/component-a11y.md`](docs/component-a11y.md), generated, with data in `metrics/component-a11y.json`). For each of the 184 exported components it shows:
+  - the unit test files that render it, all of which pass the WAI-ARIA validator;
+  - axe results on its demo page in light and dark;
+  - real-browser keyboard tests, forced-colours and AAA contrast checks;
+  - the manual screen-reader results and the APG audit findings.
+- **New axe sweep of every demo page** (`tests/browser/a11y-sweep.spec.ts`): 77 pages × light and dark in Chromium, against WCAG 2.1 A + AA.
+  - It found serious or critical violations on 25 demo pages (49 findings, untriaged): contrast, `aria-prohibited-attr` (Badge, Avatar, Chat), broken list or tree structure (OrgChart, TransferList, Chat), unlabelled inputs in the Tabs demo, and unfocusable scroll regions (Stepper, Table).
+  - The results are committed in `metrics/a11y-sweep.json`, and a run fails when they change either way. `npm run a11y:sweep` re-measures and regenerates the report.
+- The report also flags records that disagree:
+  - 11 components the screen-reader matrix marks as passing everywhere have open axe findings;
+  - two matrix rows name components that are not exported (`TkxDataGridInfinite`, `TkxToast`).
+- 9 components are rendered by no unit test: `TkxChatBubble`, `TkxCountdown`, `TkxSecurityDashboard`, `TkxThinkingIndicator`, `TkxPlayground`, `TkxThemeBuilder`, `TkxReasoningTrace`, `TkxToolCallCard` and `TkxQuantumForm`.
+- CI regenerates the report after the build and fails if the committed copy is stale (`npm run a11y:report:check`).
+
 ## [5.0.0] — 2026-12-15
 
 ### BREAKING

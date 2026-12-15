@@ -97,6 +97,16 @@
         "default": "./dist/agent.cjs"
       }
     },
+    "./agent/runtime": {
+      "import": {
+        "types": "./dist/agent-runtime.d.ts",
+        "default": "./dist/agent-runtime.js"
+      },
+      "require": {
+        "types": "./dist/agent-runtime.d.cts",
+        "default": "./dist/agent-runtime.cjs"
+      }
+    },
     "./experimental": {
       "import": {
         "types": "./dist/experimental.d.ts",
@@ -196,6 +206,9 @@
     "aria:sweep": "node scripts/aria.mjs sweep",
     "aria:check": "node scripts/aria.mjs check",
     "aria:report": "node scripts/aria-report.mjs",
+    "a11y:sweep": "node scripts/a11y-sweep.mjs",
+    "a11y:report": "node scripts/a11y-report.mjs",
+    "a11y:report:check": "node scripts/a11y-report.mjs --check",
     "typecheck:tests": "tsc --noEmit -p tsconfig.tests.json",
     "mcp:catalog": "node scripts/generate-mcp-catalog.mjs",
     "check:exports": "publint",
