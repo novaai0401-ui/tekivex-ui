@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`tekivex-ui/agent/runtime`**: the agent runtime without React. It is `tekivex-ui/agent` minus the React components and hooks, with the same objects.
+  - Importing the Vue, Svelte or Solid bindings from `tekivex-ui/agent` bundled React, which the components need and which can't be tree-shaken away. From `agent/runtime`, those bindings come to about 3.4 kB gzip instead of about 13.6 kB.
+  - `tests/agent/runtime-entry.test.ts` fails if any module the entry reaches imports React.
+
+### Documentation
+
+- README now says plainly that the components are React only. Its new *Framework support* section lists what works in Vue, Svelte, Solid and vanilla JS (the agent runtime, through its bindings) and where to import it from.
+
 ### Security
 
 - **Tool-call time limits.** The new `AgentOptions.toolTimeoutMs` sets a default limit for every tool call, and `Tool.timeoutMs` overrides it per tool (`false` means no limit).

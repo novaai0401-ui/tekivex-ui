@@ -559,20 +559,26 @@ Three steps: plan (structured output) → parallel sub-agents → synthesizer.
 
 ## 13 · Vue / Svelte / Solid
 
+Only the agent runtime works outside React; the components, including the
+agent UI components, are React only. Import from `tekivex-ui/agent/runtime`:
+it is `tekivex-ui/agent` without the React components and hooks, and it
+imports no React, so React stays out of your bundle (`tests/agent/runtime-entry.test.ts`
+keeps it that way).
+
 ```ts
 // Vue
 import { ref, onScopeDispose } from 'vue';
-import { createUseAgentVue } from 'tekivex-ui/agent';
+import { createUseAgentVue } from 'tekivex-ui/agent/runtime';
 const useAgent = createUseAgentVue({ shallowRef: ref, onScopeDispose });
 
 // Svelte
-import { createAgentStore } from 'tekivex-ui/agent';
+import { createAgentStore } from 'tekivex-ui/agent/runtime';
 const agent = createAgentStore({ provider, model });
 // $agent in template
 
 // Solid
 import { createSignal, onCleanup } from 'solid-js';
-import { createUseAgentSolid } from 'tekivex-ui/agent';
+import { createUseAgentSolid } from 'tekivex-ui/agent/runtime';
 const useAgent = createUseAgentSolid({ createSignal, onCleanup });
 ```
 

@@ -216,6 +216,33 @@ npm install react@^18 react-dom@^18
 npm install recharts
 ```
 
+### Framework support
+
+**The components are React only** (React 18 or 19; `react` and `react-dom`
+are peer dependencies). There are no Vue, Svelte, Solid or Angular versions
+of the components, and none are planned for 5.x.
+
+The **agent runtime** is the one part that works outside React. The model
+loop, providers, tools, guardrails, memory, MCP and server route are plain
+TypeScript, and thin bindings wrap the agent's state for each framework:
+
+| Framework | What you get | Import from |
+|---|---|---|
+| React | everything: components, `useAgent`, agent UI components | `tekivex-ui`, `tekivex-ui/agent` |
+| Vue 3 | `createUseAgentVue` (agent state as refs) | `tekivex-ui/agent/runtime` |
+| Svelte | `createAgentStore` (a Svelte store) | `tekivex-ui/agent/runtime` |
+| Solid | `createUseAgentSolid` (signals) | `tekivex-ui/agent/runtime` |
+| Vanilla JS, Node, edge | `createAgentController`, `createAgent`, `createAgentRoute` | `tekivex-ui/agent/runtime` |
+
+Outside React, import from **`tekivex-ui/agent/runtime`**, not
+`tekivex-ui/agent`. The runtime entry has no React imports, so your bundle
+doesn't include React: the Vue, Svelte and Solid bindings come to about
+3.4 kB gzip from it, against about 13.6 kB from `tekivex-ui/agent`. You build
+the chat UI yourself; the agent UI components (`TkxAgentMessage`,
+`TkxAgentApproval`, …) are React components. npm and pnpm may still install
+`react` alongside the package as a peer dependency, but nothing imports it.
+See [docs/AGENT.md § 13](./docs/AGENT.md#13--vue--svelte--solid).
+
 ---
 
 ## Quick Start
@@ -268,6 +295,9 @@ import { useDisclosure, useFormState, useListSelection } from 'tekivex-ui/headle
 
 // Agent runtime — Anthropic/OpenAI/Gemini/Ollama, RAG, MCP, A2A, tools (~16 kB gzip)
 import { createAgent, AnthropicProvider, useAgent } from 'tekivex-ui/agent';
+
+// The same agent runtime without React: for Vue, Svelte, Solid, vanilla and servers
+import { createAgent, createUseAgentVue } from 'tekivex-ui/agent/runtime';
 ```
 
 📘 **[Full agent runtime reference → docs/AGENT.md](./docs/AGENT.md)**
