@@ -39,7 +39,21 @@ The same channels are advertised machine-readably per [RFC 9116](https://www.rfc
 - **security.txt:** <https://www.tekivex.com/ui/.well-known/security.txt>
 - **CycloneDX SBOM (1.5):** <https://www.tekivex.com/ui/security/sbom.json>
 
-Regenerate the SBOM locally with `npm run sbom:generate`.
+The hosted SBOM is a summary of the package npm users install: its name,
+version and licence, its runtime dependencies (none) and its peer dependencies.
+It lists nothing from this repository's development tooling. Regenerate it with
+`npm run sbom:generate`; a test fails if it drifts from `package.json`.
+
+Each GitHub release also carries `sbom.cdx.json`, made from the tarball npm
+serves for that version. It adds the tarball's SHA-512 and npm integrity and
+every packed file with its SHA-256. Check it against the registry yourself:
+
+```bash
+node scripts/verify-sbom.mjs sbom.cdx.json --registry tekivex-ui@<version>
+```
+
+It fails if the SBOM names another version or licence, lists a package the
+tarball does not install, misses a peer, or if any hash or file differs.
 
 Include:
 - Affected package and version (`tekivex-ui@5.0.0`, `tekivex-security-core@0.1.2`, etc.)

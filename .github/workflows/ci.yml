@@ -149,8 +149,21 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
-      - name: Generate CycloneDX SBOM
-        run: npx --yes @cyclonedx/cyclonedx-npm@2 --output-format JSON --output-file sbom.cdx.json
+      - name: Download dist
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      # The SBOM describes the tarball npm users would install (not the
+      # repository's dev tree): its hashes, every file, runtime deps and peers.
+      - name: Pack the package
+        run: npm pack --ignore-scripts --pack-destination .
+      - name: Generate SBOM from the tarball
+        run: node scripts/generate-sbom.mjs --tarball tekivex-ui-*.tgz --out sbom.cdx.json
+      - name: Verify the SBOM against the tarball
+        run: node scripts/verify-sbom.mjs sbom.cdx.json --tarball tekivex-ui-*.tgz
+      - name: Verify the hosted SBOM against package.json
+        run: node scripts/verify-sbom.mjs
       - name: Upload SBOM
         uses: actions/upload-artifact@v4
         with:

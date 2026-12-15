@@ -457,6 +457,15 @@ so an app that imports only `TkxButton` ships about 10–11 KB gzip
 (`docs/bundle-size-report.md`; per-entry budgets in `bundle-budgets.json`).
 `npm run verify:zero-deps` enforces the no-dependency rule in CI.
 
+The SBOM states the same facts in CycloneDX 1.5 and is checked against the
+package, not written by hand. `scripts/verify-sbom.mjs` fails CI if the hosted
+SBOM lists a package the tarball does not install or differs from
+`package.json` on version, licence or peers. Each release's SBOM is made from
+the tarball npm serves, with its hashes and every file's SHA-256, and verified
+against that tarball before it is attached to the GitHub release. Anyone can
+repeat the check with `node scripts/verify-sbom.mjs sbom.cdx.json --registry
+tekivex-ui@<version>`.
+
 ---
 
 ## Responsible disclosure
