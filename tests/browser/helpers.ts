@@ -35,6 +35,10 @@ export interface AxeOptions {
    * explaining why (known false positive, demo-chrome-only, etc.).
    */
   disableRules?: string[];
+  /** axe tags to run. Defaults to WCAG 2.1 A + AA. */
+  tags?: string[];
+  /** Run only these rule ids (overrides tags). */
+  rules?: string[];
 }
 
 /** Navigate to a component demo route (hash-routed SPA) and wait for mount. */
@@ -58,14 +62,14 @@ export async function runAxe(page: Page, opts: AxeOptions = {}): Promise<AxeViol
   await injectAxe(page);
   const include = opts.include ?? LIVE_DEMO;
   const results = await page.evaluate(
-    async ({ include, exclude, disableRules, tags }) => {
+    async ({ include, exclude, disableRules, tags, only }) => {
       const axe = (window as any).axe;
       const context: any = { include: Array.isArray(include) ? include.map((s: string) => [s]) : [[include]] };
       if (exclude && exclude.length) context.exclude = exclude.map((s: string) => [s]);
       const rules: Record<string, { enabled: boolean }> = {};
       for (const r of disableRules ?? []) rules[r] = { enabled: false };
       const res = await axe.run(context, {
-        runOnly: { type: 'tag', values: tags },
+        runOnly: only ? { type: 'rule', values: only } : { type: 'tag', values: tags },
         rules,
         resultTypes: ['violations'],
       });
@@ -81,7 +85,7 @@ export async function runAxe(page: Page, opts: AxeOptions = {}): Promise<AxeViol
         })),
       }));
     },
-    { include, exclude: opts.exclude, disableRules: opts.disableRules, tags: WCAG21_AA_TAGS },
+    { include, exclude: opts.exclude, disableRules: opts.disableRules, tags: opts.tags ?? WCAG21_AA_TAGS, only: opts.rules },
   );
   return (results as AxeViolation[]).filter(v => v.impact === 'serious' || v.impact === 'critical');
 }

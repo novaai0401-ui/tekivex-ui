@@ -16,6 +16,7 @@
 // ══════════════════════════════════════════════════════════════════════════════
 
 import { fnv1aHash } from './quantum';
+import { ensureForcedColorsStyles } from './forcedColors';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -838,10 +839,17 @@ function getAdoptedSheet(): CSSStyleSheet | null {
   }
 }
 
+let forcedColorsInjected = false;
+
 function registerBlock(hash: string, cssBlock: string): void {
   if (registry.has(hash)) return;
   registry.set(hash, cssBlock);
   if (typeof document === 'undefined') return;
+  // First styled component on the page: add the forced-colours rules once.
+  if (!forcedColorsInjected) {
+    forcedColorsInjected = true;
+    ensureForcedColorsStyles(document);
+  }
 
   const sheet = getAdoptedSheet();
   if (sheet) {

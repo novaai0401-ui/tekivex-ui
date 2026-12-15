@@ -1,5 +1,5 @@
 import { useState, useEffect, lazy, Suspense, Component, type CSSProperties, type ReactNode } from 'react';
-import { ThemeProvider, useTheme, quantumDark, auroraLight } from 'tekivex-ui';
+import { ThemeProvider, useTheme, quantumDark, auroraLight, highContrastDark, highContrastLight } from 'tekivex-ui';
 import type { ThemeTokens } from 'tekivex-ui';
 
 // ── Chunk error boundary — catches "Failed to fetch dynamically imported module"
@@ -587,7 +587,14 @@ export function App() {
     if (typeof window === 'undefined') return false;
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
   });
-  const theme = isDark ? quantumDark : auroraLight;
+  // The OS "increase contrast" setting picks the high-contrast variants
+  // (tests/browser/high-contrast.spec.ts runs axe AAA against them).
+  const [moreContrast] = useState(
+    () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-contrast: more)').matches ?? false),
+  );
+  const theme = moreContrast
+    ? isDark ? highContrastDark : highContrastLight
+    : isDark ? quantumDark : auroraLight;
 
   const handleToggleTheme = () => setIsDark((d) => !d);
 
