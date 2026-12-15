@@ -143,7 +143,13 @@ test.describe('Forced colours (Windows High Contrast)', () => {
 // document overriding the theme), so the high-contrast theme does not apply.
 // (axe's `exclude` does not drop a node that `include` names directly, so
 // filter it out of the include selector instead.)
-const THEMED_DEMOS = `${LIVE_DEMO}:not([aria-label="Live demo: Custom Color via Theme — createTheme"])`;
+// They are Badge's "Custom Color via Theme" and Button's "Build Your Own"
+// brand-colour examples: fixed brand hues with white text pass AA (4.5:1)
+// but are not meant to reach the AAA 7:1 that this theme guarantees.
+const THEMED_DEMOS = `${LIVE_DEMO}${[
+  'Custom Color via Theme — createTheme',
+  'Build Your Own — createTheme Brand Colors',
+].map((title) => `:not([aria-label="Live demo: ${title}"])`).join('')}`;
 
 const AAA_COMPONENTS = ['button', 'badge', 'alert', 'input', 'tabs', 'toggle', 'checkbox', 'pagination', 'table', 'card'];
 
