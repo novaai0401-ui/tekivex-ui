@@ -14,6 +14,21 @@ export interface ToolContext {
   messages: Message[];
   /** Id of the model's tool call; stable for idempotency keys and audit logs. */
   toolCallId?: string;
+  /**
+   * `fetch` bound to the agent's outbound-data policy (`AgentOptions.egress`):
+   * it refuses hosts, protocols, private addresses and request bodies the
+   * policy does not allow. Present only when the agent has an egress policy.
+   * Use it instead of the global `fetch` so the policy applies.
+   */
+  fetch?: typeof fetch;
+}
+
+/** Per-tool narrowing of the agent's outbound-data policy. */
+export interface ToolEgressRules {
+  /** Hosts this tool may reach. Narrows the policy's `allowedHosts`; never widens it. */
+  hosts?: string[];
+  /** PII categories (e.g. `'EMAIL'` for a mailer) this tool may send. */
+  allowPii?: string[];
 }
 
 export interface Tool<TInput = unknown, TOutput = unknown> {
@@ -34,6 +49,26 @@ export interface Tool<TInput = unknown, TOutput = unknown> {
    * `ToolTimeoutError` and `ctx.signal` is aborted.
    */
   timeoutMs?: number | false;
+  /**
+   * The tool sends data out of the app (HTTP calls, email, webhooks, a remote
+   * MCP server). With an egress policy on the agent, its input is checked
+   * before it runs: URLs must point at allowed hosts, PII is blocked or
+   * redacted, and the size limit applies. `true` uses the policy as is; an
+   * object narrows it for this tool.
+   */
+  egress?: boolean | ToolEgressRules;
+}
+
+/**
+ * Enforces an outbound-data policy. Build one with `createEgressPolicy`.
+ * The agent calls `checkInput` for tools marked `egress` (after input
+ * validation, before `authorize`), and passes `fetchFor(tool)` as `ctx.fetch`.
+ */
+export interface EgressGuard {
+  /** Returns the input to run with (possibly redacted), or throws `EgressDeniedError`. */
+  checkInput(tool: Tool, input: unknown, toolCallId?: string): unknown;
+  /** A `fetch` that applies the policy, for this tool's `ctx.fetch`. */
+  fetchFor(tool: Tool, toolCallId?: string): typeof fetch;
 }
 
 /** A pending tool call, as handed to an authorization policy. */

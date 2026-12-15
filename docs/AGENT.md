@@ -97,7 +97,7 @@ All four implement `Provider.stream(opts: ChatOptions): AsyncIterable<StreamEven
 | 8 | Cancellable tools | [tools/cancellable](../src/agent/tools/cancellable.ts) |
 | 9 | OpenTelemetry / observability | [middleware/otel](../src/agent/middleware/otel.ts) |
 | 10 | UI components, agent interaction (approval, timeline, diff, undo, …) | [components/*](../src/agent/components/), [interaction/*](../src/agent/interaction/) |
-| 11 | Guardrails (PII, prompt injection) | [middleware/guardrails](../src/agent/middleware/guardrails.ts) |
+| 11 | Guardrails (PII, prompt injection), outbound data policy | [middleware/guardrails](../src/agent/middleware/guardrails.ts), [security/egress](../src/agent/security/egress.ts) |
 | 12 | Deep research | [research/DeepResearch](../src/agent/research/DeepResearch.ts) |
 | 13 | Vue / Svelte / Solid bindings | [bindings/*](../src/agent/bindings/) |
 | 14 | Server runtime (Next/Hono/edge) | [server/*](../src/agent/server/) |
@@ -226,7 +226,9 @@ const tools = await mcpTools(mcp);
 const agent = createAgent({ provider, model: 'claude-opus-4-7', tools });
 ```
 
-One adapter call gives the agent every tool the MCP server exposes.
+One adapter call gives the agent every tool the MCP server exposes. The tools
+are marked `egress: true`, so an agent [egress policy](#outbound-data-egress-policy)
+checks what is sent to the server.
 
 ## 7 · Eval framework
 
@@ -535,6 +537,67 @@ const agent = createAgent({
 A denial or a throwing policy surfaces as `tool_error` (`ToolDeniedError`).
 Pass `validateToolInput: yourValidator` (e.g. Ajv) for full JSON Schema, or
 `validateToolInput: false` to opt out.
+
+### Outbound data (egress policy)
+
+A model that has read untrusted text (a web page, an email, a tool result) can
+be steered into calling a tool with an attacker's URL, or with the user's data
+in the arguments. `createEgressPolicy` sets what tools may send out:
+
+```ts
+import { createAgent, createEgressPolicy, defineTool } from 'tekivex-ui/agent';
+
+const egress = createEgressPolicy({
+  allowedHosts: ['api.example.com', '*.hooks.example.com'], // omit = any public host; [] = none
+  pii: 'block',          // 'block' (default) | 'redact' | 'allow'
+  maxBytes: 64_000,      // largest tool input or request body
+  onDecision: (d) => audit.log(d), // every allow / redact / block, without the data itself
+});
+
+const postWebhook = defineTool({
+  name: 'post_webhook',
+  description: 'POST a JSON payload to a team webhook',
+  inputSchema: { /* … */ },
+  egress: { hosts: ['*.hooks.example.com'] }, // narrows the policy for this tool
+  async execute({ url, payload }, ctx) {
+    const res = await ctx.fetch!(url, { method: 'POST', body: JSON.stringify(payload) });
+    return res.status;
+  },
+});
+
+const agent = createAgent({ provider, model, tools: [postWebhook], egress });
+```
+
+It is enforced in two places:
+
+- **Tool input**, for tools marked `egress` (`true`, or rules that narrow the
+  policy). Every URL anywhere in the input must use an allowed protocol
+  (`https:` by default) and an allowed host, and must not be a private,
+  loopback, link-local or cloud-metadata address. PII (the `PII_PATTERNS`
+  categories plus your `customPatterns`) is blocked or redacted, and the size
+  limit applies. This runs after input validation and **before `authorize`**,
+  so an approver sees what will really be sent. A refused call becomes a
+  `tool_error` (`EgressDeniedError`, with `violation`: `host`, `protocol`,
+  `private-network`, `pii`, `size`, `opaque-body` or `redirect`) and the tool
+  never runs.
+- **Requests**: with a policy set, every tool gets `ctx.fetch`. It applies the
+  same rules to the URL, the decoded path and query, and the body (string,
+  `URLSearchParams`, `FormData`, text `Request`s), refuses bodies it cannot
+  read (binary, streams) unless `opaqueBodies: 'allow'`, and follows redirects
+  itself so each hop is re-checked (`maxRedirects`, default 5). In a browser a
+  redirect's target is hidden, so redirects are refused there.
+
+Per tool, `egress: { hosts, allowPii }` narrows the hosts (never widens them)
+and lets a tool send named PII categories, e.g. `allowPii: ['EMAIL']` for a
+mailer. MCP tools are marked `egress: true` by default, because the remote
+server receives every argument; `mcpTools(client, signal, { egress })` changes
+that.
+
+**Limits.** Hosts are checked by name and literal address, with no DNS lookup,
+so a public name that resolves to a private address (DNS rebinding) is not
+caught: on a server, also restrict outbound traffic at the network layer. A
+tool that calls the global `fetch` or another HTTP client bypasses `ctx.fetch`.
+PII detection is pattern-based, not a DLP system.
 
 ## 12 · Deep research
 

@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Outbound data rules for agent tools.** New `createEgressPolicy`, passed as `AgentOptions.egress`. It limits what tools may send out of the app.
+  - Mark a tool `egress: true` (or `{ hosts, allowPii }` to narrow the policy) and its input is checked before it runs, and before `authorize`, so approvers see what will really be sent:
+    - every URL in the input must use an allowed protocol (`https:` by default) and host (`allowedHosts`, `blockedHosts`; `*.example.com` and `host:port` forms);
+    - private, loopback, link-local and cloud-metadata addresses are refused unless `allowPrivateNetwork`;
+    - PII is blocked (default) or redacted;
+    - `maxBytes` caps the payload.
+  - With a policy, every tool gets `ctx.fetch`, which applies the same rules to each request's URL, path, query and body, refuses bodies it cannot read, and re-checks each redirect hop.
+  - A refused call fails with `EgressDeniedError` and the model gets the error.
+  - `onDecision` reports each allow, redact or block for audit logs, without the data.
+  - MCP tools are marked `egress: true` by default (`mcpTools(client, signal, { egress })` changes it).
+  - Limits: no DNS resolution, so DNS rebinding is not caught; tools that use the global `fetch` bypass it.
+  - Threat model T18.
 - **Tool-call time limits.** The new `AgentOptions.toolTimeoutMs` sets a default limit for every tool call, and `Tool.timeoutMs` overrides it per tool (`false` means no limit).
   - A call that runs past its limit fails with the new `ToolTimeoutError`. Its `ctx.signal` is aborted, and the model gets the error as the tool result, so the run continues.
   - Time spent in `authorize` (human approval) is not counted.
