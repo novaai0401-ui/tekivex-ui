@@ -28,6 +28,12 @@ export interface Tool<TInput = unknown, TOutput = unknown> {
    * returns `{ allowed: true }` for the call.
    */
   requiresApproval?: boolean;
+  /**
+   * Time limit for one call, in ms. Overrides `AgentOptions.toolTimeoutMs`;
+   * `false` means no limit for this tool. When it passes, the call fails with
+   * `ToolTimeoutError` and `ctx.signal` is aborted.
+   */
+  timeoutMs?: number | false;
 }
 
 /** A pending tool call, as handed to an authorization policy. */

@@ -7,6 +7,7 @@
 export * from './core/types';
 export * from './core/Provider';
 export * from './core/Tool';
+export { ToolTimeoutError } from './core/runTool';
 export * from './core/validateInput';
 export * from './core/Memory';
 export * from './core/Transport';

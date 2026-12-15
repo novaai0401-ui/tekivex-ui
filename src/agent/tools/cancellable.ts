@@ -4,13 +4,10 @@
 // ══════════════════════════════════════════════════════════════════════════════
 
 import { defineTool, type Tool } from '../core/Tool';
+import { ToolAbortError } from '../core/runTool';
 
-export class ToolAbortError extends Error {
-  constructor(public readonly toolName: string) {
-    super(`Tool '${toolName}' aborted`);
-    this.name = 'ToolAbortError';
-  }
-}
+// Defined in core so the agent and this wrapper throw the same class.
+export { ToolAbortError };
 
 export function cancellable<TInput, TOutput>(
   tool: Tool<TInput, TOutput>,
@@ -21,6 +18,7 @@ export function cancellable<TInput, TOutput>(
     inputSchema: tool.inputSchema,
     parse: tool.parse,
     requiresApproval: tool.requiresApproval,
+    timeoutMs: tool.timeoutMs,
     async execute(input, ctx) {
       if (ctx.signal?.aborted) throw new ToolAbortError(tool.name);
       if (!ctx.signal) return tool.execute(input, ctx);
