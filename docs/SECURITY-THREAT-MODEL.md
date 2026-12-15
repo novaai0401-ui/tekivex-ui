@@ -39,7 +39,7 @@ No other major React UI library (MUI, Ant Design, Chakra, Mantine, Radix, HeroUI
 | T13 | `innerHTML` assignment bypassing sanitization | Injection | CWE-79 | `installTrustedTypes` registers a "tkx" policy; `buildTkxCSP({ requireTrustedTypes })` enforces it |
 | T14 | Stale / tampered client config | Integrity | CWE-1104 | `deepFreeze` (opt-in) |
 | T15 | Source-code theft / IP leakage via npm tarball | IP | — | No `src/` in tarball, terser toplevel + `_`-property mangle, no sourcemaps, no `.d.ts` comments, no chunk files |
-| T16 | Model-generated tool input reaching side-effecting tools unchecked (prompt injection → unintended action) | Injection / Excessive agency | OWASP LLM01, LLM06; CWE-20 | `Agent` validates input against each tool's `inputSchema` when the tool has no `parse` (`validateToolInput`); tools marked `requiresApproval` are refused unless the agent's `authorize` policy allows the call. Each call runs under a time limit (`toolTimeoutMs` / `Tool.timeoutMs`) and the run's abort signal (`runToolWithLimits`) |
+| T16 | Model-generated tool input reaching side-effecting tools unchecked (prompt injection → unintended action) | Injection / Excessive agency | OWASP LLM01, LLM06; CWE-20 | `Agent` validates input against each tool's `inputSchema` when the tool has no `parse` (`validateToolInput`); tools marked `requiresApproval` are refused unless the agent's `authorize` policy allows the call. Each call runs under a time limit (`toolTimeoutMs` / `Tool.timeoutMs`) and the run's abort signal (`runToolWithLimits`). Where approvals cross a trust boundary, `signedApprovalAuthorizer` runs gated tools only with an HMAC-signed token bound to the call id, tool, input hash, approver, expiry and a single-use nonce (`createApprovalSigner` / `createApprovalVerifier`) |
 | T17 | Sensitive data or injected instructions passing through agent messages | Data Exposure / Injection | OWASP LLM01, LLM02 | `guardrails` middleware: heuristic PII redaction and injection tripwires on user text. **Heuristic only** — does not inspect tool results or retrieved documents, and is not comprehensive prompt-injection protection |
 
 ---
@@ -75,6 +75,7 @@ present.
 | T16 | `validateToolInput` | `src/agent/core/validateInput.ts` | `tests/agent/toolPolicy.test.ts` |
 | T16 | `createApprovalQueue` | `src/agent/interaction/approvalQueue.ts` | `tests/agent/interaction/runtime.test.ts` |
 | T16 | `runToolWithLimits` | `src/agent/core/runTool.ts` | `tests/agent/tool-timeout.test.ts` |
+| T16 | `createApprovalVerifier` | `src/agent/interaction/approvalTokens.ts` | `tests/agent/approval-tokens.test.ts` |
 | T17 | `promptInjectionDetector` | `src/agent/middleware/guardrails.ts` | `tests/agent/guardrails.test.ts` |
 | Audit | `verifyAuditIntegrity` | `src/engine/security.ts` | `tests/security.test.ts` |
 

@@ -3,8 +3,8 @@
   "entries": {
     "dist/a11y-aria.cjs": {"gzip":4096},
     "dist/a11y-aria.js": {"gzip":3840},
-    "dist/agent.cjs": {"gzip":24320},
-    "dist/agent.js": {"gzip":24064},
+    "dist/agent.cjs": {"gzip":26880},
+    "dist/agent.js": {"gzip":26624},
     "dist/charts.cjs": {"gzip":6912},
     "dist/charts.js": {"gzip":6912},
     "dist/experimental.cjs": {"gzip":17152},
