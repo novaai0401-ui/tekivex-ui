@@ -72,6 +72,7 @@ export * from './components/TkxReasoningTrace';
 // — Agent interaction: approval, permissions, timeline, sources, artifacts,
 //   diff, status, handoff, error recovery, undo —
 export * from './interaction/approvalQueue';
+export * from './interaction/approvalTokens';
 export * from './interaction/undoStack';
 export * from './interaction/agentRun';
 export * from './interaction/diff';

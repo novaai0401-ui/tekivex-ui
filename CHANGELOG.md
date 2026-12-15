@@ -31,6 +31,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - MCP tools are marked `egress: true` by default (`mcpTools(client, signal, { egress })` changes it).
   - Limits: no DNS resolution, so DNS rebinding is not caught; tools that use the global `fetch` bypass it.
   - Threat model T18.
+- **Signed approval tokens.** `requiresApproval` tools can now require proof of approval, not just an `authorize` callback that returns `allowed: true`.
+  - `createApprovalSigner` issues an HMAC-SHA-256 token (Web Crypto) bound to:
+    - the tool-call id;
+    - the tool name;
+    - a SHA-256 of the exact input (canonical JSON);
+    - the approver;
+    - an expiry (5 minutes by default);
+    - a single-use nonce.
+  - `createApprovalVerifier` refuses tokens that are forged, edited, for another call, tool or input, expired, issued in the future, too long-lived, replayed, or from someone `isApprover` rejects. It supports key rotation by key id.
+  - `signedApprovalAuthorizer` plugs this into `AgentOptions.authorize`. `createApprovalInbox` hands a token from your approval endpoint to the waiting run.
+  - Keep the key on servers: HMAC is symmetric. The default replay store is per process; pass a shared `nonceStore` when several processes verify.
 
 ### Accessibility
 
