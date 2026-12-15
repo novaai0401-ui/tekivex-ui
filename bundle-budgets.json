@@ -5,7 +5,6 @@
     "dist/a11y-aria.js": {"gzip":3840},
     "dist/agent.cjs": {"gzip":32768},
     "dist/agent.js": {"gzip":32256},
-
     "dist/charts.cjs": {"gzip":6912},
     "dist/charts.js": {"gzip":6912},
     "dist/experimental.cjs": {"gzip":17152},
