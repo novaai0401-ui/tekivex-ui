@@ -19,7 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Clean results are wrapped in `<untrusted-content source=… id=…>`, and `UNTRUSTED_CONTENT_NOTICE` is appended to the system prompt.
   - Configure it with `createToolResultGuard({ guardrails, applyTo, onViolation: 'block' | 'quarantine', label })`, or pass `false` to turn it off. A guard that throws blocks the result.
 - *Behaviour change:* results of MCP and retrieval tools now reach the model wrapped in an `<untrusted-content>` envelope, and are withheld if flagged. Those agents also get the notice added to their system prompt. Pass `toolResultGuard: false` to restore 5.0 behaviour.
-
+- **Tool-call time limits.** The new `AgentOptions.toolTimeoutMs` sets a default limit for every tool call, and `Tool.timeoutMs` overrides it per tool (`false` means no limit).
+  - A call that runs past its limit fails with the new `ToolTimeoutError`. Its `ctx.signal` is aborted, and the model gets the error as the tool result, so the run continues.
+  - Time spent in `authorize` (human approval) is not counted.
+  - Cancelling a run now rejects a pending tool call at once with `ToolAbortError`, even if the tool ignores `ctx.signal`. `ToolAbortError` moved to core and is still exported from `tools/cancellable`.
+  - `cancellable()` keeps `timeoutMs`.
+  - Default: no limit, so behaviour is unchanged unless you set one.
 - **Disclosure channels.** SECURITY.md, `/.well-known/security.txt`, the issue-template security link and the `package.json` `repository`/`bugs` fields now point at `novaai0401-ui/tekivex-ui`. That is the repository that receives private vulnerability reports; the old advisory link pointed at `007krcs/tekivex-ui`. The `PGP key: [link when live]` and "PGP key on request" placeholders are gone. SECURITY.md now says plainly that no key is published yet and that the GitHub private report form is the encrypted channel. The security.txt `Policy:` URL now uses the default branch (`master`, not `main`).
 - **`npm run verify:pgp`** (`scripts/verify-pgp-key.mjs`, run in CI's Security Scan job) checks that SECURITY.md, security.txt and the published key agree. With no key, neither file may mention one. With a key at `landing/public/.well-known/pgp-key.txt`, the key must:
   - be a public key only;

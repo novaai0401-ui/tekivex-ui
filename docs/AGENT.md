@@ -247,7 +247,7 @@ const summary = await runEval(agent, [
 console.log(`${summary.passed}/${summary.total} (${(summary.passRate * 100).toFixed(0)}%)`);
 ```
 
-## 8 · Cancellable tools
+## 8 · Cancellable tools and time limits
 
 ```ts
 import { cancellable, defineTool } from 'tekivex-ui/agent';
@@ -264,6 +264,39 @@ const slowTool = cancellable(defineTool({
 ```
 
 `AbortSignal` propagates from `useAgent.stop()` → `agent.run` → `provider.stream` → `tool.execute`.
+When the run is cancelled, the agent rejects the pending tool call with
+`ToolAbortError` straight away, whether or not the tool honours `ctx.signal`.
+Wrap a tool in `cancellable()` when you call it outside an agent.
+
+**Time limits.** Set a default for every tool call, and override it per tool:
+
+```ts
+createAgent({
+  provider, model,
+  toolTimeoutMs: 30_000,                                  // default: no limit
+  tools: [
+    defineTool({ name: 'quick_lookup', timeoutMs: 2_000, /* … */ }),
+    defineTool({ name: 'long_export', timeoutMs: false, /* … */ }), // no limit
+  ],
+});
+```
+
+When a call runs past its limit:
+
+- it fails with `ToolTimeoutError` (`toolName`, `timeoutMs`), and a `tool_error`
+  event is emitted;
+- `ctx.signal` is aborted, with the error as its `reason`;
+- the model gets `Tool '<name>' timed out after <n> ms` as the tool result,
+  and the run continues.
+
+Time spent waiting in `authorize`, for example a human approval, does not
+count towards the limit.
+
+A tool that ignores `ctx.signal` keeps running in the background after the
+limit passes, and its result is dropped. Tools with side effects should pass
+`ctx.signal` to `fetch` and to their own work, so a timed-out call doesn't
+complete without the model knowing. Use `ctx.toolCallId` as an idempotency key,
+so a retried call can't run the action twice.
 
 ## 9 · OpenTelemetry / observability
 

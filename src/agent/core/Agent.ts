@@ -10,6 +10,7 @@ import { InMemoryStore, type Memory } from './Memory';
 import type { Middleware } from './Middleware';
 import type { ChatOptions, Provider, ToolDefinition } from './Provider';
 import { ToolDeniedError, type Tool, type ToolAuthorizer } from './Tool';
+import { effectiveTimeout, runToolWithLimits } from './runTool';
 import {
   ToolInputValidationError,
   validateToolInput,
@@ -52,6 +53,13 @@ export interface AgentOptions {
    * `false` to turn inspection off.
    */
   toolResultGuard?: ToolResultGuard | false;
+  /**
+   * Default time limit for each tool call, in ms (a tool's own `timeoutMs`
+   * wins). When it passes, the call fails with `ToolTimeoutError`, the tool's
+   * `ctx.signal` is aborted, and the model gets the error as the tool result.
+   * Approval time (`authorize`) is not counted. Default: no limit.
+   */
+  toolTimeoutMs?: number;
 }
 
 export interface AgentRunInput {
@@ -202,11 +210,15 @@ export class Agent {
             messages,
             signal: runInput.signal,
           });
-          const raw = await tool.execute(parsed, {
-            signal: runInput.signal,
-            messages,
-            toolCallId: id,
-          });
+          const raw = await runToolWithLimits(
+            tool,
+            parsed,
+            { messages, toolCallId: id },
+            {
+              timeoutMs: effectiveTimeout(tool.timeoutMs, this.opts.toolTimeoutMs),
+              signal: runInput.signal,
+            },
+          );
           const output = await this.inspectResult(tool, id, parsed, raw);
           const resultEvent: AgentEvent = { type: 'tool_result', id, name, output };
           yield resultEvent;
