@@ -38,11 +38,11 @@ For every publish of `tekivex-ui`, `@tekivex/security-core`, `@tekivex/audit`, o
 
 ## Release
 
-- [ ] Tag created and signed: `git tag -s vX.Y.Z -m "..."`
-- [ ] `npm publish --provenance --access public`
+- [ ] Release PR merged: bumps `version` in `package.json` and adds a `## [X.Y.Z] — YYYY-MM-DD` section to `CHANGELOG.md`. No tag to push: on master, `.github/workflows/publish.yml` sees a version npm doesn't have, runs the checks, publishes with provenance (npm Trusted Publishing) and creates the tag and GitHub release. `node scripts/release-check.mjs` shows locally what it will do.
+- [ ] `publish` workflow green on the merge commit
 - [ ] Verify: `npm view tekivex-ui dist-tags`
 - [ ] Smoke install: `npx create-tekivex-app@latest /tmp/smoke && cd /tmp/smoke && npm run build`
-- [ ] GitHub release created with CHANGELOG excerpt
+- [ ] GitHub release created with CHANGELOG excerpt (done by the workflow)
 - [ ] Docs deployed: `tekivex.dev` serves new version header
 
 ## Post-release
@@ -55,5 +55,5 @@ For every publish of `tekivex-ui`, `@tekivex/security-core`, `@tekivex/audit`, o
 ## If anything goes wrong
 
 - **Bad version published** → `npm deprecate tekivex-ui@X.Y.Z "..."`, publish patch, do not unpublish (breaks consumers' lockfiles)
-- **Tag pushed but publish failed** → delete tag, fix, re-tag with same version
+- **Publish workflow failed** → fix the cause, then re-run the workflow (or run `publish` from the Actions tab on master). It checks npm and the tag first, so a re-run never publishes twice. No tag exists until the publish step has succeeded.
 - **Secret committed by accident** → rotate immediately (see incident-response.md), force-push only if unreleased

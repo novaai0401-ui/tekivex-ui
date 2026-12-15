@@ -21,6 +21,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - MCP tools are marked `egress: true` by default (`mcpTools(client, signal, { egress })` changes it).
   - Limits: no DNS resolution, so DNS rebinding is not caught; tools that use the global `fetch` bypass it.
   - Threat model T18.
+
+## [5.0.0] — 2026-12-15
+
+### BREAKING
+Three agent-runtime defaults changed, and `sanitizeHref` became an allow-list. Each closes a security gap and has an opt-out. Nothing was removed or renamed. Apps that use neither `tekivex-ui/agent` nor links with uncommon URL schemes are not affected. Migration guide: [docs/migrations/v4-to-v5.md](docs/migrations/v4-to-v5.md).
+
+- Agent tool input is validated against `inputSchema` by default (`validateToolInput: false` restores 4.x).
+- `TkxAgentMessage` no longer loads remote images automatically (list trusted origins in `imagePolicy.allowedOrigins`).
+- `piiRedactor` redacts more categories and also redacts model output (`createPiiRedactor({ categories, redactOutput: false })` narrows it).
+- `sanitizeHref` allows only http, https, mailto, tel, relative URLs and raster `data:image/*`; links with other schemes render as text (`{ schemes: [...SAFE_URL_SCHEMES, 'sms:'] }` allows more).
+
+Details for each are under Security below.
+
+### Security
+- **Agent tool calls are validated by default.** When a tool has no `parse`, `Agent` now checks the model's input against the tool's `inputSchema` before `execute`; invalid input becomes a `tool_error` (`ToolInputValidationError`). Opt out with `validateToolInput: false` or supply your own validator. *Behaviour change:* tools whose schema is stricter than the input they actually accept will now see errors — loosen the schema or add `parse`.
+- **Approval boundary for side-effecting tools.** New `Tool.requiresApproval` and `AgentOptions.authorize` policy hook. Tools marked `requiresApproval` are refused unless the policy allows the call. `ToolContext.toolCallId` is now passed to `execute` for idempotency keys. `cancellable()` preserves `requiresApproval`.
+- SECURITY.md supported-versions table updated to the 4.x release train; threat model gains T16–T17 (agent runtime).
+- **`TkxAgentMessage` image source policy.** Image blocks used to render any URL straight into `<img>`, so a model or injected content could make the user's browser contact any host (a tracking pixel). Now inline base64 raster images and relative URLs render. Absolute URLs render only if their origin is in the new `imagePolicy.allowedOrigins`. Other `http(s)` images show a "Load image from host" button (`remoteImages: 'click-to-load'`, the default) or are refused (`'block'`). Non-http schemes and non-raster inline types are blocked. `imagePolicy.rewrite` can route URLs through your own proxy. Every image now has `referrerPolicy="no-referrer"`. New export: `resolveAgentImage`.
+- *Behaviour change:* remote images no longer load automatically. Add trusted origins to `allowedOrigins` to keep the old behaviour for them. A message containing a click-to-load image renders a stateful component, so render it inside a client component when using React Server Components.
+- **Agent PII redaction (`piiRedactor`) expanded and made more precise.**
+  - New categories: Aadhaar (Verhoeff-checked), PAN, IBAN (mod-97), phone numbers (international, Indian mobile, NANP) and API keys (OpenAI/Stripe-style, AWS, GitHub, Slack, Google).
+  - Card numbers now need a valid Luhn checksum and a card-network prefix. The old pattern redacted any 13–16 digit run (order ids, timestamps).
+  - SSNs in never-issued ranges are left alone.
+  - `piiRedactor` now also redacts model output via `checkGuardrails(…, 'output')`.
+  - `guardrailsMiddleware` now checks `{ type: 'text' }` parts of array-form user messages. Before, those bypassed every guardrail.
+  - New: `createPiiRedactor({ categories, custom, redactOutput })`, `redactPII()`, `PII_PATTERNS`.
+- Internal: the Luhn, Verhoeff (Aadhaar), PAN and IBAN validators moved into a React-free module (`src/engine/pii-checksums.ts`). `isValidAadhaar` and `isValidPan` are still exported from their components.
+- *Behaviour change:* more text is redacted (phones, Aadhaar, PAN, IBAN, keys), and `checkGuardrails(text, [piiRedactor], 'output')` now redacts. Use `createPiiRedactor({ categories, redactOutput: false })` to narrow it.
 - **Tool-call time limits.** The new `AgentOptions.toolTimeoutMs` sets a default limit for every tool call, and `Tool.timeoutMs` overrides it per tool (`false` means no limit).
   - A call that runs past its limit fails with the new `ToolTimeoutError`. Its `ctx.signal` is aborted, and the model gets the error as the tool result, so the run continues.
   - Time spent in `authorize` (human approval) is not counted.
@@ -47,33 +75,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `buildTkxCSP` gains `requireTrustedTypes`. `reportOnly`, which never changed the output, is deprecated.
 - *Behaviour change:* `sanitizeHref` now rejects schemes outside the allow-list (for example `sms:`, `ftp:`, custom app schemes). Pass `{ schemes: [...SAFE_URL_SCHEMES, 'sms:'] }` to allow more. Links with such schemes in TkxMarkdown, TkxBreadcrumb, TkxAnchor and TkxMessageThread now render as text.
 
-## [5.0.0] — 2026-12-14
-
-### BREAKING
-Three agent-runtime defaults changed. Each closes a security gap and has an opt-out. Nothing was removed or renamed, and apps that don't use `tekivex-ui/agent` are not affected. Migration guide: [docs/migrations/v4-to-v5.md](docs/migrations/v4-to-v5.md).
-
-- Agent tool input is validated against `inputSchema` by default (`validateToolInput: false` restores 4.x).
-- `TkxAgentMessage` no longer loads remote images automatically (list trusted origins in `imagePolicy.allowedOrigins`).
-- `piiRedactor` redacts more categories and also redacts model output (`createPiiRedactor({ categories, redactOutput: false })` narrows it).
-
-Details for each are under Security below.
-
-### Security
-- **Agent tool calls are validated by default.** When a tool has no `parse`, `Agent` now checks the model's input against the tool's `inputSchema` before `execute`; invalid input becomes a `tool_error` (`ToolInputValidationError`). Opt out with `validateToolInput: false` or supply your own validator. *Behaviour change:* tools whose schema is stricter than the input they actually accept will now see errors — loosen the schema or add `parse`.
-- **Approval boundary for side-effecting tools.** New `Tool.requiresApproval` and `AgentOptions.authorize` policy hook. Tools marked `requiresApproval` are refused unless the policy allows the call. `ToolContext.toolCallId` is now passed to `execute` for idempotency keys. `cancellable()` preserves `requiresApproval`.
-- SECURITY.md supported-versions table updated to the 4.x release train; threat model gains T16–T17 (agent runtime).
-- **`TkxAgentMessage` image source policy.** Image blocks used to render any URL straight into `<img>`, so a model or injected content could make the user's browser contact any host (a tracking pixel). Now inline base64 raster images and relative URLs render. Absolute URLs render only if their origin is in the new `imagePolicy.allowedOrigins`. Other `http(s)` images show a "Load image from host" button (`remoteImages: 'click-to-load'`, the default) or are refused (`'block'`). Non-http schemes and non-raster inline types are blocked. `imagePolicy.rewrite` can route URLs through your own proxy. Every image now has `referrerPolicy="no-referrer"`. New export: `resolveAgentImage`.
-- *Behaviour change:* remote images no longer load automatically. Add trusted origins to `allowedOrigins` to keep the old behaviour for them. A message containing a click-to-load image renders a stateful component, so render it inside a client component when using React Server Components.
-- **Agent PII redaction (`piiRedactor`) expanded and made more precise.**
-  - New categories: Aadhaar (Verhoeff-checked), PAN, IBAN (mod-97), phone numbers (international, Indian mobile, NANP) and API keys (OpenAI/Stripe-style, AWS, GitHub, Slack, Google).
-  - Card numbers now need a valid Luhn checksum and a card-network prefix. The old pattern redacted any 13–16 digit run (order ids, timestamps).
-  - SSNs in never-issued ranges are left alone.
-  - `piiRedactor` now also redacts model output via `checkGuardrails(…, 'output')`.
-  - `guardrailsMiddleware` now checks `{ type: 'text' }` parts of array-form user messages. Before, those bypassed every guardrail.
-  - New: `createPiiRedactor({ categories, custom, redactOutput })`, `redactPII()`, `PII_PATTERNS`.
-- Internal: the Luhn, Verhoeff (Aadhaar), PAN and IBAN validators moved into a React-free module (`src/engine/pii-checksums.ts`). `isValidAadhaar` and `isValidPan` are still exported from their components.
-- *Behaviour change:* more text is redacted (phones, Aadhaar, PAN, IBAN, keys), and `checkGuardrails(text, [piiRedactor], 'output')` now redacts. Use `createPiiRedactor({ categories, redactOutput: false })` to narrow it.
-
 ### Added
 - **Agent interaction components** in `tekivex-ui/agent`, wired to the agent runtime: `TkxAgentApproval` (pauses a run on `requiresApproval` tools until a person decides, via `createApprovalQueue().authorize`), `TkxAgentPermissions`, `TkxAgentTimeline`, `TkxAgentSources`, `TkxAgentArtifact`, `TkxAgentDiff`, `TkxAgentStatus`, `TkxAgentHandoff`, `TkxAgentError` and `TkxAgentUndo` (with `createUndoStack` and `withUndo`). Supporting functions: `buildTimeline`, `agentStatusFromEvents`, `handoffsFromTimeline`, `diffLines`, `describeAgentError`, `useApprovalQueue`, `useUndoStack`. See docs/AGENT.md.
 - `useAgent()` also returns `events` (the latest run) and `status`. Non-breaking.
@@ -96,6 +97,7 @@ Details for each are under Security below.
 - `TkxLiveMetrics`: clickable metric cards (`role="button"`) now activate with Enter and Space, not only the mouse.
 
 ### CI
+- **Releases publish from master; no tag push.** A new `publish` workflow runs on every push to master. When `package.json` has a version npm doesn't have, it typechecks, tests, builds, checks bundle budgets and `exports`, publishes with provenance, and then creates the `vX.Y.Z` tag and GitHub release (CHANGELOG section as notes, CycloneDX SBOM attached). Pre-releases go to the `next` dist-tag. `scripts/release-check.mjs` makes the decision and refuses a version without a CHANGELOG section or below npm's `latest`. npm auth is Trusted Publishing (OIDC), so the `NPM_TOKEN` secret is no longer used. The tag-triggered `release.yml` and the `release: created` publish job in `ci.yml` are removed, leaving one publish path.
 - **Consumer smoke tests.** A new workflow (`consumer-smoke.yml`) packs the tarball and installs it into three fresh apps: Vite + React 18, Vite + React 19, and Next.js App Router (React 19, no `transpilePackages`). Each run:
   - checks there is one copy of React;
   - type-checks against the matching `@types/react` (Vite apps; Next type-checks during `next build`);
