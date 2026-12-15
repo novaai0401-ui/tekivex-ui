@@ -14,6 +14,7 @@ tekivex-ui 6.0, planned for March 2027, will require React 19 and drop React 18.
 - `useFormFields` in `tekivex-ui/headless`: the headless form hook under its new name, with the same options and return value. Its option and return types are exported as `UseFormFieldsOptions` and `UseFormFieldsReturn`, along with `FormFieldValue`.
 
 ### Deprecated
+- **React 18.** Support ends in 6.0. On React 18, `ThemeProvider` and `useTheme` (used by nearly every component) now log a one-time `console.warn` in development builds, pointing to the migration guide. Production builds don't warn, and React 19 apps see nothing.
 - `useFormState` (`tekivex-ui/headless`): renamed `useFormFields`, because the old name clashed with the react-dom hook React 19 replaced with `useActionState`. It still works, and logs a one-time `console.warn` in development builds. It will be removed in 6.0.
 
 ## [5.0.0] — 2026-12-15

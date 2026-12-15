@@ -19,6 +19,9 @@ each change ahead of time and upgrade to 6.0 with nothing left to do.
 **Now (5.x):** the `react` and `react-dom` peer range is `>=18.0.0`, and CI tests
 every change on React 18 and 19.
 
+**Since 5.1:** on React 18, tekivex-ui logs one warning per session in development
+builds: `[tekivex-ui] React 18 support ends in 6.0 …`. Production builds don't warn.
+
 **In 6.0:** the peer range becomes `>=19.0.0`.
 
 **What to do:** upgrade your app to React 19 ([React's upgrade

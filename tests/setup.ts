@@ -1,4 +1,9 @@
 import '@testing-library/jest-dom';
+import { __setReact18WarningShown } from '../src/engine/reactVersion';
+
+// The React 18 CI leg would otherwise log the one-time "React 18 support ends
+// in 6.0" warning in every test file. tests/reactVersion.test.tsx covers it.
+__setReact18WarningShown(true);
 
 // jsdom does not implement Element.prototype.scrollTo — provide a no-op stub
 if (!Element.prototype.scrollTo) {
