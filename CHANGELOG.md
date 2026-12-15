@@ -11,7 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 tekivex-ui 6.0, planned for March 2027, will require React 19 and drop React 18. 5.x keeps supporting React 18 and 19, and gets security fixes for 6 months after 6.0 ships. What changes and how to prepare: [docs/migrations/v5-to-v6.md](docs/migrations/v5-to-v6.md).
 
 ### Added
+
 - `useFormFields` in `tekivex-ui/headless`: the headless form hook under its new name, with the same options and return value. Its option and return types are exported as `UseFormFieldsOptions` and `UseFormFieldsReturn`, along with `FormFieldValue`.
+- **Per-component bundle sizes, measured and enforced.** `npm run size:components` bundles every `Tkx*` export of every entry point, one at a time, from `dist/`. It uses the same Vite setup as the bundle budgets (minified, tree-shaken, production, peers external), records two gzip numbers per component and checks them in CI:
+  - **alone**: the cost of an app that uses only that component;
+  - **added**: what it adds to an app that already uses `TkxButton`.
+  - Results: `metrics/component-sizes.json` and the generated table in `docs/component-sizes.md` (184 components; median added cost 1.5 KB).
+  - CI fails when a component is new, removed, or its alone size grows by more than 5% and 512 B, until `npm run size:components:update` is run and the diff committed.
+  - The table puts a number on the known cost of mixing entry points: each entry carries its own copy of the shared engine (about 9 KB gzip), because entries are built without shared chunks for webpack compatibility.
 
 ### Deprecated
 - **React 18.** Support ends in 6.0. On React 18, `ThemeProvider` and `useTheme` (used by nearly every component) now log a one-time `console.warn` in development builds, pointing to the migration guide. Production builds don't warn, and React 19 apps see nothing.

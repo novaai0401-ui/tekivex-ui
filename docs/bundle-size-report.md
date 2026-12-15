@@ -57,6 +57,9 @@ Run `npm run bundle:report` to regenerate these numbers.
   component alive (see `scripts/vite-plugin-treeshake.mjs`). CI enforces
   these consumer sizes as budgets in `bundle-budgets.json`
   (`npm run size:check`).
+- Per-component costs (alone, and added to an app that already uses
+  `TkxButton`) are in [component-sizes.md](component-sizes.md), measured
+  in CI by `npm run size:components`.
 - The core (`tekivex-ui`) bundle includes **all 116 production components**.
   This is intentional — most consumers import 30–60 of them across an app,
   and the bundler's tree-shaker drops everything else per-route.
