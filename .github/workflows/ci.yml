@@ -125,6 +125,8 @@ jobs:
       - run: npm run build
       - name: Bundle size budgets
         run: npm run size:check
+      - name: Per-component sizes
+        run: npm run size:components
       # Regenerates docs/component-a11y.md from the test suites, the axe
       # sweep results and the audit documents; fails if the committed copy
       # is stale. The sweep itself runs in "3b" (a11y-sweep.spec.ts).

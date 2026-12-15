@@ -17,6 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The publish workflow now builds the release SBOM from the tarball npm serves for the new version and verifies it against that tarball before attaching it to the GitHub release.
   - Verified locally against the published `tekivex-ui@4.7.1` (293 files; the tarball hash matches npm's integrity), and all outputs validate against the official CycloneDX 1.5 JSON schema.
 
+### Added
+
+- **Per-component bundle sizes, measured and enforced.** `npm run size:components` bundles every `Tkx*` export of every entry point, one at a time, from `dist/`. It uses the same Vite setup as the bundle budgets (minified, tree-shaken, production, peers external), records two gzip numbers per component and checks them in CI:
+  - **alone**: the cost of an app that uses only that component;
+  - **added**: what it adds to an app that already uses `TkxButton`.
+  - Results: `metrics/component-sizes.json` and the generated table in `docs/component-sizes.md` (184 components; median added cost 1.5 KB).
+  - CI fails when a component is new, removed, or its alone size grows by more than 5% and 512 B, until `npm run size:components:update` is run and the diff committed.
+  - The table puts a number on the known cost of mixing entry points: each entry carries its own copy of the shared engine (about 9 KB gzip), because entries are built without shared chunks for webpack compatibility.
+
 ### Accessibility
 
 - **Per-component accessibility report** ([`docs/component-a11y.md`](docs/component-a11y.md), generated, with data in `metrics/component-a11y.json`). For each of the 184 exported components it shows:
