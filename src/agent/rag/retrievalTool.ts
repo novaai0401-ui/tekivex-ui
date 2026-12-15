@@ -31,6 +31,8 @@ export function retrievalTool(
       },
       required: ['query'],
     },
+    // Retrieved documents are third-party text: inspect and label them.
+    untrustedOutput: true,
     async execute({ query }, ctx) {
       const results = await opts.retriever.retrieve(query, {
         topK: opts.topK ?? 4,

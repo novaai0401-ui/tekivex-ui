@@ -40,7 +40,7 @@ No other major React UI library (MUI, Ant Design, Chakra, Mantine, Radix, HeroUI
 | T14 | Stale / tampered client config | Integrity | CWE-1104 | `deepFreeze` (opt-in) |
 | T15 | Source-code theft / IP leakage via npm tarball | IP | — | No `src/` in tarball, terser toplevel + `_`-property mangle, no sourcemaps, no `.d.ts` comments, no chunk files |
 | T16 | Model-generated tool input reaching side-effecting tools unchecked (prompt injection → unintended action) | Injection / Excessive agency | OWASP LLM01, LLM06; CWE-20 | `Agent` validates input against each tool's `inputSchema` when the tool has no `parse` (`validateToolInput`); tools marked `requiresApproval` are refused unless the agent's `authorize` policy allows the call. Each call runs under a time limit (`toolTimeoutMs` / `Tool.timeoutMs`) and the run's abort signal (`runToolWithLimits`). Where approvals cross a trust boundary, `signedApprovalAuthorizer` runs gated tools only with an HMAC-signed token bound to the call id, tool, input hash, approver, expiry and a single-use nonce (`createApprovalSigner` / `createApprovalVerifier`) |
-| T17 | Sensitive data or injected instructions passing through agent messages | Data Exposure / Injection | OWASP LLM01, LLM02 | `guardrails` middleware: heuristic PII redaction and injection tripwires on user text. **Heuristic only** — does not inspect tool results or retrieved documents, and is not comprehensive prompt-injection protection |
+| T17 | Sensitive data or injected instructions passing through agent messages | Data Exposure / Injection | OWASP LLM01, LLM02 | `guardrails` middleware: PII redaction and a scored, normalising injection detector on user text. The agent's `toolResultGuard` inspects results of `untrustedOutput` tools (MCP, retrieval): it withholds flagged results and wraps the rest in an `<untrusted-content>` envelope, with a system-prompt notice. **Heuristic only**: paraphrased or novel attacks get through, so `requiresApproval` + `authorize` (T16) stay the hard boundary |
 
 ---
 
@@ -76,7 +76,8 @@ present.
 | T16 | `createApprovalQueue` | `src/agent/interaction/approvalQueue.ts` | `tests/agent/interaction/runtime.test.ts` |
 | T16 | `runToolWithLimits` | `src/agent/core/runTool.ts` | `tests/agent/tool-timeout.test.ts` |
 | T16 | `createApprovalVerifier` | `src/agent/interaction/approvalTokens.ts` | `tests/agent/approval-tokens.test.ts` |
-| T17 | `promptInjectionDetector` | `src/agent/middleware/guardrails.ts` | `tests/agent/guardrails.test.ts` |
+| T17 | `promptInjectionDetector` | `src/agent/middleware/injection.ts` | `tests/agent/prompt-injection.test.ts`, `tests/agent/guardrails.test.ts` |
+| T17 | `createToolResultGuard` | `src/agent/middleware/toolResultGuard.ts` | `tests/agent/tool-result-guard.test.ts` |
 | Audit | `verifyAuditIntegrity` | `src/engine/security.ts` | `tests/security.test.ts` |
 
 ---
@@ -530,6 +531,9 @@ Re-review of T1–T15 and the component matrix against `tekivex-ui@5.0.0`
 
 ## Changelog
 
+- **Unreleased**: T17 strengthened.
+  - `promptInjectionDetector` is now a scored detector. It normalises full-width letters, invisible characters, look-alike letters, leetspeak and letter spacing, and decodes Unicode tag smuggling and base64.
+  - New `toolResultGuard`, on by default for `untrustedOutput` tools such as MCP and retrieval. It inspects tool results, withholds injected ones, and labels the rest as untrusted.
 - **v5.0 (2026-12-14)** — Full re-review of T1–T15 and the component matrix against v5.0.0; seven defects fixed (see Review log). Control map with source files and tests added, checked by `tests/security-threat-model.test.ts`.
 
 - **v4.7 (2026-12-14)** — Added T16 (agent tool-call validation + authorization: `validateToolInput`, `Tool.requiresApproval`, `AgentOptions.authorize`) and T17 (scope of agent guardrails). Supported-versions table in SECURITY.md brought in line with the 4.x release train.

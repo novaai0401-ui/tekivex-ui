@@ -17,6 +17,11 @@ import {
   type ToolInputValidator,
 } from './validateInput';
 import type { ContentBlock, StopReason } from './types';
+import {
+  defaultToolResultGuard,
+  ToolResultBlockedError,
+  type ToolResultGuard,
+} from '../middleware/toolResultGuard';
 
 export interface AgentOptions {
   provider: Provider;
@@ -40,6 +45,15 @@ export interface AgentOptions {
    */
   authorize?: ToolAuthorizer;
   /**
+   * Inspects every tool result before the model sees it. The default guard
+   * runs the prompt-injection detector over results of tools marked
+   * `untrustedOutput` (MCP tools, retrievalTool), withholds flagged results,
+   * and wraps the rest in an <untrusted-content> envelope, adding a notice to
+   * the system prompt. Build your own with `createToolResultGuard`, or pass
+   * `false` to turn inspection off.
+   */
+  toolResultGuard?: ToolResultGuard | false;
+  /**
    * Default time limit for each tool call, in ms (a tool's own `timeoutMs`
    * wins). When it passes, the call fails with `ToolTimeoutError`, the tool's
    * `ctx.signal` is aborted, and the model gets the error as the tool result.
@@ -57,9 +71,15 @@ export class Agent {
   private readonly memory: Memory;
   private readonly toolByName: Map<string, Tool>;
   private readonly toolDefs: ToolDefinition[];
+  private readonly resultGuard: ToolResultGuard | undefined;
+  private readonly system: string | undefined;
 
   constructor(private readonly opts: AgentOptions) {
     this.memory = opts.memory ?? new InMemoryStore();
+    this.resultGuard =
+      opts.toolResultGuard === false ? undefined : (opts.toolResultGuard ?? defaultToolResultGuard);
+    const notice = this.resultGuard?.systemNotice?.(opts.tools ?? []);
+    this.system = notice ? (opts.system ? `${opts.system}\n\n${notice}` : notice) : opts.system;
     this.toolByName = new Map((opts.tools ?? []).map((t) => [t.name, t]));
     this.toolDefs = (opts.tools ?? []).map((t) => ({
       name: t.name,
@@ -90,7 +110,7 @@ export class Agent {
       const streamOpts: ChatOptions = {
         model: this.opts.model,
         messages,
-        system: this.opts.system,
+        system: this.system,
         tools: this.toolDefs.length ? this.toolDefs : undefined,
         maxTokens: this.opts.maxTokens,
         temperature: this.opts.temperature,
@@ -190,7 +210,7 @@ export class Agent {
             messages,
             signal: runInput.signal,
           });
-          const output = await runToolWithLimits(
+          const raw = await runToolWithLimits(
             tool,
             parsed,
             { messages, toolCallId: id },
@@ -199,6 +219,7 @@ export class Agent {
               signal: runInput.signal,
             },
           );
+          const output = await this.inspectResult(tool, id, parsed, raw);
           const resultEvent: AgentEvent = { type: 'tool_result', id, name, output };
           yield resultEvent;
           await emit(middleware, resultEvent);
@@ -237,6 +258,22 @@ export class Agent {
       if (!result.ok) throw new ToolInputValidationError(tool.name, result.errors);
     }
     return input;
+  }
+
+  /** Run the tool-result guard. Fails closed: a guard error blocks the result. */
+  private async inspectResult(tool: Tool, id: string, input: unknown, output: unknown): Promise<unknown> {
+    const guard = this.resultGuard;
+    if (!guard) return output;
+    let decision;
+    try {
+      decision = await guard.inspect({ tool, toolCallId: id, input, output });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new ToolResultBlockedError(tool.name, `tool-result guard failed: ${msg}`);
+    }
+    if (decision.action === 'block') throw new ToolResultBlockedError(tool.name, decision.reason);
+    if (decision.action === 'replace') return decision.output;
+    return output;
   }
 
   private async authorizeCall(
