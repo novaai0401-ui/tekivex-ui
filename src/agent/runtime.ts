@@ -47,6 +47,7 @@ export * from './middleware/retry';
 export * from './middleware/otel';
 export * from './middleware/guardrails';
 export * from './middleware/toolResultGuard';
+export * from './security/egress';
 
 // — Memory strategies (5) —
 export * from './memory/SlidingWindowMemory';

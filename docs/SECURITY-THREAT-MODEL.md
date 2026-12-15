@@ -41,6 +41,7 @@ No other major React UI library (MUI, Ant Design, Chakra, Mantine, Radix, HeroUI
 | T15 | Source-code theft / IP leakage via npm tarball | IP | — | No `src/` in tarball, terser toplevel + `_`-property mangle, no sourcemaps, no `.d.ts` comments, no chunk files |
 | T16 | Model-generated tool input reaching side-effecting tools unchecked (prompt injection → unintended action) | Injection / Excessive agency | OWASP LLM01, LLM06; CWE-20 | `Agent` validates input against each tool's `inputSchema` when the tool has no `parse` (`validateToolInput`); tools marked `requiresApproval` are refused unless the agent's `authorize` policy allows the call. Each call runs under a time limit (`toolTimeoutMs` / `Tool.timeoutMs`) and the run's abort signal (`runToolWithLimits`) |
 | T17 | Sensitive data or injected instructions passing through agent messages | Data Exposure / Injection | OWASP LLM01, LLM02 | `guardrails` middleware: PII redaction and a scored, normalising injection detector on user text. The agent's `toolResultGuard` inspects results of `untrustedOutput` tools (MCP, retrieval): it withholds flagged results and wraps the rest in an `<untrusted-content>` envelope, with a system-prompt notice. **Heuristic only**: paraphrased or novel attacks get through, so `requiresApproval` + `authorize` (T16) stay the hard boundary |
+| T18 | Data exfiltration through agent tools: an injected instruction makes a tool send user data to an attacker's host, or reach internal services (SSRF, cloud metadata) | Data Exposure / SSRF | OWASP LLM02, LLM06; CWE-918, CWE-200 | Opt-in `createEgressPolicy` (`AgentOptions.egress`): tools marked `egress` (MCP tools by default) have URLs in their input checked against allowed hosts and protocols, private and metadata addresses refused, PII blocked or redacted and size capped, before `authorize`; `ctx.fetch` applies the same rules per request and re-checks each redirect. **No DNS resolution** (DNS rebinding is not caught) and tools that use the global `fetch` bypass it, so pair with network egress rules on servers |
 
 ---
 
@@ -77,6 +78,7 @@ present.
 | T16 | `runToolWithLimits` | `src/agent/core/runTool.ts` | `tests/agent/tool-timeout.test.ts` |
 | T17 | `promptInjectionDetector` | `src/agent/middleware/injection.ts` | `tests/agent/prompt-injection.test.ts`, `tests/agent/guardrails.test.ts` |
 | T17 | `createToolResultGuard` | `src/agent/middleware/toolResultGuard.ts` | `tests/agent/tool-result-guard.test.ts` |
+| T18 | `createEgressPolicy` | `src/agent/security/egress.ts` | `tests/agent/egress.test.ts` |
 | Audit | `verifyAuditIntegrity` | `src/engine/security.ts` | `tests/security.test.ts` |
 
 ---
