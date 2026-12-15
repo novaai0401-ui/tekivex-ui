@@ -19,6 +19,8 @@ function wrapMCPTool(client: MCPClient, mt: MCPTool): Tool {
     name: mt.name,
     description: mt.description ?? '',
     inputSchema: mt.inputSchema,
+    // An MCP server is a third party: its replies may carry injected instructions.
+    untrustedOutput: true,
     async execute(input, ctx) {
       const result = await client.callTool(mt.name, input, ctx.signal);
       return normalizeCallResult(result);

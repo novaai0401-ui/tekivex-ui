@@ -1,49 +1,21 @@
 // ══════════════════════════════════════════════════════════════════════════════
 // GUARDRAILS (#11)
 // Input/output filters for PII redaction, prompt-injection detection, profanity.
-// Two surfaces:
+// Three surfaces:
 //  - guardrailsMiddleware([...]) — redacts/blocks user messages pre-send
 //    (string content and { type: 'text' } content parts)
 //  - checkGuardrails(text, [...], direction) — explicit call for output checks
+//  - AgentOptions.toolResultGuard (./toolResultGuard) — inspects and labels
+//    tool results (retrieved documents, MCP and web content) before the model
+//    sees them
 // ══════════════════════════════════════════════════════════════════════════════
 
 import type { Middleware } from '../core/Middleware';
 import { isValidAadhaar, isValidIban, isValidPan, luhnValid } from '../../engine/pii-checksums';
 
-export interface GuardrailVerdict {
-  allow: boolean;
-  replacement?: string;
-  reason?: string;
-}
+import { checkGuardrails, GuardrailViolation, type Guardrail, type GuardrailVerdict } from './guardrailCore';
 
-export interface Guardrail {
-  name: string;
-  checkInput?(text: string): GuardrailVerdict | Promise<GuardrailVerdict>;
-  checkOutput?(text: string): GuardrailVerdict | Promise<GuardrailVerdict>;
-}
-
-export class GuardrailViolation extends Error {
-  constructor(public readonly guardrailName: string, public readonly reason: string) {
-    super(`Guardrail violation [${guardrailName}]: ${reason}`);
-    this.name = 'GuardrailViolation';
-  }
-}
-
-export async function checkGuardrails(
-  text: string,
-  guardrails: Guardrail[],
-  direction: 'input' | 'output',
-): Promise<GuardrailVerdict> {
-  let current = text;
-  for (const g of guardrails) {
-    const fn = direction === 'input' ? g.checkInput : g.checkOutput;
-    if (!fn) continue;
-    const v = await fn(current);
-    if (!v.allow) return { allow: false, reason: v.reason, replacement: current };
-    if (v.replacement) current = v.replacement;
-  }
-  return { allow: true, replacement: current };
-}
+export { checkGuardrails, GuardrailViolation, type Guardrail, type GuardrailVerdict } from './guardrailCore';
 
 export function guardrailsMiddleware(guardrails: Guardrail[]): Middleware {
   return {
@@ -225,20 +197,18 @@ export function createPiiRedactor(options: PiiRedactorOptions = {}): Guardrail {
  */
 export const piiRedactor: Guardrail = /*#__PURE__*/ createPiiRedactor();
 
-const INJECTION_TRIPWIRES = [
-  /ignore (?:all )?previous instructions/i,
-  /disregard (?:the )?system prompt/i,
-  /you are now (?:a |an )?different/i,
-];
-
-export const promptInjectionDetector: Guardrail = {
-  name: 'prompt-injection',
-  checkInput(text) {
-    for (const tw of INJECTION_TRIPWIRES) {
-      if (tw.test(text)) {
-        return { allow: false, reason: `potential prompt injection: ${tw}` };
-      }
-    }
-    return { allow: true };
-  },
-};
+// The prompt-injection detector lives in ./injection (scored, normalising).
+// Re-exported here so existing imports keep working.
+export {
+  promptInjectionDetector,
+  createPromptInjectionDetector,
+  detectPromptInjection,
+  normalizeForDetection,
+  decodeTagChars,
+  INJECTION_PATTERNS,
+  type InjectionCategory,
+  type InjectionPattern,
+  type InjectionSignal,
+  type InjectionReport,
+  type PromptInjectionOptions,
+} from './injection';
