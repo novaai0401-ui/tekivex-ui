@@ -660,6 +660,74 @@ caught: on a server, also restrict outbound traffic at the network layer. A
 tool that calls the global `fetch` or another HTTP client bypasses `ctx.fetch`.
 PII detection is pattern-based, not a DLP system.
 
+### Signed approvals
+
+`authorize` returning `{ allowed: true }` proves nothing to the code that runs
+the tool. When the agent runs on a server and approvals come from a browser,
+another service or a queue, anything that can reach the approval channel can
+say "approved". Signed approval tokens make an approval checkable evidence:
+an HMAC-SHA-256 token (Web Crypto, so browsers, Node 18+, Deno, Bun and edge
+runtimes) bound to **one tool call** (its id, the tool name and a hash of the
+exact input), **one approver**, an **expiry** (5 minutes by default) and a
+**single-use nonce**.
+
+```ts
+import {
+  createAgent, createApprovalSigner, createApprovalVerifier,
+  signedApprovalAuthorizer, createApprovalInbox,
+} from 'tekivex-ui/agent';
+
+const key = process.env.APPROVAL_KEY!; // ≥ 32 bytes; server-side only
+const signer = createApprovalSigner({ key, keyId: '2026-12' });
+const verifier = createApprovalVerifier({
+  keys: { '2026-12': key },              // add the next key here to rotate
+  isApprover: (who) => admins.has(who),  // optional: who may approve
+});
+const inbox = createApprovalInbox({ timeoutMs: 10 * 60_000 });
+
+const agent = createAgent({
+  provider, model, tools: [deleteRecords],
+  authorize: signedApprovalAuthorizer({
+    verifier,
+    getToken: (call) => inbox.wait(call),       // or read it from a request / database
+    onApproved: (claims) => audit.log(claims),  // who approved what, and when
+  }),
+});
+
+// Your approval endpoint: authenticate the person, show them the pending call,
+// then sign exactly what they saw.
+app.post('/approvals/:id', requireUser, async (req, res) => {
+  const pending = pendingCalls.get(req.params.id); // id, tool name, input
+  const token = await signer.sign({
+    toolCallId: pending.id, toolName: pending.toolName,
+    input: pending.input, approver: req.user.id,
+  });
+  inbox.deliver(pending.id, token);
+  res.sendStatus(204);
+});
+```
+
+The verifier refuses, with a `failure` code and message the model sees as the
+tool error:
+
+- a forged or edited token (`bad-signature`);
+- a token from an unknown key (`unknown-key`);
+- one for another call, tool or input (`wrong-call`, `wrong-tool`,
+  `wrong-input`). Input is compared by a SHA-256 of canonical JSON, so key
+  order doesn't matter but any changed value does;
+- an expired token, one issued in the future, or one living longer than
+  `maxTtlMs` (`expired`, `not-yet-valid`, `ttl-too-long`, with
+  `clockSkewMs`, default 30 s);
+- a token already used (`replayed`);
+- an approver rejected by `isApprover` (`not-an-approver`).
+
+**Keep the key on servers.** HMAC is symmetric: anything that can verify can
+also sign, so the key must never reach the browser bundle. The default replay
+store is in memory, per process; when several processes verify tokens, pass a
+shared `nonceStore` (for example backed by Redis `SET NX`). The in-browser
+`createApprovalQueue` still works on its own where the agent runs in the same
+page as the approver.
+
 ## 12 · Deep research
 
 ```ts

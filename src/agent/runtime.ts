@@ -2,10 +2,11 @@
 // tekivex-ui/agent/runtime — the agent runtime without React.
 //
 // Everything in `tekivex-ui/agent` except the React components and hooks:
-// the Agent loop, providers, tools, middleware and guardrails, memory, RAG,
-// MCP, eval, approval queue, server route, replay, A2A, and the vanilla / Vue /
-// Svelte / Solid bindings. Nothing here imports `react` at runtime, so a Vue,
-// Svelte, Solid or server-only app does not bundle React.
+// the Agent loop, providers, tools, middleware and guardrails, egress policy,
+// memory, RAG, MCP, eval, approval queue and signed approval tokens, server
+// route, replay, A2A, and the vanilla / Vue / Svelte / Solid bindings.
+// Nothing here imports `react` at runtime, so a Vue, Svelte, Solid or
+// server-only app does not bundle React.
 // tests/agent/runtime-entry.test.ts keeps it that way and keeps it in step
 // with src/agent/index.ts.
 // ══════════════════════════════════════════════════════════════════════════════
@@ -75,6 +76,7 @@ export * from './components/imagePolicy';
 
 // — Agent interaction state (the React components are in tekivex-ui/agent) —
 export * from './interaction/approvalQueue';
+export * from './interaction/approvalTokens';
 export * from './interaction/undoStack';
 export * from './interaction/agentRun';
 export * from './interaction/diff';
