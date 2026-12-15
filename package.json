@@ -184,6 +184,8 @@
     "bundle:report": "node scripts/bundle-report.mjs",
     "size:check": "node scripts/check-bundle-budgets.mjs",
     "size:update": "node scripts/check-bundle-budgets.mjs --update",
+    "size:components": "node scripts/component-sizes.mjs",
+    "size:components:update": "node scripts/component-sizes.mjs --update",
     "i18n:audit": "node scripts/i18n-audit.mjs",
     "dev:demo": "vite --config ./demo/vite.config.ts",
     "test:visual": "playwright test",

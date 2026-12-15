@@ -125,6 +125,8 @@ jobs:
       - run: npm run build
       - name: Bundle size budgets
         run: npm run size:check
+      - name: Per-component sizes
+        run: npm run size:components
       - name: Upload dist
         uses: actions/upload-artifact@v4
         with:
