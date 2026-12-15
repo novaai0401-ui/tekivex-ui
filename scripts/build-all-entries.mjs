@@ -34,6 +34,7 @@ const ENTRIES = [
   'quantum',
   'realtime',
   'agent',
+  'agent-runtime',
   'experimental',
   'a11y-aria',
   'mcp',
