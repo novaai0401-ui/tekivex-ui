@@ -1,0 +1,163 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# publish.yml — publish tekivex-ui to npm when master has a new version.
+#
+# To release: merge a PR that bumps "version" in package.json and adds a
+# matching "## [X.Y.Z] — YYYY-MM-DD" section to CHANGELOG.md. That's all; no
+# tag to push. On every push to master this workflow asks
+# scripts/release-check.mjs whether npm already has that version:
+#
+#   - yes → nothing to do (most pushes end here, in a few seconds);
+#   - no  → typecheck, test, build and size-check, publish to npm with
+#           provenance, then create the vX.Y.Z tag and GitHub release (notes
+#           from the CHANGELOG section, CycloneDX SBOM attached).
+#
+# Pre-releases (5.1.0-rc.1) publish under the "next" dist-tag, so they never
+# become the default install. A version below npm's "latest" is refused.
+#
+# Authentication is npm Trusted Publishing (OIDC): npm accepts a short-lived
+# token minted for this workflow, so there is no NPM_TOKEN secret to rotate or
+# leak. One-time setup on npmjs.com: package tekivex-ui → Settings → Trusted
+# Publisher → GitHub Actions → owner "novaai0401-ui", repository "tekivex-ui",
+# workflow "publish.yml" (no environment).
+#
+# If a run fails after the cause is fixed (e.g. Trusted Publisher not set up
+# yet), re-run it, or start it from the Actions tab (workflow_dispatch on
+# master). Each step checks state first, so a re-run never publishes twice.
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: publish
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# One release at a time; never cancel a run that may be mid-publish.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Is there a new version?
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      publish: ${{ steps.check.outputs.publish }}
+      release: ${{ steps.check.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - id: check
+        run: node scripts/release-check.mjs
+
+  release:
+    name: Publish v${{ needs.check.outputs.version }}
+    needs: check
+    if: needs.check.outputs.publish == 'true' || needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # create the tag and GitHub release
+      id-token: write   # npm Trusted Publishing + provenance
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'npm'
+
+      # Re-check on this job's own checkout: it also writes release-notes.md,
+      # and it catches a version published since the check job ran.
+      - id: check
+        run: node scripts/release-check.mjs
+
+      # Trusted Publishing needs npm 11.5.1 or later.
+      - name: Update npm
+        if: steps.check.outputs.publish == 'true'
+        run: npm install -g npm@^11.5.1
+
+      - name: Install dependencies
+        if: steps.check.outputs.publish == 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        if: steps.check.outputs.publish == 'true'
+        run: npm run typecheck
+
+      - name: Test
+        if: steps.check.outputs.publish == 'true'
+        run: npm test
+
+      - name: Build
+        if: steps.check.outputs.publish == 'true'
+        run: npm run build
+
+      - name: Bundle size budgets
+        if: steps.check.outputs.publish == 'true'
+        run: npm run size:check
+
+      - name: Verify dist artifacts
+        if: steps.check.outputs.publish == 'true'
+        run: |
+          # Single-file-per-entry bundles only (the v3.18 chunk-format fix).
+          if ls dist/chunk-*.js dist/chunk-*.cjs 2>/dev/null | grep -q .; then
+            echo "::error::dist/ contains chunk-*.js or chunk-*.cjs files. See scripts/build-all-entries.mjs."
+            exit 1
+          fi
+          # Every file package.json "exports" points at must exist.
+          node -e '
+            const { existsSync } = require("node:fs");
+            const files = new Set();
+            const walk = (v) => typeof v === "string" ? files.add(v) : Object.values(v).forEach(walk);
+            walk(require("./package.json").exports);
+            const missing = [...files].filter((f) => !existsSync(f));
+            if (missing.length) { console.error("::error::exports point at missing files: " + missing.join(", ")); process.exit(1); }
+            console.log("✓ all " + files.size + " exported files present");
+          '
+
+      # prepublishOnly also runs: MCP catalog, build, publint, attw.
+      # No NODE_AUTH_TOKEN: npm authenticates through OIDC (Trusted Publishing).
+      - name: Publish to npm
+        if: steps.check.outputs.publish == 'true'
+        run: npm publish --access public --provenance --tag "${{ steps.check.outputs.npm_tag }}"
+
+      - name: Generate SBOM
+        if: steps.check.outputs.release == 'true'
+        run: npx --yes @cyclonedx/cyclonedx-npm@2 --output-format JSON --output-file sbom.cdx.json
+
+      # Created with GITHUB_TOKEN, so it starts no other workflow.
+      - name: Create tag and GitHub release
+        if: steps.check.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.check.outputs.tag }}
+          PRERELEASE: ${{ steps.check.outputs.prerelease }}
+        run: |
+          flags=()
+          [ "$PRERELEASE" = true ] && flags+=(--prerelease)
+          gh release create "$TAG" sbom.cdx.json \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes-file release-notes.md \
+            "${flags[@]}"
+
+      - name: Summary
+        if: always()
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          {
+            echo "### tekivex-ui@$VERSION"
+            echo "- npm: https://www.npmjs.com/package/tekivex-ui/v/$VERSION"
+            echo "- GitHub release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+          } >> "$GITHUB_STEP_SUMMARY"
