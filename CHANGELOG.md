@@ -19,6 +19,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Clean results are wrapped in `<untrusted-content source=… id=…>`, and `UNTRUSTED_CONTENT_NOTICE` is appended to the system prompt.
   - Configure it with `createToolResultGuard({ guardrails, applyTo, onViolation: 'block' | 'quarantine', label })`, or pass `false` to turn it off. A guard that throws blocks the result.
 - *Behaviour change:* results of MCP and retrieval tools now reach the model wrapped in an `<untrusted-content>` envelope, and are withheld if flagged. Those agents also get the notice added to their system prompt. Pass `toolResultGuard: false` to restore 5.0 behaviour.
+- **Outbound data rules for agent tools.** New `createEgressPolicy`, passed as `AgentOptions.egress`. It limits what tools may send out of the app.
+  - Mark a tool `egress: true` (or `{ hosts, allowPii }` to narrow the policy) and its input is checked before it runs, and before `authorize`, so approvers see what will really be sent:
+    - every URL in the input must use an allowed protocol (`https:` by default) and host (`allowedHosts`, `blockedHosts`; `*.example.com` and `host:port` forms);
+    - private, loopback, link-local and cloud-metadata addresses are refused unless `allowPrivateNetwork`;
+    - PII is blocked (default) or redacted;
+    - `maxBytes` caps the payload.
+  - With a policy, every tool gets `ctx.fetch`, which applies the same rules to each request's URL, path, query and body, refuses bodies it cannot read, and re-checks each redirect hop.
+  - A refused call fails with `EgressDeniedError` and the model gets the error.
+  - `onDecision` reports each allow, redact or block for audit logs, without the data.
+  - MCP tools are marked `egress: true` by default (`mcpTools(client, signal, { egress })` changes it).
+  - Limits: no DNS resolution, so DNS rebinding is not caught; tools that use the global `fetch` bypass it.
+  - Threat model T18.
 
 ### Accessibility
 
