@@ -61,6 +61,18 @@ describe('built-in theme contrast', () => {
       }
     }
   });
+
+  // Components draw text in every colour token (outlined buttons and badges,
+  // tags, code tokens), so each one must reach AA on each surface. The
+  // browser accessibility sweep found dark `secondary` (3.18:1), light
+  // `warning` (2.37:1) and light `primary`/`success` on surfaceAlt (4.41:1).
+  it.each([
+    ['quantumDark', quantumDark],
+    ['auroraLight', auroraLight],
+  ])('%s: every text token is at least 4.5:1 (WCAG AA) on every surface', (_name, theme) => {
+    const worst = worstPair(theme);
+    expect(worst.ratio, worst.pair).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 describe('forced-colors stylesheet', () => {

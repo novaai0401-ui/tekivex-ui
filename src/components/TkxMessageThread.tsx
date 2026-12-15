@@ -162,12 +162,14 @@ function initials(name: string): string {
 // ── Delivery icon ─────────────────────────────────────────────────────────────
 
 function DeliveryIcon({ state, color, danger }: { state: MessageDeliveryState; color: string; danger: string }) {
-  const common = { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true } as const;
+  // Each state is an image with a name: a bare <span> may not carry
+  // aria-label, and an aria-hidden icon's label is never announced.
+  const common = { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', role: 'img' } as const;
   if (state === 'sending') {
-    return <span aria-label="Sending" title="Sending" style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', backgroundColor: color, opacity: 0.6 }} />;
+    return <span role="img" aria-label="Sending" title="Sending" style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', backgroundColor: color, opacity: 0.6 }} />;
   }
   if (state === 'failed') {
-    return <span aria-label="Failed" title="Failed" style={{ color: danger, fontWeight: 700, fontSize: 12 }}>!</span>;
+    return <span role="img" aria-label="Failed" title="Failed" style={{ color: danger, fontWeight: 700, fontSize: 12 }}>!</span>;
   }
   if (state === 'sent') {
     return (
@@ -177,7 +179,7 @@ function DeliveryIcon({ state, color, danger }: { state: MessageDeliveryState; c
   // delivered + read both render double check; read is bolder
   const stroke = state === 'read' ? 2.2 : 1.4;
   return (
-    <svg width={18} height={14} viewBox="0 0 22 16" fill="none" aria-label={state === 'read' ? 'Read' : 'Delivered'}>
+    <svg width={18} height={14} viewBox="0 0 22 16" fill="none" role="img" aria-label={state === 'read' ? 'Read' : 'Delivered'}>
       <path d="M2 8l4 4 8-8" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" />
       <path d="M8 12l4 4 8-8" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -749,7 +751,7 @@ export function TkxMessageThread({
                 {!isDeleted && !isEditing && (
                   <div
                     className={tkx('flex items-center gap-1 mt-1 text-xs')}
-                    style={{ color: theme.css.textMuted, opacity: 0.85 }}
+                    style={{ color: theme.css.textMuted }}
                   >
                     <button
                       type="button"

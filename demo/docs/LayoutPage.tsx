@@ -239,7 +239,7 @@ export function LayoutPage({ theme }: { theme: ThemeTokens }) {
             {demoBox(theme.accent, 'span=12')}
           </TkxCol>
           <TkxCol span={12}>
-            {demoBox('#e74c3c', 'span=12')}
+            {demoBox('#c0392b', 'span=12')}
           </TkxCol>
         </TkxRow>
       </DemoSection>
@@ -263,10 +263,10 @@ export function LayoutPage({ theme }: { theme: ThemeTokens }) {
             {demoBox(theme.accent, 'span=8')}
           </TkxCol>
           <TkxCol span={8}>
-            {demoBox('#2ecc71', 'span=8')}
+            {demoBox('#1e8449', 'span=8')}
           </TkxCol>
           <TkxCol span={8}>
-            {demoBox('#f39c12', 'span=8')}
+            {demoBox('#a85d00', 'span=8')}
           </TkxCol>
         </TkxRow>
       </DemoSection>
@@ -293,13 +293,13 @@ export function LayoutPage({ theme }: { theme: ThemeTokens }) {
       >
         <TkxRow gutter={[16, 16]}>
           <TkxCol sm={24} md={12} lg={8}>
-            {demoBox('#9b59b6', 'sm=24 md=12 lg=8')}
+            {demoBox('#8e44ad', 'sm=24 md=12 lg=8')}
           </TkxCol>
           <TkxCol sm={24} md={12} lg={8}>
-            {demoBox('#1abc9c', 'sm=24 md=12 lg=8')}
+            {demoBox('#0f766e', 'sm=24 md=12 lg=8')}
           </TkxCol>
           <TkxCol sm={24} md={24} lg={8}>
-            {demoBox('#e67e22', 'sm=24 md=24 lg=8')}
+            {demoBox('#b45309', 'sm=24 md=24 lg=8')}
           </TkxCol>
         </TkxRow>
       </DemoSection>
@@ -326,7 +326,7 @@ export function LayoutPage({ theme }: { theme: ThemeTokens }) {
             {demoBox(theme.accent, 'span=8')}
           </TkxCol>
           <TkxCol span={8} offset={8}>
-            {demoBox('#e74c3c', 'span=8, offset=8')}
+            {demoBox('#c0392b', 'span=8, offset=8')}
           </TkxCol>
         </TkxRow>
       </DemoSection>

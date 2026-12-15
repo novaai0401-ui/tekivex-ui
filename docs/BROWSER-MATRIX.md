@@ -145,7 +145,11 @@ Its serious and critical results are committed in `metrics/a11y-sweep.json`.
 A run fails when they change in either direction: a new rule is a regression,
 and a missing one is a fix that has not been recorded. `npm run a11y:sweep`
 re-measures and regenerates [component-a11y.md](component-a11y.md), the
-per-component report that lists every finding, still untriaged.
+per-component report that lists every finding.
+
+The first sweep recorded 49 findings on 25 pages; all are fixed, so the
+committed baseline is empty and any serious or critical violation on any
+demo page fails the run.
 
 `TkxOTP` requests WebOTP (`navigator.credentials.get({ otp })`) on mount, and
 headless Chromium crashes the tab on that call, so the sweep hides

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { contrastRatio } from '../src/engine/wcag';
 import { TkxButton } from '../src/components/TkxButton';
 import { ThemeProvider } from '../src/themes';
 import { quantumDark, auroraLight } from '../src/themes';
@@ -11,10 +12,23 @@ function Wrapper({ children }: { children: React.ReactNode }) {
 describe('TkxButton', () => {
   // D1: the accent must be resolved to a literal hex before the contrast
   // check, otherwise every scheme gets white text.
-  it('solid warning uses dark text on the light theme warning token', () => {
+  it('solid warning picks the text colour that reaches AA on the light theme warning token', () => {
     render(
       <ThemeProvider theme={auroraLight}>
         <TkxButton colorScheme="warning">Warn</TkxButton>
+      </ThemeProvider>,
+    );
+    // auroraLight.warning is a dark amber (#8a6400): white text, 5.4:1.
+    // (The old #d4a017 needed black.)
+    expect(screen.getByRole('button').style.color).toBe('rgb(255, 255, 255)');
+    expect(contrastRatio('#ffffff', auroraLight.warning)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('solid primary uses dark text on the dark theme primary token', () => {
+    // quantumDark.primary is a bright cyan (#00f5d4): white would be 1.4:1.
+    render(
+      <ThemeProvider theme={quantumDark}>
+        <TkxButton colorScheme="primary">Go</TkxButton>
       </ThemeProvider>,
     );
     expect(screen.getByRole('button').style.color).toBe('rgb(0, 0, 0)');

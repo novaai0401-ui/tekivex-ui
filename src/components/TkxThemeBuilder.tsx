@@ -42,7 +42,7 @@ function getDefaultTheme(isDark: boolean): ThemeColorState {
   return isDark
     ? {
         primary: '#00f5d4',
-        secondary: '#7b2ff7',
+        secondary: '#a06bff',
         background: '#0a0a0f',
         surface: '#12121a',
         text: '#e8e8f4',
@@ -54,7 +54,7 @@ function getDefaultTheme(isDark: boolean): ThemeColorState {
         accent: '#ff6b6b',
       }
     : {
-        primary: '#0d7c5f',
+        primary: '#0c7358',
         secondary: '#6930c3',
         background: '#f8f6f1',
         surface: '#ffffff',

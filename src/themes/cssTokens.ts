@@ -37,7 +37,7 @@ export const cssTokens: ThemeTokens = {
   text: 'var(--tkx-text, #e8e8f4)',
   textMuted: 'var(--tkx-textMuted, #8888aa)',
   primary: 'var(--tkx-primary, #00f5d4)',
-  secondary: 'var(--tkx-secondary, #7b2ff7)',
+  secondary: 'var(--tkx-secondary, #a06bff)',
   danger: 'var(--tkx-danger, #f72585)',
   warning: 'var(--tkx-warning, #ffbe0b)',
   success: 'var(--tkx-success, #06d6a0)',

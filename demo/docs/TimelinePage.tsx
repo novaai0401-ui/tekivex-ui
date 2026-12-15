@@ -341,7 +341,7 @@ const items = STEPS.map((title, i) => ({
                 borderRadius: '8px',
                 border: 'none',
                 backgroundColor: activeStep === STEPS.length - 1 ? theme.border : theme.primary,
-                color: activeStep === STEPS.length - 1 ? theme.textMuted : '#fff',
+                color: activeStep === STEPS.length - 1 ? theme.textMuted : theme.bg,
                 cursor: activeStep === STEPS.length - 1 ? 'not-allowed' : 'pointer',
                 fontSize: '13px',
                 fontWeight: 600,

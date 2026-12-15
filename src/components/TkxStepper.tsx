@@ -404,7 +404,10 @@ export function TkxStepper({
             <div
               key={step.id}
               role="listitem"
-              style={{ display: 'flex', flex: isLast ? 0 : 1, alignItems: 'center', minWidth: 0 }}
+              // The last step has no connector to stretch: it takes its own
+              // width. `flex: 0` gave it a zero basis, so its label spilled
+              // past the end of the stepper and scrolled its container.
+              style={{ display: 'flex', flex: isLast ? '0 0 auto' : 1, alignItems: 'center', minWidth: 0 }}
             >
               {/* Step node */}
               <div

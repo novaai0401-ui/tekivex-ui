@@ -573,12 +573,9 @@ export function TkxOrgChart({
       ref={containerRef}
       className={className}
       style={containerStyle}
-      role="tree"
-      aria-label={sanitizeString(ariaLabel)}
-      tabIndex={0}
-      onKeyDown={onKeyDown}
     >
-      {/* Zoom controls */}
+      {/* Zoom controls. They sit beside the tree, not in it: a tree may own
+          only treeitems and groups (axe aria-required-children). */}
       {interactive && (
         <div
           style={{
@@ -601,6 +598,13 @@ export function TkxOrgChart({
         </div>
       )}
 
+      <div
+        role="tree"
+        aria-label={sanitizeString(ariaLabel)}
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        style={{ position: 'absolute', inset: 0 }}
+      >
       <div ref={viewportRef} style={stageStyle}>
         {/* Connector SVG */}
         <svg
@@ -663,6 +667,7 @@ export function TkxOrgChart({
             </div>
           );
         })}
+      </div>
       </div>
     </div>
   );

@@ -70,6 +70,9 @@ export const TkxBadge = forwardRef<HTMLSpanElement, TkxBadgeProps>(
       return (
         <span
           ref={ref}
+          // A bare <span> cannot carry aria-label (axe aria-prohibited-attr);
+          // a labelled dot is an image of its status.
+          role={typeof children === 'string' ? 'img' : undefined}
           aria-label={typeof children === 'string' ? sanitizeString(children) : undefined}
           className={cx(tkx('inline-block rounded-full', DOT_SIZE[size], pulse && 'animate-pulse'), className)}
           style={{ backgroundColor: bgColor, ...style }}
@@ -88,7 +91,9 @@ export const TkxBadge = forwardRef<HTMLSpanElement, TkxBadgeProps>(
         ), className)}
         style={{
           backgroundColor: outlined ? 'transparent' : bgColor,
-          color: outlined ? bgColor : textColor,
+          // The `border` token is a decoration colour (3:1), not a text
+          // colour, so an outlined default badge writes its text in `text`.
+          color: outlined ? (variant === 'default' ? cssTokens.text : bgColor) : textColor,
           border: outlined ? `1px solid ${bgColor}` : 'none',
           ...style,
         }}

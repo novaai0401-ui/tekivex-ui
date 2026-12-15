@@ -89,6 +89,7 @@ export const TkxAvatar = forwardRef<HTMLDivElement, TkxAvatarProps>(
 
         {status && (
           <span
+            role="img"
             aria-label={`Status: ${status}`}
             className={tkx('absolute bottom-0 right-0 rounded-full')}
             style={{

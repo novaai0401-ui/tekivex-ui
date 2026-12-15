@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ThemeTokens } from 'tekivex-ui';
-import { TkxColorPicker } from 'tekivex-ui';
+import { TkxColorPicker, getAccessibleForeground } from 'tekivex-ui';
 import { DemoSection } from '../layout/DemoSection';
 import { PropTable } from '../layout/PropTable';
 
@@ -298,10 +298,12 @@ export function ColorPickerPage({ theme }: { theme: ThemeTokens }) {
               gap: '4px',
             }}
           >
-            <span style={{ color: '#fff', fontWeight: 700, fontSize: '14px', textShadow: '0 1px 2px rgba(0,0,0,0.3)' }}>
+            {/* The preview colour is the user's pick: write on it in black or
+                white, whichever contrasts more. */}
+            <span style={{ color: getAccessibleForeground(controlledColor), fontWeight: 700, fontSize: '14px' }}>
               Live preview
             </span>
-            <span style={{ color: 'rgba(255,255,255,0.8)', fontSize: '12px', fontFamily: 'monospace' }}>
+            <span style={{ color: getAccessibleForeground(controlledColor), fontSize: '12px', fontFamily: 'monospace' }}>
               {controlledColor}
             </span>
           </div>

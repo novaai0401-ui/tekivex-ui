@@ -49,13 +49,13 @@ const MASONRY_PROPS = [
 export function MasonryPage({ theme }: { theme: ThemeTokens }) {
   const COLORS = [
     theme.accent,
-    '#e74c3c',
-    '#2ecc71',
-    '#f39c12',
-    '#9b59b6',
-    '#1abc9c',
-    '#3498db',
-    '#e67e22',
+    '#c0392b',
+    '#1e8449',
+    '#a85d00',
+    '#8e44ad',
+    '#0f766e',
+    '#1d6fa5',
+    '#b45309',
   ];
 
   const dividerStyle = {
@@ -75,12 +75,12 @@ export function MasonryPage({ theme }: { theme: ThemeTokens }) {
         description="A simple 3-column masonry layout with cards of varying heights."
         theme={theme}
         code={`<TkxMasonry columns={3} gap={16}>
-  <div style={{ height: 180, background: '#3498db' }}>Card 1</div>
-  <div style={{ height: 120, background: '#e74c3c' }}>Card 2</div>
-  <div style={{ height: 220, background: '#2ecc71' }}>Card 3</div>
-  <div style={{ height: 160, background: '#f39c12' }}>Card 4</div>
-  <div style={{ height: 140, background: '#9b59b6' }}>Card 5</div>
-  <div style={{ height: 200, background: '#1abc9c' }}>Card 6</div>
+  <div style={{ height: 180, background: '#1d6fa5' }}>Card 1</div>
+  <div style={{ height: 120, background: '#c0392b' }}>Card 2</div>
+  <div style={{ height: 220, background: '#1e8449' }}>Card 3</div>
+  <div style={{ height: 160, background: '#a85d00' }}>Card 4</div>
+  <div style={{ height: 140, background: '#8e44ad' }}>Card 5</div>
+  <div style={{ height: 200, background: '#0f766e' }}>Card 6</div>
 </TkxMasonry>`}
       >
         <TkxMasonry columns={3} gap={16}>
@@ -102,14 +102,14 @@ export function MasonryPage({ theme }: { theme: ThemeTokens }) {
         description="Pass an object to columns for responsive breakpoint control: 1 column on small screens, 2 on medium, 4 on large."
         theme={theme}
         code={`<TkxMasonry columns={{ sm: 1, md: 2, lg: 4 }} gap={12}>
-  <div style={{ height: 160, background: '#3498db' }}>A</div>
-  <div style={{ height: 200, background: '#e74c3c' }}>B</div>
-  <div style={{ height: 140, background: '#2ecc71' }}>C</div>
-  <div style={{ height: 180, background: '#f39c12' }}>D</div>
-  <div style={{ height: 120, background: '#9b59b6' }}>E</div>
-  <div style={{ height: 240, background: '#1abc9c' }}>F</div>
-  <div style={{ height: 160, background: '#e67e22' }}>G</div>
-  <div style={{ height: 190, background: '#3498db' }}>H</div>
+  <div style={{ height: 160, background: '#1d6fa5' }}>A</div>
+  <div style={{ height: 200, background: '#c0392b' }}>B</div>
+  <div style={{ height: 140, background: '#1e8449' }}>C</div>
+  <div style={{ height: 180, background: '#a85d00' }}>D</div>
+  <div style={{ height: 120, background: '#8e44ad' }}>E</div>
+  <div style={{ height: 240, background: '#0f766e' }}>F</div>
+  <div style={{ height: 160, background: '#b45309' }}>G</div>
+  <div style={{ height: 190, background: '#1d6fa5' }}>H</div>
 </TkxMasonry>`}
       >
         <TkxMasonry columns={{ sm: 1, md: 2, lg: 4 }} gap={12}>
@@ -133,10 +133,10 @@ export function MasonryPage({ theme }: { theme: ThemeTokens }) {
         description="A 2-column layout with a wider 24px gap for a more spacious feel."
         theme={theme}
         code={`<TkxMasonry columns={2} gap={24}>
-  <div style={{ height: 200, background: '#9b59b6' }}>Panel 1</div>
-  <div style={{ height: 260, background: '#1abc9c' }}>Panel 2</div>
-  <div style={{ height: 180, background: '#e74c3c' }}>Panel 3</div>
-  <div style={{ height: 220, background: '#f39c12' }}>Panel 4</div>
+  <div style={{ height: 200, background: '#8e44ad' }}>Panel 1</div>
+  <div style={{ height: 260, background: '#0f766e' }}>Panel 2</div>
+  <div style={{ height: 180, background: '#c0392b' }}>Panel 3</div>
+  <div style={{ height: 220, background: '#a85d00' }}>Panel 4</div>
 </TkxMasonry>`}
       >
         <TkxMasonry columns={2} gap={24}>

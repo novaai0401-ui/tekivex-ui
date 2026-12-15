@@ -235,16 +235,24 @@ export function formatMarkdown(report) {
     '',
     '## Open axe findings',
     '',
-    `Serious and critical violations on the demo pages, as measured by \`tests/browser/a11y-sweep.spec.ts\`. ${report.open.length} findings across ${new Set(report.open.map((o) => o.slug)).size} pages.`,
-    'They are **untriaged**: the scan covers each page\'s live examples, so some',
-    'may come from markup or colours the demo page sets itself rather than from',
-    'the component. Each one needs attributing, then fixing in the component or',
-    'the demo. CI fails when this list changes, so it cannot go stale.',
-    '',
-    '| Page | Theme | Rule | Impact | Elements |',
-    '|---|---|---|---|---:|',
-    ...report.open.map((o) => `| \`${o.slug}\` | ${o.scheme} | [\`${o.rule}\`](https://dequeuniversity.com/rules/axe/${report.axeVersion.split('.').slice(0, 2).join('.')}/${o.rule}) | ${o.impact} | ${o.nodes} |`),
-    '',
+    ...(report.open.length === 0
+      ? [
+        'None. `tests/browser/a11y-sweep.spec.ts` finds no serious or critical',
+        'violation on any demo page in either theme, and CI fails if one appears.',
+        '',
+      ]
+      : [
+        `Serious and critical violations on the demo pages, as measured by \`tests/browser/a11y-sweep.spec.ts\`. ${report.open.length} findings across ${new Set(report.open.map((o) => o.slug)).size} pages.`,
+        'They are **untriaged**: the scan covers each page\'s live examples, so some',
+        'may come from markup or colours the demo page sets itself rather than from',
+        'the component. Each one needs attributing, then fixing in the component or',
+        'the demo. CI fails when this list changes, so it cannot go stale.',
+        '',
+        '| Page | Theme | Rule | Impact | Elements |',
+        '|---|---|---|---|---:|',
+        ...report.open.map((o) => `| \`${o.slug}\` | ${o.scheme} | [\`${o.rule}\`](https://dequeuniversity.com/rules/axe/${report.axeVersion.split('.').slice(0, 2).join('.')}/${o.rule}) | ${o.impact} | ${o.nodes} |`),
+        '',
+      ]),
   ];
   if (report.contradicted.length || report.unmatchedScreenReader.length) {
     lines.push('## Records that disagree', '');
