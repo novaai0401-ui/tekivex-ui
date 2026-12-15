@@ -370,6 +370,7 @@ export function TkxSlider({
       }}>
         <div
           ref={trackRef}
+          data-tkx-part="slider-track"
           onPointerDown={handleTrackPointerDown}
           style={{
             position: 'relative',
@@ -385,6 +386,7 @@ export function TkxSlider({
         >
           {/* Fill */}
           <div
+            data-tkx-part="slider-range"
             style={{
               position: 'absolute',
               ...(isVertical

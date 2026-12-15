@@ -42,7 +42,11 @@ describe('ThemeProvider SSR / hydration safety', () => {
 
   function mockPrefersDark(isDark: boolean) {
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes('dark') ? isDark : !isDark,
+      // Answer only colour-scheme queries; anything else (e.g.
+      // prefers-contrast: more) is false, as on a default OS setup.
+      matches: query.includes('prefers-color-scheme')
+        ? (query.includes('dark') ? isDark : !isDark)
+        : false,
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),

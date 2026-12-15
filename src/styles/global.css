@@ -156,13 +156,61 @@
 }
 
 /* ── Forced Colors (Windows High Contrast Mode) ───────────────────────────── */
+/* Same rules as FORCED_COLORS_CSS in src/engine/forcedColors.ts, which the
+   runtime injects; this copy covers SSR and no-JS pages.
+   tests/high-contrast.test.ts keeps the two identical. */
 @media (forced-colors: active) {
-  .tkx-button,
-  .tkx-badge,
-  .tkx-toggle,
-  .tkx-input,
-  .tkx-card {
-    forced-color-adjust: none;
+  :is(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+  input[class*="tkx-"]:focus-visible + span[aria-hidden="true"] {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+  button[class*="tkx-"], [role="switch"], [role="slider"] {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+  [role="switch"] > span[aria-hidden="true"], [role="slider"] {
+    background-color: ButtonText !important;
+  }
+  [data-tkx-part="slider-track"] {
+    outline: 1px solid CanvasText;
+  }
+  [data-tkx-part="slider-range"] {
+    background: Highlight !important;
+  }
+  [role="switch"][aria-checked="true"] {
+    background-color: Highlight !important;
+  }
+  [role="switch"][aria-checked="true"] > span[aria-hidden="true"] {
+    background-color: HighlightText !important;
+  }
+  input[class*="tkx-"]:checked + span[aria-hidden="true"],
+  input[class*="tkx-"]:indeterminate + span[aria-hidden="true"] {
+    background-color: Highlight !important;
+    border-color: Highlight !important;
+  }
+  input[class*="tkx-"]:checked + span[aria-hidden="true"] svg {
+    stroke: HighlightText !important;
+  }
+  input[class*="tkx-"]:checked + span[aria-hidden="true"] span,
+  input[class*="tkx-"]:indeterminate + span[aria-hidden="true"] span {
+    background-color: HighlightText !important;
+  }
+  [aria-current="page"][class*="tkx-"], button[aria-current="page"] {
+    background-color: Highlight !important;
+    color: HighlightText !important;
+  }
+  [role="tab"][aria-selected="true"] {
+    text-decoration: underline 2px !important;
+    text-underline-offset: 4px;
+  }
+  :is(button, input, [role="switch"], [role="slider"], [role="tab"])[class*="tkx-"]:disabled,
+  [aria-disabled="true"]:is([role="switch"], [role="slider"], [role="tab"], button) {
+    color: GrayText !important;
+    outline-color: GrayText;
   }
 }
 

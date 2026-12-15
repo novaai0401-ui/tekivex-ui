@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Accessibility
+
+- **High contrast, tested.** New `tests/browser/high-contrast.spec.ts` (real browser) and `tests/high-contrast.test.ts`. They found and now guard these fixes:
+  - **Forced colours (Windows High Contrast).** Keyboard focus was invisible on the slider, select, radio and pagination: the box-shadow ring is dropped, and `outline: none` stays. Toggle, checkbox and radio looked the same on and off. Solid buttons and the slider track had no edge.
+    - A system-colour stylesheet (`Highlight`, `ButtonText`, `CanvasText`, `GrayText`) now fixes all of these. The atomic engine injects it once at runtime, and `tekivex-ui/styles` carries a copy for server-rendered pages.
+    - The old global.css block is removed. It set `forced-color-adjust: none` on class names the components never render.
+  - **`prefers-contrast: more`.** New `highContrastLight` and `highContrastDark` themes are exported from the root. Every text token is at least 7:1 (WCAG AAA) on every surface.
+    - With no `theme` prop, `ThemeProvider` switches to them when the OS asks for more contrast.
+    - New props: `followContrastPreference` (default `true`), `highContrastLightTheme` and `highContrastDarkTheme`.
+    - An explicit `theme` is never replaced.
+  - The browser spec runs axe's AAA `color-contrast-enhanced` rule on ten components in light and dark.
+- TkxSlider's track and range carry `data-tkx-part="slider-track"` / `"slider-range"`.
+
 ### Security
 
 - **Tool-call time limits.** The new `AgentOptions.toolTimeoutMs` sets a default limit for every tool call, and `Tool.timeoutMs` overrides it per tool (`false` means no limit).

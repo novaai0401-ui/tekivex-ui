@@ -170,7 +170,7 @@ Automated axe-core results run on every CI build via `scripts/a11y-audit.mjs` �
 ## What's NOT in this matrix
 
 - **Dragon NaturallySpeaking** — voice-control AT, separate test methodology, on the roadmap
-- **Windows High Contrast / Forced Colors** — covered in the demo `forced-colors: active` media query, not in this matrix
+- **Windows High Contrast / Forced Colors** — not a screen reader; covered by `tests/browser/high-contrast.spec.ts` (forced colours and `prefers-contrast: more`, see [BROWSER-MATRIX](./BROWSER-MATRIX.md#high-contrast-testsbrowserhigh-contrastspects))
 - **Magnifier / ZoomText** — visual AT, all components scale because we use rem/em throughout
 - **Switch Control** (iOS / Android) — single-switch input, manual test required, on the roadmap
 
