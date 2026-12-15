@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.1.0] — 2026-12-15
+
 ### Announcement: 6.0 will require React 19
 tekivex-ui 6.0, planned for March 2027, will require React 19 and drop React 18. 5.x keeps supporting React 18 and 19, and gets security fixes for 6 months after 6.0 ships. What changes and how to prepare: [docs/migrations/v5-to-v6.md](docs/migrations/v5-to-v6.md).
 

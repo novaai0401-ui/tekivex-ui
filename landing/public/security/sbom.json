@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:b9b0d6bc-d7ec-5a31-b0fd-c1f42f5285d0",
+  "serialNumber": "urn:uuid:747a0807-a739-5394-8b91-6c16892ba000",
   "version": 1,
   "metadata": {
     "tools": {
@@ -16,9 +16,9 @@
     },
     "component": {
       "type": "library",
-      "bom-ref": "pkg:npm/tekivex-ui@5.0.0",
+      "bom-ref": "pkg:npm/tekivex-ui@5.1.0",
       "name": "tekivex-ui",
-      "version": "5.0.0",
+      "version": "5.1.0",
       "description": "Production-grade React component library — 116 components (plus 4 experimental, opt-in), WCAG 2.1 AA with WAI-ARIA APG patterns, built-in security kernel with published threat model, built-in charts, headless primitives, zero-runtime CSS engine, 44-locale i18n, Indian KYC pack, agent runtime (Anthropic/OpenAI/Gemini/Ollama/MCP/A2A), TypeScript-first.",
       "licenses": [
         {
@@ -27,11 +27,11 @@
           }
         }
       ],
-      "purl": "pkg:npm/tekivex-ui@5.0.0",
+      "purl": "pkg:npm/tekivex-ui@5.1.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/tekivex-ui/-/tekivex-ui-5.0.0.tgz"
+          "url": "https://registry.npmjs.org/tekivex-ui/-/tekivex-ui-5.1.0.tgz"
         },
         {
           "type": "website",
@@ -138,7 +138,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:npm/tekivex-ui@5.0.0",
+      "ref": "pkg:npm/tekivex-ui@5.1.0",
       "dependsOn": []
     }
   ]
