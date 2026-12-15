@@ -25,7 +25,7 @@
     "dist/realtime.js": {"gzip":7424},
     "dist/tailwind.cjs": {"gzip":1280},
     "dist/tailwind.js": {"gzip":1280},
-    "dist/tekivex-ui.css": {"gzip":1280},
+    "dist/tekivex-ui.css": {"gzip":1536},
     "dist/themes.cjs": {"gzip":4352},
     "dist/themes.js": {"gzip":4352},
     "dist/webmcp.cjs": {"gzip":18688},
@@ -34,7 +34,7 @@
   "scenarios": {
     "import-only-root": {"imports":{"tekivex-ui":[]},"gzip":256},
     "import-only-all-entries": {"imports":{"tekivex-ui":[],"tekivex-ui/themes":[],"tekivex-ui/charts":[],"tekivex-ui/headless":[],"tekivex-ui/i18n":[],"tekivex-ui/quantum":[],"tekivex-ui/realtime":[],"tekivex-ui/agent":[],"tekivex-ui/agent/runtime":[],"tekivex-ui/experimental":[],"tekivex-ui/a11y-aria":[],"tekivex-ui/webmcp":[],"tekivex-ui/tailwind":[]},"gzip":256},
-    "button-only": {"imports":{"tekivex-ui":["TkxButton"]},"gzip":11520},
+    "button-only": {"imports":{"tekivex-ui":["TkxButton"]},"gzip":12288},
     "basic-form": {"imports":{"tekivex-ui":["TkxButton","TkxInput","TkxModal","TkxCard"]},"gzip":15104},
     "theme-provider": {"imports":{"tekivex-ui/themes":["ThemeProvider"]},"gzip":2048},
     "headless-disclosure": {"imports":{"tekivex-ui/headless":["useDisclosure"]},"gzip":768},

@@ -57,6 +57,43 @@ export const auroraLight: ThemeTokens = {
   info: '#1d4ed8',
 };
 
+/**
+ * High-contrast light theme. Every text and colour token reaches 7:1 (WCAG
+ * AAA) against bg, surface and surfaceAlt; borders are solid black.
+ * `ThemeProvider` switches to it when the user asks for more contrast
+ * (`prefers-contrast: more`) and no explicit `theme` is set.
+ */
+export const highContrastLight: ThemeTokens = {
+  bg: '#ffffff',
+  surface: '#ffffff',
+  surfaceAlt: '#f0f0f0',
+  border: '#000000',
+  text: '#000000',
+  textMuted: '#333333',
+  primary: '#003d99',
+  secondary: '#5a1a8c',
+  danger: '#9b0000',
+  warning: '#6b4500',
+  success: '#00591f',
+  info: '#003d99',
+};
+
+/** High-contrast dark theme. Same 7:1 guarantee as {@link highContrastLight}. */
+export const highContrastDark: ThemeTokens = {
+  bg: '#000000',
+  surface: '#000000',
+  surfaceAlt: '#141414',
+  border: '#ffffff',
+  text: '#ffffff',
+  textMuted: '#d6d6d6',
+  primary: '#7cc7ff',
+  secondary: '#d4a6ff',
+  danger: '#ff9e9e',
+  warning: '#ffd75e',
+  success: '#6ee99a',
+  info: '#7cc7ff',
+};
+
 // ── Theme Factory ────────────────────────────────────────────────────────────
 
 const HEX_PATTERN = /^#[0-9a-fA-F]{3,8}$/;
@@ -382,7 +419,36 @@ export interface ThemeProviderProps {
    * used by `next-themes`.
    */
   suppressHydrationWarning?: boolean;
+  /**
+   * Follow the OS "increase contrast" setting (`prefers-contrast: more`):
+   * when it is on, use `highContrastLightTheme` / `highContrastDarkTheme`
+   * instead of the light / dark theme. Applies whenever `theme` is not set.
+   * Default `true`. Like colour scheme, it is resolved after mount.
+   */
+  followContrastPreference?: boolean;
+  /** Theme used for light + more contrast. Defaults to {@link highContrastLight}. */
+  highContrastLightTheme?: ThemeTokens;
+  /** Theme used for dark + more contrast. Defaults to {@link highContrastDark}. */
+  highContrastDarkTheme?: ThemeTokens;
   children: ReactNode;
+}
+
+/** `prefers-contrast: more`, live. `false` on the server and before mount. */
+function usePrefersMoreContrast(enabled: boolean): boolean {
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    if (!enabled || typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(prefers-contrast: more)');
+    setMore(mql.matches);
+    const handler = (e: MediaQueryListEvent) => setMore(e.matches);
+    if (mql.addEventListener) {
+      mql.addEventListener('change', handler);
+      return () => mql.removeEventListener('change', handler);
+    }
+    mql.addListener(handler);
+    return () => mql.removeListener(handler);
+  }, [enabled]);
+  return enabled && more;
 }
 
 /**
@@ -432,6 +498,9 @@ export function ThemeProvider({
   darkTheme = quantumDark,
   defaultMode = 'light',
   suppressHydrationWarning = false,
+  followContrastPreference = true,
+  highContrastLightTheme = highContrastLight,
+  highContrastDarkTheme = highContrastDark,
   children,
 }: ThemeProviderProps) {
   // Resolution rules:
@@ -443,6 +512,7 @@ export function ThemeProvider({
   const followSystem = !explicit && (mode === 'auto' || mode === undefined);
   const prefersDark = usePrefersDark(followSystem);
   const mounted = useMounted();
+  const moreContrast = usePrefersMoreContrast(!explicit && followContrastPreference);
 
   const autoFallback = defaultMode === 'dark' ? darkTheme : lightTheme;
 
@@ -458,6 +528,11 @@ export function ThemeProvider({
     resolved = autoFallback;
   } else {
     resolved = prefersDark ? darkTheme : lightTheme;
+  }
+  // `prefers-contrast: more` swaps in the high-contrast variant of whichever
+  // scheme was chosen above (never overrides an explicit `theme`).
+  if (moreContrast) {
+    resolved = resolved === darkTheme ? highContrastDarkTheme : highContrastLightTheme;
   }
 
   // When `suppressHydrationWarning` is set, gate DOM-mutating effects AND

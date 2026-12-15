@@ -105,6 +105,34 @@ Enter/Space + `aria-current`; Table header Enter/Space `aria-sort`; DataGrid
 single tab stop, arrows, Home/End, Tab out; DatePicker ArrowDown into calendar,
 arrows by day/week, Escape restore, Enter select; Slider arrows/Home/End.
 
+## High contrast (`tests/browser/high-contrast.spec.ts`)
+
+Two separate settings, both covered:
+
+- **Forced colours** (Windows High Contrast and similar). Chromium only
+  (Windows High Contrast is a Chromium/Edge and Firefox feature, and
+  Playwright's forced-colours emulation is reliable in Chromium); the other
+  projects skip the block. Under `page.emulateMedia({ forcedColors: 'active' })`:
+  - keyboard focus must change pixels around the control (button, toggle,
+    checkbox, radio, input, textarea, tabs, slider, select, accordion,
+    pagination, menu trigger);
+  - toggle, checkbox and radio must look different on and off;
+  - a solid button and the slider track keep a solid outline, and the slider
+    range is painted differently from the canvas.
+
+  With the D17–D20 stylesheet removed, 8 of these 16 tests fail.
+- **`prefers-contrast: more`**, in all three browsers, light and dark:
+  ThemeProvider (and the demo) switch to `highContrastLight` /
+  `highContrastDark`, and axe's AAA rule `color-contrast-enhanced` (7:1) must
+  report nothing on button, badge, alert, input, tabs, toggle, checkbox,
+  pagination, table and card. Reduced motion is emulated so entrance fades do
+  not blend colours mid-scan. The Badge "Custom Color via Theme" example paints
+  caller-chosen hex colours on purpose and is left out.
+
+Token-level checks (7:1 for every text token on every surface of the
+high-contrast themes, the two stylesheet copies identical, no
+`forced-color-adjust: none`) run in jsdom in `tests/high-contrast.test.ts`.
+
 ## Open defects (found by this suite)
 
 Each is reproduced in Chromium, Firefox and WebKit unless stated.
@@ -127,6 +155,10 @@ Each is reproduced in Chromium, Firefox and WebKit unless stated.
 | D14 | TkxDatePicker | **Fixed.** The input carries `role="combobox"`, `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls` → dialog id (APG combobox + dialog). | `src/components/TkxDatePicker.tsx` |
 | D15 | TkxDatePicker | **Fixed.** Calendar is a `<table role="grid" aria-labelledby={month heading}>` with `<th role="columnheader" abbr={long weekday}>`, one `<tr role="row">` per week and `<td role="gridcell" aria-selected aria-current="date">` wrapping each day button (`aria-pressed` removed). Roving tabindex + Arrow keys kept; Home/End (week start/end) and PageUp/PageDown (±month, Shift ±year) added. The picker no longer opens on plain focus — only on click, Enter, ArrowDown or the calendar button. | `src/components/TkxDatePicker.tsx` |
 | D16 | TkxSlider (+ demo) | **Fixed.** Single and range values are clamped into `[min, max]` before rendering, so `aria-valuenow`, the fill and the thumb position never exceed the bounds; the "Custom Min / Max / Step" demo now starts at 22 (16..32). | `src/components/TkxSlider.tsx`; `demo/docs/SliderPage.tsx` |
+| D17 | Forced colours / focus ring | **Fixed.** In Windows High Contrast (`forced-colors: active`) the box-shadow focus ring is dropped and `outline: none` stays, so keyboard focus was invisible on the slider thumb, select, radio and pagination. The old global.css block made it worse: `forced-color-adjust: none` on class names the components never render. Now a system-colour stylesheet (`src/engine/forcedColors.ts`, injected once by the atomic engine and mirrored in global.css) draws a `2px solid Highlight` outline on every `:focus-visible` control. | `src/engine/forcedColors.ts`, `src/engine/tkx.ts`, `src/styles/global.css` |
+| D18 | Forced colours / TkxToggle, TkxCheckbox, TkxRadio | **Fixed.** On/off was shown only by background colour, which forced colours replaces, so checked and unchecked looked the same. Checked state now paints `Highlight` with a `HighlightText` thumb, check mark or dot. | same |
+| D19 | Forced colours / solid TkxButton | **Fixed.** A solid button's only boundary was its fill, so it rendered as bare text. It now gets a `1px ButtonText` outline. | same |
+| D20 | Forced colours / TkxSlider | **Fixed.** The track and range were background-only and vanished. The track now has a `CanvasText` outline and the range paints `Highlight` (new `data-tkx-part="slider-track"` / `"slider-range"` hooks). | same, plus `src/components/TkxSlider.tsx` |
 
 Demo-authored (not component) issues excluded in specs with reasons:
 Button "Custom CSS Override" inline backgrounds; Tooltip "Rich Tooltips" inline

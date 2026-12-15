@@ -528,6 +528,11 @@ import { ThemeProvider, createTheme, quantumDark, auroraLight } from 'tekivex-ui
 <ThemeProvider theme={quantumDark}>...</ThemeProvider>   // dark
 <ThemeProvider theme={auroraLight}>...</ThemeProvider>   // light
 
+// High contrast: with no `theme` prop, ThemeProvider switches to
+// highContrastLight / highContrastDark (7:1 on every token) when the OS asks
+// for more contrast. Opt out with followContrastPreference={false}.
+<ThemeProvider>...</ThemeProvider>
+
 // Custom brand theme
 const brandTheme = createTheme({
   primary:   '#6366f1',
