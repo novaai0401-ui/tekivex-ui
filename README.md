@@ -647,6 +647,14 @@ We ship **WCAG 2.1 AA with WAI-ARIA APG patterns throughout**, and work toward A
 
 In July 2026 we ran an adversarially-verified internal audit of every interactive component against its APG pattern. It confirmed **35 violations** (4 high, 26 medium, 5 low) — published in full in [`docs/A11Y-AUDIT.md`](docs/A11Y-AUDIT.md) — and **all 35 were fixed across v3.29.0–v3.32.0** with regression tests (suite: 2,058 → 2,168 tests). The [status table](docs/A11Y-AUDIT.md#status) maps each finding to its fix and test, and is the authoritative source. Highlights: focus traps + focus restore in every dialog surface, full keyboard models for DataGrid (roving tabindex, virtualization-aware navigation) and DatePicker (roving calendar grid), real ARIA sliders in ColorPicker, correct menu semantics in Dropdown, and `inert` off-screen carousel slides. Details on the [Accessibility docs page](https://www.tekivex.com/ui/docs/accessibility/).
 
+That audit covered the APG keyboard and ARIA patterns. For everything else, [`docs/component-a11y.md`](docs/component-a11y.md) is the per-component record:
+- which unit tests render each component under the WAI-ARIA validator;
+- axe results on every demo page in light and dark;
+- real-browser keyboard, forced-colours and AAA contrast coverage;
+- the manual screen-reader results.
+
+It is generated from the test suites, and CI fails when it is out of date. It also lists the axe findings on demo pages that are still to be triaged.
+
 - ✅ Contrast ratio ≥ **7:1** for all text (AAA, not just AA's 4.5:1) — verified via internal `meetsAAA()` helper
 - ✅ Full **keyboard navigation** — Tab, Enter, Space, Arrow keys, Escape (APG-audited)
 - ✅ Correct **ARIA roles, states & properties** (WAI-ARIA 1.2, APG-audited)
