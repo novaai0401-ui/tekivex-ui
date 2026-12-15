@@ -10,6 +10,11 @@ honest baseline (WCAG 2.1 AA, with AAA as a tracked aspiration).
 
 ## Status
 
+This audit is about APG keyboard and ARIA patterns. Evidence per component,
+including the axe sweep of every demo page in light and dark, is in
+[component-a11y.md](component-a11y.md).
+
+
 **This section is the authoritative status of the audit.** Other documents
 (README, COMPETITIVE-ANALYSIS, the audit RFP, the demo site) summarise it; `tests/a11y-audit-status.test.ts` fails CI if this table loses a
 finding, names a regression test that does not exist, or if another document
