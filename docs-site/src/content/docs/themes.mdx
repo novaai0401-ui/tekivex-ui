@@ -32,10 +32,38 @@ function MyComponent() {
 }
 ```
 
+## High contrast
+
+Two OS settings ask for more contrast, and TekiVex handles both:
+
+- **"Increase contrast"** (`prefers-contrast: more`, macOS, iOS, Windows,
+  GNOME). With no `theme` prop, `ThemeProvider` swaps in `highContrastLight`
+  or `highContrastDark`, whichever matches the scheme it would otherwise use.
+  Every text token in both themes is at least 7:1 (WCAG AAA) on `bg`,
+  `surface` and `surfaceAlt`. An explicit `theme` is never replaced.
+
+  ```tsx
+  <ThemeProvider>…</ThemeProvider>                                // follows the OS
+  <ThemeProvider followContrastPreference={false}>…</ThemeProvider> // never swaps
+  <ThemeProvider highContrastLightTheme={myHcLight} highContrastDarkTheme={myHcDark}>…</ThemeProvider>
+  ```
+
+  Both themes are exported, so you can also pass one directly:
+  `<ThemeProvider theme={highContrastDark}>`.
+
+- **Forced colours** (Windows High Contrast). The browser replaces every
+  colour with the user's system palette, so theme tokens do not apply. The
+  components keep a `Highlight` focus outline, visible boundaries on buttons
+  and the slider track, and distinct checked states, using system colours
+  only. The stylesheet is added once at runtime and is also in
+  `tekivex-ui/styles` for server-rendered pages.
+
+Both are tested in a real browser: `tests/browser/high-contrast.spec.ts`.
+
 ## Custom themes
 
-Built-in: `quantumDark` (default for dark) and `auroraLight` (default for
-light). Compose your own via `createTheme`:
+Built-in: `quantumDark` (default for dark), `auroraLight` (default for
+light), and `highContrastLight` / `highContrastDark` (see above). Compose your own via `createTheme`:
 
 ```tsx
 import { ThemeProvider, createTheme, quantumDark } from 'tekivex-ui';

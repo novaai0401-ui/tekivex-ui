@@ -19,6 +19,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Clean results are wrapped in `<untrusted-content source=… id=…>`, and `UNTRUSTED_CONTENT_NOTICE` is appended to the system prompt.
   - Configure it with `createToolResultGuard({ guardrails, applyTo, onViolation: 'block' | 'quarantine', label })`, or pass `false` to turn it off. A guard that throws blocks the result.
 - *Behaviour change:* results of MCP and retrieval tools now reach the model wrapped in an `<untrusted-content>` envelope, and are withheld if flagged. Those agents also get the notice added to their system prompt. Pass `toolResultGuard: false` to restore 5.0 behaviour.
+- **Outbound data rules for agent tools.** New `createEgressPolicy`, passed as `AgentOptions.egress`. It limits what tools may send out of the app.
+  - Mark a tool `egress: true` (or `{ hosts, allowPii }` to narrow the policy) and its input is checked before it runs, and before `authorize`, so approvers see what will really be sent:
+    - every URL in the input must use an allowed protocol (`https:` by default) and host (`allowedHosts`, `blockedHosts`; `*.example.com` and `host:port` forms);
+    - private, loopback, link-local and cloud-metadata addresses are refused unless `allowPrivateNetwork`;
+    - PII is blocked (default) or redacted;
+    - `maxBytes` caps the payload.
+  - With a policy, every tool gets `ctx.fetch`, which applies the same rules to each request's URL, path, query and body, refuses bodies it cannot read, and re-checks each redirect hop.
+  - A refused call fails with `EgressDeniedError` and the model gets the error.
+  - `onDecision` reports each allow, redact or block for audit logs, without the data.
+  - MCP tools are marked `egress: true` by default (`mcpTools(client, signal, { egress })` changes it).
+  - Limits: no DNS resolution, so DNS rebinding is not caught; tools that use the global `fetch` bypass it.
+  - Threat model T18.
 - **Signed approval tokens.** `requiresApproval` tools can now require proof of approval, not just an `authorize` callback that returns `allowed: true`.
   - `createApprovalSigner` issues an HMAC-SHA-256 token (Web Crypto) bound to:
     - the tool-call id;
@@ -30,6 +42,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `createApprovalVerifier` refuses tokens that are forged, edited, for another call, tool or input, expired, issued in the future, too long-lived, replayed, or from someone `isApprover` rejects. It supports key rotation by key id.
   - `signedApprovalAuthorizer` plugs this into `AgentOptions.authorize`. `createApprovalInbox` hands a token from your approval endpoint to the waiting run.
   - Keep the key on servers: HMAC is symmetric. The default replay store is per process; pass a shared `nonceStore` when several processes verify.
+
+### Accessibility
+
+- **High contrast, tested.** New `tests/browser/high-contrast.spec.ts` (real browser) and `tests/high-contrast.test.ts`. They found and now guard these fixes:
+  - **Forced colours (Windows High Contrast).** Keyboard focus was invisible on the slider, select, radio and pagination: the box-shadow ring is dropped, and `outline: none` stays. Toggle, checkbox and radio looked the same on and off. Solid buttons and the slider track had no edge.
+    - A system-colour stylesheet (`Highlight`, `ButtonText`, `CanvasText`, `GrayText`) now fixes all of these. The atomic engine injects it once at runtime, and `tekivex-ui/styles` carries a copy for server-rendered pages.
+    - The old global.css block is removed. It set `forced-color-adjust: none` on class names the components never render.
+  - **`prefers-contrast: more`.** New `highContrastLight` and `highContrastDark` themes are exported from the root. Every text token is at least 7:1 (WCAG AAA) on every surface.
+    - With no `theme` prop, `ThemeProvider` switches to them when the OS asks for more contrast.
+    - New props: `followContrastPreference` (default `true`), `highContrastLightTheme` and `highContrastDarkTheme`.
+    - An explicit `theme` is never replaced.
+  - The browser spec runs axe's AAA `color-contrast-enhanced` rule on ten components in light and dark.
+- TkxSlider's track and range carry `data-tkx-part="slider-track"` / `"slider-range"`.
 
 ## [5.0.0] — 2026-12-15
 

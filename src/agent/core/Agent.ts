@@ -9,7 +9,7 @@ import type { AgentEvent } from './events';
 import { InMemoryStore, type Memory } from './Memory';
 import type { Middleware } from './Middleware';
 import type { ChatOptions, Provider, ToolDefinition } from './Provider';
-import { ToolDeniedError, type Tool, type ToolAuthorizer } from './Tool';
+import { ToolDeniedError, type EgressGuard, type Tool, type ToolAuthorizer } from './Tool';
 import { effectiveTimeout, runToolWithLimits } from './runTool';
 import {
   ToolInputValidationError,
@@ -60,6 +60,13 @@ export interface AgentOptions {
    * Approval time (`authorize`) is not counted. Default: no limit.
    */
   toolTimeoutMs?: number;
+  /**
+   * Outbound-data policy (`createEgressPolicy`). Input to tools marked
+   * `egress` is checked before they run (allowed hosts, private addresses,
+   * PII, size), and every tool gets `ctx.fetch` bound to the policy.
+   * Default: none.
+   */
+  egress?: EgressGuard;
 }
 
 export interface AgentRunInput {
@@ -201,7 +208,10 @@ export class Agent {
           continue;
         }
         try {
-          const parsed = this.prepareInput(tool, input);
+          const egress = this.opts.egress;
+          let parsed = this.prepareInput(tool, input);
+          // Before authorize, so an approver sees what will actually be sent.
+          if (egress && tool.egress) parsed = egress.checkInput(tool, parsed, id);
           const messages = await Promise.resolve(this.memory.all());
           await this.authorizeCall({
             id,
@@ -213,7 +223,9 @@ export class Agent {
           const raw = await runToolWithLimits(
             tool,
             parsed,
-            { messages, toolCallId: id },
+            egress
+              ? { messages, toolCallId: id, fetch: egress.fetchFor(tool, id) }
+              : { messages, toolCallId: id },
             {
               timeoutMs: effectiveTimeout(tool.timeoutMs, this.opts.toolTimeoutMs),
               signal: runInput.signal,
