@@ -216,7 +216,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "//publishConfig-note": "Provenance attestation is enabled at publish time via `npm publish --provenance` from CI (GitHub Actions OIDC). Setting `provenance: true` here unconditionally blocks local publishes because npm cannot generate the attestation without a supported provider. See .github/workflows/release.yml.",
+  "//publishConfig-note": "Provenance attestation is enabled at publish time via `npm publish --provenance` from CI (GitHub Actions OIDC). Setting `provenance: true` here unconditionally blocks local publishes because npm cannot generate the attestation without a supported provider. See .github/workflows/publish.yml.",
   "peerDependencies": {
     "react": ">=18.0.0",
     "react-dom": ">=18.0.0",
