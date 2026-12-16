@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### CI
+- **`.github/dependabot.yml`** added. Weekly grouped update PRs for the library's dev tooling, the docs and landing sites, the `packages/` companions and GitHub Actions; monthly for the bundler-test apps. Each new release waits 3 days before Dependabot proposes it.
+- **Bundler test apps updated** so CI's fresh installs stop pulling in vulnerable versions: esbuild 0.24 → 0.28, webpack-dev-server 5 → 6 (with webpack-cli 7), PostCSS overridden to 8.5 under Next.js 15, and `css-what` overridden to 8.1 under `html-webpack-plugin`. The bundler workflow runs on Node 22 (Node 20 reached end of life in April 2026, and webpack-dev-server 6 needs Node 22.15 or later).
+- **Lockfile fixes:** `semver` in the root lockfile and `fflate` in `packages/tekivex-3d`, `tekivex-pdf` and `tekivex-templates`, all patch releases. `npm audit` is now clean in every committed lockfile.
+
 ## [5.2.0] — 2026-12-16
 
 ### Added
