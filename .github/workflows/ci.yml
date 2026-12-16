@@ -155,6 +155,10 @@ jobs:
       # is stale. The sweep itself runs in "3b" (a11y-sweep.spec.ts).
       - name: Per-component accessibility report is up to date
         run: npm run a11y:report:check
+      # README.md is the page npmjs.com shows: every name its examples import
+      # from tekivex-ui must exist in the built type declarations.
+      - name: README imports resolve
+        run: npm run check:readme
       - name: Upload dist
         uses: actions/upload-artifact@v4
         with:

@@ -315,6 +315,21 @@ describe('TkxSelect', () => {
       expect(trigger.getAttribute('aria-activedescendant')).toMatch(/-opt-cherry$/);
     });
 
+    it('clears the pending typeahead reset when it unmounts', () => {
+      vi.useFakeTimers();
+      try {
+        const { unmount } = render(<TkxSelect options={options} />, { wrapper: Wrapper });
+        const trigger = getCombobox();
+        fireEvent.click(trigger);
+        fireEvent.keyDown(trigger, { key: 'c' });
+        expect(vi.getTimerCount()).toBeGreaterThan(0);
+        unmount();
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('Space on closed trigger opens the menu', () => {
       render(<TkxSelect options={options} />, { wrapper: Wrapper });
       const trigger = getCombobox();

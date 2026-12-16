@@ -63,7 +63,7 @@ jobs:
     needs: check
     if: needs.check.outputs.publish == 'true' || needs.check.outputs.release == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: write   # create the tag and GitHub release
       id-token: write   # npm Trusted Publishing + provenance
@@ -156,17 +156,22 @@ jobs:
       # The SBOM is made from the tarball npm now serves for this version, so
       # it describes exactly what users install (hashes and every file), then
       # checked against that tarball and the integrity npm reports. Both steps
-      # retry while a new version propagates.
+      # retry while a new version propagates. npm answers a Trusted Publishing
+      # upload with 202 Accepted and lists the version minutes later (about 4
+      # minutes for 5.0.0, 7 for 5.1.0), so they wait up to 20 minutes (40 tries,
+      # 30 s apart) instead of the script's default 5.
       - name: Generate SBOM from the published tarball
         if: steps.check.outputs.release == 'true'
         env:
           SPEC: tekivex-ui@${{ steps.check.outputs.version }}
+          SBOM_REGISTRY_TRIES: '40'
         run: node scripts/generate-sbom.mjs --registry "$SPEC" --out sbom.cdx.json
 
       - name: Verify the SBOM against the published tarball
         if: steps.check.outputs.release == 'true'
         env:
           SPEC: tekivex-ui@${{ steps.check.outputs.version }}
+          SBOM_REGISTRY_TRIES: '40'
         run: node scripts/verify-sbom.mjs sbom.cdx.json --registry "$SPEC"
 
       # Created with GITHUB_TOKEN, so it starts no other workflow.
