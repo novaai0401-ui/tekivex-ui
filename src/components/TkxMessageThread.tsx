@@ -726,7 +726,8 @@ export function TkxMessageThread({
                           key={r.emoji}
                           type="button"
                           onClick={() => onReact?.(msg.id, r.emoji)}
-                          aria-label={`React ${r.emoji} (${r.by.length})`}
+                          // Starts with the visible text (emoji, count): WCAG 2.5.3 Label in Name.
+                          aria-label={`${r.emoji} ${r.by.length}, react with ${r.emoji}`}
                           aria-pressed={mine}
                           className={tkx('text-xs px-1.5 py-0.5 rounded-full cursor-pointer')}
                           style={{

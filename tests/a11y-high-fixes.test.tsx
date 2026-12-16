@@ -88,11 +88,11 @@ describe('v3.29 HIGH a11y fixes', () => {
 
   it('TkxCarousel renders a keyboard-accessible pause toggle when autoPlay is on', () => {
     render(<TkxCarousel autoPlay slides={slides} />, { wrapper: W });
-    const pause = screen.getByRole('button', { name: /stop automatic slide show/i });
+    const pause = screen.getByRole('button', { name: /pause slide show/i });
     expect(pause).toBeInTheDocument();
     fireEvent.click(pause);
     // After pausing, the control offers to start again.
-    expect(screen.getByRole('button', { name: /start automatic slide show/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /play slide show/i })).toBeInTheDocument();
   });
 
   it('TkxCarousel shows no pause control when autoPlay is off', () => {

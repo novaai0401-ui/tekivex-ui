@@ -50,7 +50,7 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxCardBody` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxCardFooter` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxCardHeader` | `tekivex-ui` | 2 (0) | — | — | — | — | — |
-| `TkxCarousel` | `tekivex-ui` | 5 (2) | ✅ | — | — | — | 3/3 |
+| `TkxCarousel` | `tekivex-ui` | 6 (2) | ✅ | — | — | — | 3/3 |
 | `TkxCascader` | `tekivex-ui` | 5 (1) | ✅ | — | — | — | 2/2 |
 | `TkxChat` | `tekivex-ui` | 2 (0) | ✅ | — | — | — | — |
 | `TkxChatBubble` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
@@ -59,7 +59,7 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxClock` | `tekivex-ui` | 2 (0) | ✅ | — | — | — | — |
 | `TkxCode` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
 | `TkxCol` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
-| `TkxColorPicker` | `tekivex-ui` | 4 (1) | ✅ | — | — | ⚠️ 4/5 (+1 caveat) | 2/2 |
+| `TkxColorPicker` | `tekivex-ui` | 5 (1) | ✅ | — | — | ⚠️ 4/5 (+1 caveat) | 2/2 |
 | `TkxComboBox` | `tekivex-ui` | 1 (1) | ✅ | — | — | — | — |
 | `TkxCommand` | `tekivex-ui` | 2 (1) | ✅ | — | — | — | — |
 | `TkxCommandPalette` | `tekivex-ui` | 3 (1) | — | — | — | — | 3/3 |
@@ -77,7 +77,7 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxDropdown` | `tekivex-ui` | 2 (2) | — | — | — | — | 2/2 |
 | `TkxEmpty` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
 | `TkxField` | `tekivex-ui` | 2 (0) | ✅ | — | — | — | 1/1 |
-| `TkxFileUpload` | `tekivex-ui` | 3 (0) | ✅ | — | — | 5/5 ✅ | — |
+| `TkxFileUpload` | `tekivex-ui` | 4 (0) | ✅ | — | — | 5/5 ✅ | — |
 | `TkxFlowChart` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxFontProvider` | `tekivex-ui` | 1 (0) | — | — | — | 0/0 ✅ | — |
 | `TkxFooter` | `tekivex-ui` | 2 (1) | — | — | — | — | — |
@@ -111,17 +111,17 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxMasonry` | `tekivex-ui` | 2 (0) | ✅ | — | — | — | — |
 | `TkxMentions` | `tekivex-ui` | 4 (1) | ✅ | — | — | — | 1/1 |
 | `TkxMenu` | `tekivex-ui` | 3 (3) | ✅ | 3 | FC | 5/5 ✅ | 1/1 |
-| `TkxMessageThread` | `tekivex-ui` | 3 (1) | ✅ | — | — | — | — |
+| `TkxMessageThread` | `tekivex-ui` | 4 (1) | ✅ | — | — | — | — |
 | `TkxMindMap` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxModal` | `tekivex-ui` | 2 (1) | ✅ | 1 | — | 5/5 ✅ | — |
 | `TkxNumberInput` | `tekivex-ui` | 4 (0) | ✅ | — | — | 5/5 ✅ | 1/1 |
 | `TkxOTP` | `tekivex-ui` | 1 (0) | ✅ | — | — | 5/5 ✅ | — |
-| `TkxOrgChart` | `tekivex-ui` | 2 (1) | ✅ | — | — | ⚠️ 0/5 (+5 caveat) | — |
+| `TkxOrgChart` | `tekivex-ui` | 3 (1) | ✅ | — | — | ⚠️ 0/5 (+5 caveat) | — |
 | `TkxPagination` | `tekivex-ui` | 1 (0) | ✅ | 1 | FC · AAA | 5/5 ✅ | — |
 | `TkxPanInput` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxParagraph` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
 | `TkxPaymentButton` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
-| `TkxPeerChat` (= `TkxMessageThread`) | `tekivex-ui` | 3 (1) | ✅ | — | — | — | — |
+| `TkxPeerChat` (= `TkxMessageThread`) | `tekivex-ui` | 4 (1) | ✅ | — | — | — | — |
 | `TkxPhoneInput` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxPivotTable` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxPlanSelector` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
@@ -153,7 +153,7 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxSplitterPane` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxSpreadsheet` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxStatistic` | `tekivex-ui` | 2 (1) | ✅ | — | — | 5/5 ✅ | — |
-| `TkxStepper` | `tekivex-ui` | 5 (2) | ✅ | — | — | 5/5 ✅ | 1/1 |
+| `TkxStepper` | `tekivex-ui` | 6 (2) | ✅ | — | — | 5/5 ✅ | 1/1 |
 | `TkxTab` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxTabList` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxTabPanel` | `tekivex-ui` | 1 (1) | — | — | — | — | — |

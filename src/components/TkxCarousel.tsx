@@ -352,7 +352,8 @@ export function TkxCarousel({
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          aria-label={paused ? 'Start automatic slide show' : 'Stop automatic slide show'}
+          // Contains the visible word (WCAG 2.5.3 Label in Name).
+          aria-label={paused ? 'Play slide show' : 'Pause slide show'}
           className={tkx('self-start inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium cursor-pointer border-none')}
           style={{ backgroundColor: theme.css.surfaceAlt, color: theme.css.text }}
         >
