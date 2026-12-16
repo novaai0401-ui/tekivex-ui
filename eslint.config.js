@@ -40,6 +40,11 @@ export default [
       'no-undef': 'off',
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      // ESLint 10 added these two to js.configs.recommended. Keeping the rule
+      // set unchanged across the upgrade; adopting them (13 existing hits, and
+      // `{ cause }` needs an ES2022 lib) is a separate decision.
+      'no-useless-assignment': 'off',
+      'preserve-caught-error': 'off',
     },
   },
 ];

@@ -229,7 +229,7 @@ describe('TkxMessageThread', () => {
       <TkxMessageThread messages={messages} senders={senders} currentUserId="me" onReact={onReact} />,
       { wrapper: Wrapper },
     );
-    fireEvent.click(screen.getByLabelText(/React ❤️/));
+    fireEvent.click(screen.getByLabelText(/react with ❤️/));
     expect(onReact).toHaveBeenCalledWith('1', '❤️');
   });
 

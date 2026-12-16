@@ -319,7 +319,9 @@ export function TkxStepper({
           ? {
               role: 'button' as const,
               tabIndex: 0,
-              'aria-label': step.title,
+              // No aria-label: the node is named by what it shows (step
+              // number, title, description), so the spoken name contains the
+              // visible label (WCAG 2.5.3 Label in Name).
               onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();

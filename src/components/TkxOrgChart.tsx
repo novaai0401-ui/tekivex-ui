@@ -71,7 +71,9 @@ export interface TkxOrgChartProps {
   levelGap?: number;
   /** Called when a node is clicked. */
   onNodeClick?: (node: OrgNode) => void;
-  /** Custom node renderer. Must return a React element of the declared size. */
+  /** Custom node renderer. Must return a React element of the declared size.
+   *  Its text is the node's accessible name, so include the node's label;
+   *  mark purely decorative parts (initials, icons) aria-hidden. */
   renderNode?: (node: OrgNode, isActive: boolean) => ReactNode;
   /** Start with all subtrees collapsed except the root. Default: false. */
   collapsedByDefault?: boolean;
@@ -632,7 +634,10 @@ export function TkxOrgChart({
             <div
               key={n.id}
               role="treeitem"
-              aria-label={sanitizeString(n.node.label)}
+              // No aria-label: a node is named by its own text (label,
+              // sub-label, badge; the initials avatar is aria-hidden), so the
+              // name contains what is on screen (WCAG 2.5.3 Label in Name).
+              // A custom renderNode is named by what it renders.
               aria-selected={isActive}
               aria-level={n.depth + 1}
               aria-expanded={hasHiddenChildren ? !n.collapsed : undefined}

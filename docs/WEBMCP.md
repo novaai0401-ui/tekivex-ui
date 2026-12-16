@@ -673,27 +673,25 @@ This table is generated from the real-browser suite by
 | Unanswered requests expire and close | ✅ | ✅ | ✅ | — |
 | A cancelled call is withdrawn | ✅ | ✅ | ✅ | — |
 | **The browser's own WebMCP API** |  |  |  |  |
-| Tools are listed, with annotations | — | — | — | skipped [1] |
-| A call through the browser runs the handler | — | — | — | skipped [1] |
-| A refusal reaches the agent with its reason | — | — | — | skipped [1] |
-| A destructive call waits for the person | — | — | — | skipped [1] |
-| The agent cancelling withdraws the confirmation | — | — | — | skipped [1] |
-| Unmounting removes the tools | — | — | — | skipped [1] |
+| Tools are listed, with annotations | — | — | — | ✅ |
+| A call through the browser runs the handler | — | — | — | ✅ |
+| A refusal reaches the agent with its reason | — | — | — | ✅ |
+| A destructive call waits for the person | — | — | — | ✅ |
+| The agent cancelling withdraws the confirmation | — | — | — | ✅ |
+| Unmounting removes the tools | — | — | — | ✅ |
 
 ✅ passed · ❌ failed · — not applicable to this column
 
-- **Chromium:** chromium 147.0.7727.15
-- **Firefox:** firefox 148.0.2
-- **WebKit:** webkit 26.4
-- **Chromium, WebMCP flag:** chromium 147.0.7727.15; page API navigator-model-context, agent API none
-- [1] Chromium 147.0.7727.15 has no agent-side API (getTools / listTools) to drive
+- **Chromium:** chromium 160.0.8195.19
+- **Firefox:** firefox 162.0
+- **WebKit:** webkit 27.2
+- **Chromium, WebMCP flag:** chromium 160.0.8195.19; page API document-model-context, agent API document.modelContext
 <!-- webmcp-compat:end -->
 
-The Chromium that CI installs (Playwright 1.59) has only the early-preview
-`navigator.modelContext` and no agent-side API, so the native tests skip
-there. They passed against Chromium 158 (Chrome for Testing), which has
-`document.modelContext`, when this suite was written; that run is not part
-of CI, so it is not in the table.
+Since Playwright 1.66, the Chromium that CI installs (160) has
+`document.modelContext` and its agent-side API, so the native tests run in
+CI and are in the table. With an older Chromium that has only the
+early-preview `navigator.modelContext`, they skip.
 
 What these tests do not cover: no screen reader is driven. The
 accessibility-tree check reads what browsers give assistive technology, and

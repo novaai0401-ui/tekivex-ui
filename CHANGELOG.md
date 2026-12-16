@@ -9,10 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **`TkxFileUpload`** left each file's upload-progress timer running after the component unmounted, so it kept setting state for up to a second. The timers are now stopped on unmount. In tests, a timer that fired after the test environment was torn down failed the run with `window is not defined`.
+- **Label in Name (WCAG 2.5.3) on six components.** A control's accessible name now contains the text it shows. axe-core 4.14 checks this (`label-content-name-mismatch`) and flagged each of these, because their `aria-label` named only part of what was on screen. **Changed accessible names:** tests or automation that find these controls by name need updating.
+  - `TkxFileUpload`: the dropzone has no `aria-label`. Its visible label and hint name it (it was the label alone, with the hint as a description).
+  - `TkxStepper`: a clickable step has no `aria-label`. What it shows names it (step number, title, description).
+  - `TkxOrgChart`: a node (`treeitem`) has no `aria-label`. Its card's text names it (label, sub-label, badge; the initials avatar is `aria-hidden`). A custom `renderNode` is now named by what it renders, so include the node's label in it.
+  - `TkxMessageThread`: a reaction chip is "🎉 2, react with 🎉" (was "React 🎉 (2)").
+  - `TkxColorPicker`: the trigger's name has the colour as the trigger shows it, in the chosen `format` (it always used hex).
+  - `TkxCarousel`: the auto-play toggle is "Pause slide show" / "Play slide show" (was "Stop/Start automatic slide show"; it shows "Pause" / "Play").
+  - axe-core goes to 4.14.1 and `dependabot.yml` no longer skips it. `tests/label-in-name.test.tsx` covers each fix.
 
 ### CI
+- **Release tags point at the release commit.** `publish.yml` tagged whichever commit its run started from, so `v5.1.0` and `v5.2.0` landed on later merges (aee7ae9 and ad40ffa) after their first runs failed. `scripts/release-check.mjs` now finds the commit that set the version (walking master's first parents; the workflow checks out the full history) and the tag and GitHub release target it. A run started from a later commit publishes only when that commit changes nothing that can reach the package, because npm's provenance names the commit the run started from; otherwise it stops and lists the changed files. The release notes then say which commit was built.
 - **`.github/dependabot.yml`** added. Weekly grouped update PRs for the library's dev tooling, the docs and landing sites, the `packages/` companions and GitHub Actions; monthly for the bundler-test apps. Each new release waits 3 days before Dependabot proposes it.
 - **Bundler test apps updated** so CI's fresh installs stop pulling in vulnerable versions: esbuild 0.24 → 0.28, webpack-dev-server 5 → 6 (with webpack-cli 7), PostCSS overridden to 8.5 under Next.js 15, and `css-what` overridden to 8.1 under `html-webpack-plugin`. The bundler workflow runs on Node 22 (Node 20 reached end of life in April 2026, and webpack-dev-server 6 needs Node 22.15 or later).
+- **Dependency batch.** Takes in the first round of Dependabot PRs in one change, each area built and tested:
+  - Library dev tooling: ESLint 9 → 10 (`@eslint/js` and `globals` are now direct dev dependencies, and the two rules ESLint 10 added to `recommended`, `no-useless-assignment` and `preserve-caught-error`, stay off for now), Vitest 4 → 5 with `@vitest/coverage-v8` 5, `@testing-library/jest-dom` 6 → 8, `typescript-eslint` 8.76, Playwright 1.66 and other minor and patch updates. jsdom stays on 29: jsdom 31 breaks Vitest's Blob reads and a fake-timer test. Playwright 1.66 installs Chromium 160, which has `document.modelContext` and an agent-side API, so the native WebMCP tests now run in CI instead of skipping. The compatibility table in `docs/WEBMCP.md` is regenerated from that run.
+  - GitHub Actions: `checkout`, `setup-node` and `upload-artifact` → v7, `download-artifact` → v8, `configure-pages` → v6, `upload-pages-artifact` and `deploy-pages` → v5, `wrangler-action` → v4.
+  - `packages/`: TypeScript 5.9 → 7 (each `tsconfig.json` now sets `rootDir`, and `tekivex-pdf` lists `types: ["node"]`, since TypeScript 7 no longer infers either), React 19.3, three.js 0.187, Vitest 5 in `security-core`.
+  - `landing`: recharts 2 → 3 and TypeScript 7 (`baseUrl` removed from `tsconfig.json`).
+  - Bundler-test apps: TypeScript 7, Next.js 16, `@rollup/plugin-commonjs` 29, `rollup-plugin-import-css` 4. The rollup and webpack apps stay on TypeScript 5.9, because their TypeScript plugins use the compiler's JS API, which TypeScript 7 does not have.
+  - `dependabot.yml` now groups major updates per area, and ignores jsdom 31, the `tekivex-ui` dev copy in `packages/`, and TypeScript majors for the rollup and webpack apps.
 - **Lockfile fixes:** `semver` in the root lockfile and `fflate` in `packages/tekivex-3d`, `tekivex-pdf` and `tekivex-templates`, all patch releases. `npm audit` is now clean in every committed lockfile.
 
 ### Security

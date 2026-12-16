@@ -23,16 +23,16 @@
   },
   "peerDependencies": {
     "react": ">=18.0.0",
-    "three": ">=0.160.0",
-    "tekivex-ui": ">=3.0.0"
+    "tekivex-ui": ">=3.0.0",
+    "three": ">=0.160.0"
   },
   "devDependencies": {
-    "@types/react": "^19.2.14",
-    "@types/three": "^0.169.0",
-    "react": "^19.2.5",
-    "three": "^0.169.0",
+    "@types/react": "^19.3.4",
+    "@types/three": "^0.187.0",
+    "react": "^19.3.1",
     "tekivex-ui": "^3.1.0",
-    "typescript": "^5.9.3"
+    "three": "^0.187.0",
+    "typescript": "^7.0.2"
   },
   "keywords": [
     "tekivex",

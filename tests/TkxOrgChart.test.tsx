@@ -234,7 +234,7 @@ describe('TkxOrgChart', () => {
 
     it('nodes with children expose aria-expanded', () => {
       const { container } = wrap(<TkxOrgChart data={data} />);
-      const ceo = container.querySelector('[role="treeitem"][aria-label="Alex Reed"]');
+      const ceo = screen.getByRole('treeitem', { name: /Alex Reed/ });
       expect(ceo?.getAttribute('aria-expanded')).toBe('true');
     });
 
@@ -250,9 +250,9 @@ describe('TkxOrgChart', () => {
 
     it('aria-level reflects depth', () => {
       const { container } = wrap(<TkxOrgChart data={data} />);
-      const ceo = container.querySelector('[aria-label="Alex Reed"]') as HTMLElement;
-      const cto = container.querySelector('[aria-label="Jamie Lin"]') as HTMLElement;
-      const eng = container.querySelector('[aria-label="Sam P."]') as HTMLElement;
+      const ceo = screen.getByRole('treeitem', { name: /Alex Reed/ });
+      const cto = screen.getByRole('treeitem', { name: /Jamie Lin/ });
+      const eng = screen.getByRole('treeitem', { name: /Sam P\./ });
       expect(ceo.getAttribute('aria-level')).toBe('1');
       expect(cto.getAttribute('aria-level')).toBe('2');
       expect(eng.getAttribute('aria-level')).toBe('3');
@@ -260,7 +260,7 @@ describe('TkxOrgChart', () => {
 
     it('aria-selected="true" on the active node', () => {
       const { container } = wrap(<TkxOrgChart data={data} />);
-      const ceo = container.querySelector('[aria-label="Alex Reed"]') as HTMLElement;
+      const ceo = screen.getByRole('treeitem', { name: /Alex Reed/ });
       expect(ceo.getAttribute('aria-selected')).toBe('true');
     });
 

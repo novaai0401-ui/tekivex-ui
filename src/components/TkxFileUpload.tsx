@@ -259,8 +259,9 @@ export function TkxFileUpload({
     <div
       role="button"
       tabIndex={isDisabled ? -1 : 0}
-      aria-label={safeLabel}
-      aria-describedby={hint ? hintId : undefined}
+      // Named by its visible content (label, then hint), so the spoken name
+      // starts with what is on screen (WCAG 2.5.3 Label in Name). A separate
+      // aria-label named only the first line.
       aria-disabled={isDisabled}
       onClick={openPicker}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } }}

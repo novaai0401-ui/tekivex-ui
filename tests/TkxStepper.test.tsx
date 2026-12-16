@@ -79,13 +79,13 @@ describe('TkxStepper', () => {
     expect(stepButtons).toHaveLength(steps.length);
     stepButtons.forEach((b) => expect(b.getAttribute('tabindex')).toBe('0'));
 
-    const second = screen.getByRole('button', { name: 'Two' });
+    const second = screen.getByRole('button', { name: /Two/ });
     second.focus();
     expect(document.activeElement).toBe(second);
     fireEvent.keyDown(second, { key: 'Enter' });
     expect(onStepClick).toHaveBeenCalledWith(1);
 
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Three' }), { key: ' ' });
+    fireEvent.keyDown(screen.getByRole('button', { name: /Three/ }), { key: ' ' });
     expect(onStepClick).toHaveBeenCalledWith(2);
   });
 

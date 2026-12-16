@@ -9,6 +9,7 @@
     "esModuleInterop": true,
     "isolatedModules": true,
     "declaration": true,
+    "rootDir": "./src",
     "outDir": "dist",
     "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
