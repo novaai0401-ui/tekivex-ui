@@ -503,27 +503,36 @@ This table is generated from the real-browser suite by
 | | Chromium | Firefox | WebKit | Chromium, WebMCP flag |
 |---|:---:|:---:|:---:|:---:|
 | **Confirmation dialog** |  |  |  |  |
-| Named modal dialog; the call is described in text | ✅ | not run | not run | — |
-| No serious or critical axe violations | ✅ | not run | not run | — |
-| Focus moves in, is trapped, and returns on Escape | ✅ | not run | not run | — |
-| Allow works from the keyboard | ✅ | not run | not run | — |
-| Technical details open from the keyboard | ✅ | not run | not run | — |
-| Requests are asked one at a time | ✅ | not run | not run | — |
-| Unanswered requests expire and close | ✅ | not run | not run | — |
-| A cancelled call is withdrawn | ✅ | not run | not run | — |
+| Named modal dialog; the call is described in text | ✅ | ✅ | ✅ | — |
+| No serious or critical axe violations | ✅ | ✅ | ✅ | — |
+| Focus moves in, is trapped, and returns on Escape | ✅ | ✅ | ✅ | — |
+| Allow works from the keyboard | ✅ | ✅ | ✅ | — |
+| Technical details open from the keyboard | ✅ | ✅ | ✅ | — |
+| Requests are asked one at a time | ✅ | ✅ | ✅ | — |
+| Unanswered requests expire and close | ✅ | ✅ | ✅ | — |
+| A cancelled call is withdrawn | ✅ | ✅ | ✅ | — |
 | **The browser's own WebMCP API** |  |  |  |  |
-| Tools are listed, with annotations | — | not run | not run | ✅ |
-| A call through the browser runs the handler | — | not run | not run | ✅ |
-| A refusal reaches the agent with its reason | — | not run | not run | ✅ |
-| A destructive call waits for the person | — | not run | not run | ✅ |
-| The agent cancelling withdraws the confirmation | — | not run | not run | ✅ |
-| Unmounting removes the tools | — | not run | not run | ✅ |
+| Tools are listed, with annotations | — | — | — | skipped [1] |
+| A call through the browser runs the handler | — | — | — | skipped [1] |
+| A refusal reaches the agent with its reason | — | — | — | skipped [1] |
+| A destructive call waits for the person | — | — | — | skipped [1] |
+| The agent cancelling withdraws the confirmation | — | — | — | skipped [1] |
+| Unmounting removes the tools | — | — | — | skipped [1] |
 
 ✅ passed · ❌ failed · — not applicable to this column
 
-- **Chromium:** chromium 158.0.8127.88
-- **Chromium, WebMCP flag:** chromium 158.0.8127.88; page API document-model-context, agent API document.modelContext
+- **Chromium:** chromium 147.0.7727.15
+- **Firefox:** firefox 148.0.2
+- **WebKit:** webkit 26.4
+- **Chromium, WebMCP flag:** chromium 147.0.7727.15; page API navigator-model-context, agent API none
+- [1] Chromium 147.0.7727.15 has no agent-side API (getTools / listTools) to drive
 <!-- webmcp-compat:end -->
+
+The Chromium that CI installs (Playwright 1.59) has only the early-preview
+`navigator.modelContext` and no agent-side API, so the native tests skip
+there. They passed against Chromium 158 (Chrome for Testing), which has
+`document.modelContext`, when this suite was written; that run is not part
+of CI, so it is not in the table.
 
 What these tests do not cover: no screen reader is driven. The
 accessibility-tree check reads what browsers give assistive technology, and

@@ -54,7 +54,7 @@ Status: in review.
 | C3 | Lifecycle | Publish on `load` and through `refreshAgentHost()` when the API appears late, moving to a newer shape; withdraw on `pagehide`, publish again on `pageshow`; withdraw before re-registering a name |
 | C4 | Strict Mode, concurrent rendering, SSR and hydration | `tests/webmcp-interop.test.tsx` (Strict Mode, transitions, Suspense, hydration with no warnings), `tests/webmcp-ssr.test.tsx` (plain Node), and the consumer smoke test, now in a real Next.js App Router build and Vite with React 18 and 19 |
 | C5 | Real-browser keyboard and screen-reader tests for `TkxAgentConfirm` | `tests/browser-webmcp/confirm.spec.ts` in Chromium, Firefox and WebKit: accessibility tree, axe, focus trap and return, keyboard approve, details disclosure, queue, expiry, cancel. No screen reader is driven; the tree check reads what browsers give assistive technology |
-| C6 | Real browser WebMCP | `tests/browser-webmcp/native.spec.ts` lists and calls the tools through Chromium's own API, as an agent would |
+| C6 | Real browser WebMCP | `tests/browser-webmcp/native.spec.ts` lists and calls the tools through Chromium's own API, as an agent would. Passes on Chromium 158; CI's Chromium 147 (Playwright 1.59) has only the early-preview API and no agent side, so it skips there until Playwright ships a newer Chromium |
 | C7 | Generated compatibility table | `scripts/webmcp-compat.mjs` writes the table in `docs/WEBMCP.md` from the Playwright results; CI job 3c fails when it is stale |
 
 ## Sprint 4: governance and developer tools
