@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **Docs and landing site dependencies updated** to clear the open Dependabot alerts. None of these packages ship in the `tekivex-ui` npm package, which has no runtime dependencies.
+  - `docs-site`: Astro 5 → 7.5 (fixes the critical remote code execution through AVIF image optimization, plus reflected XSS and SSRF), Starlight 0.36 → 0.43, Sharp 0.34 → 0.35.6, and the rest of the Astro integrations. `css-what` is overridden to 8.1.0, because the latest `svgo` still pulls in a vulnerable version. Starlight 0.39 removed labelled `autogenerate` sidebar groups, so the Components and Templates groups now nest their `autogenerate` in `items`.
+  - `landing`: Vite 8.0 → 8.4 and React Router 7.14 → 7.18, plus transitive fixes (nanoid, postcss, source-map-js, fflate).
+  - `npm audit` now reports 0 vulnerabilities in both sites (was 27 and 7).
+  - Astro 7 needs Node.js 22.23.4 or later, so the site deploy workflows (GitHub Pages, Cloudflare Pages, the `build` branch) and Netlify now use Node 22.
+
 ## [5.2.0] — 2026-12-16
 
 ### Added
