@@ -9,7 +9,9 @@
  * JSON Schema for its input and a handler — and the registry publishes it to
  * whichever discovery surface the host browser offers:
  *
- *   1. `navigator.modelContext.registerTool()` when the WebMCP API exists.
+ *   1. The browser's WebMCP API, whichever shape it has:
+ *      `window.toolManager`, `document.modelContext` or the early-preview
+ *      `navigator.modelContext` (see "WebMCP host surface" below).
  *   2. `window.__tekivex_agent_tools__` — a frozen, always-present snapshot an
  *      in-page agent or test harness can read without any browser support.
  *   3. `<script type="application/tekivex-agent-tools+json">` — a DOM manifest
@@ -131,6 +133,11 @@ export interface AgentToolContext {
    * a person approved exactly this tool, input and idempotency key.
    */
   approvalToken?: string;
+  /**
+   * Aborted when the agent cancels the call (WebMCP passes one to every
+   * execution). Hand it to `fetch` so a cancelled call stops its request.
+   */
+  signal?: AbortSignal;
 }
 
 /** What an authoriser is told about the call it is deciding on. */
@@ -186,6 +193,8 @@ export interface AgentToolDefinition<TInput extends Record<string, unknown> = Re
   name: string;
   /** One or two sentences. What the tool does, what it must not be used for. */
   description: string;
+  /** Short display name a browser may show in its own UI, e.g. "Apply coupon". */
+  title?: string;
   inputSchema: AgentToolSchema;
   handler: (input: TInput, ctx: AgentToolContext) => AgentToolResult | Promise<AgentToolResult>;
   /**
@@ -223,6 +232,12 @@ export interface AgentToolDefinition<TInput extends Record<string, unknown> = Re
    * build it from the input the handler will receive.
    */
   describeCall?: (input: Readonly<TInput>) => string;
+  /**
+   * Set when the result can contain text the app did not write (reviews,
+   * emails, search results). Published to WebMCP as `untrustedContentHint`,
+   * so the agent treats it as data, not instructions.
+   */
+  untrustedOutput?: boolean;
 }
 
 export interface AgentToolManifestEntry {
@@ -233,6 +248,8 @@ export interface AgentToolManifestEntry {
   tags: readonly string[];
   effect: AgentToolEffect;
   scopes: readonly string[];
+  title?: string;
+  untrustedOutput: boolean;
 }
 
 export interface AgentToolManifest {
@@ -273,6 +290,7 @@ export type AgentToolErrorCode =
   | 'confirmation_expired'
   | 'forbidden'
   | 'approval_failed'
+  | 'cancelled'
   | 'handler_failed';
 
 export interface AgentToolCallOutcome {
@@ -285,24 +303,54 @@ export interface AgentToolCallOutcome {
 }
 
 // ── WebMCP host surface (typed loosely: the spec is still moving) ────────────
+//
+// Three shapes of the browser API exist, and a page may meet any of them:
+//
+//   'tool-manager'           window.toolManager.registerTool(tool, { signal })
+//                            The W3C CG draft since 2026-12-14. Descriptions
+//                            and schemas sit in `naturalLanguageProperties`.
+//   'document-model-context' document.modelContext.registerTool(tool, { signal })
+//                            The draft before that, and what Chromium 158
+//                            ships behind --enable-features=WebMCP.
+//   'navigator-model-context' navigator.modelContext.registerTool(tool) and
+//                            unregisterTool(name). The early preview.
+//
+// Tools are published to one host only, the first found in that order, so an
+// agent never sees the same tool twice.
 
-interface WebMcpToolDescriptor {
-  name: string;
-  description: string;
-  inputSchema: AgentToolSchema;
-  execute: (input: Record<string, unknown>) => Promise<unknown>;
+/** Which browser WebMCP API the registry publishes to. */
+export type AgentHostKind = 'tool-manager' | 'document-model-context' | 'navigator-model-context';
+
+interface HostExecuteOptions {
+  signal?: AbortSignal;
 }
+type HostExecute = (input: Record<string, unknown>, options?: HostExecuteOptions) => Promise<unknown>;
 
-interface ModelContextLike {
-  registerTool?: (tool: WebMcpToolDescriptor) => unknown;
+interface HostLike {
+  registerTool?: (tool: Record<string, unknown>, options?: { signal?: AbortSignal }) => unknown;
   unregisterTool?: (name: string) => unknown;
-  provideContext?: (ctx: { tools: WebMcpToolDescriptor[] }) => unknown;
 }
 
-function hostModelContext(): ModelContextLike | null {
-  const nav = (globalThis as { navigator?: { modelContext?: ModelContextLike } }).navigator;
-  const mc = nav?.modelContext;
-  return mc && typeof mc === 'object' ? mc : null;
+interface HostHandle {
+  kind: AgentHostKind;
+  unregister(): void;
+}
+
+function detectHost(): { kind: AgentHostKind; target: HostLike } | null {
+  const g = globalThis as {
+    toolManager?: HostLike;
+    document?: { modelContext?: HostLike };
+    navigator?: { modelContext?: HostLike };
+  };
+  const candidates: [AgentHostKind, HostLike | undefined][] = [
+    ['tool-manager', g.toolManager],
+    ['document-model-context', g.document?.modelContext],
+    ['navigator-model-context', g.navigator?.modelContext],
+  ];
+  for (const [kind, target] of candidates) {
+    if (target && typeof target === 'object' && typeof target.registerTool === 'function') return { kind, target };
+  }
+  return null;
 }
 
 // ── Validation ───────────────────────────────────────────────────────────────
@@ -616,7 +664,8 @@ interface Registered {
   limits: Required<AgentToolLimits>;
   limiter: RateLimiter;
   calls: number;
-  publishedToHost: boolean;
+  /** The browser registration, when the tool is published to a WebMCP host. */
+  host: HostHandle | null;
 }
 
 const MANIFEST_MIME = 'application/tekivex-agent-tools+json';
@@ -650,6 +699,8 @@ function toManifestEntry(def: AgentToolDefinition): AgentToolManifestEntry {
     tags: Object.freeze([...(def.tags ?? [])]),
     effect: def.effect ?? 'write',
     scopes: Object.freeze([...(def.scopes ?? [])]),
+    ...(def.title ? { title: def.title } : {}),
+    untrustedOutput: def.untrustedOutput === true,
   });
 }
 
@@ -828,27 +879,35 @@ async function runAuthorizer(
   return reason ? escapeHTML(reason) : 'The app does not allow this action.';
 }
 
-type ConfirmDecision = 'approved' | 'denied' | 'expired';
+type ConfirmDecision = 'approved' | 'denied' | 'expired' | 'cancelled';
 
 function askConfirmation(
   hook: ConfirmHook,
   entry: AgentToolManifestEntry,
   input: Readonly<Record<string, unknown>>,
   extra: Omit<ConfirmRequestOptions, 'signal'>,
+  callSignal?: AbortSignal,
 ): Promise<ConfirmDecision> {
   const controller = new AbortController();
   return new Promise<ConfirmDecision>((resolve) => {
     let settled = false;
+    const onCancel = () => {
+      // The agent gave up: withdraw the question so nobody answers it.
+      controller.abort();
+      finish('cancelled');
+    };
     const finish = (d: ConfirmDecision) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      callSignal?.removeEventListener('abort', onCancel);
       resolve(d);
     };
     const timer = setTimeout(() => {
       controller.abort();
       finish('expired');
     }, confirmTimeoutMs);
+    callSignal?.addEventListener('abort', onCancel, { once: true });
     let answer: boolean | Promise<boolean>;
     try {
       answer = hook(entry, input, { ...extra, signal: controller.signal });
@@ -863,12 +922,34 @@ function askConfirmation(
   });
 }
 
+export interface CallAgentToolOptions {
+  /**
+   * Cancels the call. Before the handler starts, the call is refused with
+   * `cancelled` and any open confirmation is withdrawn; after that, the
+   * handler sees it as `ctx.signal`.
+   */
+  signal?: AbortSignal;
+}
+
+const CANCELLED: AgentToolCallOutcome = Object.freeze({
+  ok: false,
+  error: 'cancelled' as const,
+  message: 'The call was cancelled.',
+});
+
 /** Call a registered tool. This is what the host-browser bridge calls too. */
 export async function callAgentTool(
   name: string,
   rawInput: unknown,
   via: AgentToolContext['via'] = 'direct',
+  options: CallAgentToolOptions = {},
 ): Promise<AgentToolCallOutcome> {
+  const { signal } = options;
+  const cancelled = (step: string): AgentToolCallOutcome => {
+    audit('agent_tool_cancelled', 'webmcp', { tool: name, via, step });
+    return CANCELLED;
+  };
+  if (signal?.aborted) return cancelled('before_start');
   const reg = tools.get(name);
   if (!reg) {
     const tail = name.split('.').pop() ?? '';
@@ -915,6 +996,7 @@ export async function callAgentTool(
   ] as const) {
     if (!fn) continue;
     const refused = await runAuthorizer(fn, entry, cloneFrozen(validated.value), authContext);
+    if (signal?.aborted) return cancelled('authorize');
     if (refused) {
       audit('agent_tool_forbidden', 'webmcp', { tool: name, via, idempotencyKey, by: source });
       return { ok: false, error: 'forbidden', message: refused };
@@ -947,10 +1029,14 @@ export async function callAgentTool(
     }
     // The hook sees a frozen copy: it cannot change what the handler runs
     // with after the user has approved what it showed.
-    const decision = await askConfirmation(confirmHook, entry, cloneFrozen(validated.value), {
-      idempotencyKey,
-      ...(description ? { description } : {}),
-    });
+    const decision = await askConfirmation(
+      confirmHook,
+      entry,
+      cloneFrozen(validated.value),
+      { idempotencyKey, ...(description ? { description } : {}) },
+      signal,
+    );
+    if (decision === 'cancelled') return cancelled('confirm');
     if (decision === 'expired') {
       audit('agent_tool_confirmation_expired', 'webmcp', { tool: name, via });
       return {
@@ -975,6 +1061,7 @@ export async function callAgentTool(
         ...(description ? { description } : {}),
       });
       const r = await withTimeout(() => issuer(request), POLICY_TIMEOUT_MS);
+      if (signal?.aborted) return cancelled('approval');
       if (!('value' in r) || typeof r.value !== 'string' || r.value.length === 0) {
         audit('agent_tool_approval_failed', 'webmcp', { tool: name, via, idempotencyKey });
         return {
@@ -986,6 +1073,7 @@ export async function callAgentTool(
       approvalToken = r.value;
     }
   }
+  if (signal?.aborted) return cancelled('before_handler');
   reg.calls += 1;
   const ctx: AgentToolContext = {
     via,
@@ -993,6 +1081,7 @@ export async function callAgentTool(
     idempotencyKey,
     effect: entry.effect,
     ...(approvalToken ? { approvalToken } : {}),
+    ...(signal ? { signal } : {}),
   };
   try {
     const result = await reg.def.handler(validated.value, ctx);
@@ -1015,6 +1104,161 @@ export async function callAgentTool(
       message: err instanceof Error ? escapeHTML(err.message) : 'Tool handler threw.',
     };
   }
+}
+
+// ── Publishing to the browser ────────────────────────────────────────────────
+
+const ERROR_CODES: readonly AgentToolErrorCode[] = [
+  'not_found',
+  'invalid_input',
+  'rate_limited',
+  'confirmation_required',
+  'confirmation_denied',
+  'confirmation_expired',
+  'forbidden',
+  'approval_failed',
+  'cancelled',
+  'handler_failed',
+];
+
+/**
+ * What a draft-API host receives from `execute`. WebMCP turns a rejected
+ * execute into an opaque "Tool execution failed" for the agent, so refusals
+ * are returned as values: the agent learns why, and can tell the user.
+ */
+const OUTCOME_SCHEMA = cloneFrozen({
+  type: 'object',
+  properties: {
+    ok: { type: 'boolean', description: 'False when the call was refused or failed.' },
+    summary: { type: 'string', description: 'Plain-language outcome to relay to the user.' },
+    data: { description: 'Structured result, when the tool returns one.' },
+    error: { type: 'string', enum: ERROR_CODES, description: 'Why the call did not run, when ok is false.' },
+    message: { type: 'string', description: 'Human-readable detail for the error.' },
+  },
+  required: ['ok'],
+});
+
+function hostOutcome(outcome: AgentToolCallOutcome): Record<string, unknown> {
+  if (outcome.ok) {
+    const r = outcome.result;
+    return { ok: true, summary: r?.summary ?? '', ...(r && r.data !== undefined ? { data: r.data } : {}) };
+  }
+  return { ok: false, error: outcome.error, message: outcome.message ?? '' };
+}
+
+function publish(reg: Registered): void {
+  const found = detectHost();
+  const registerTool = found?.target.registerTool;
+  if (!found || !registerTool) return;
+  const { kind, target } = found;
+  // Call as a method: the browser's registerTool needs its own `this`.
+  const register = (tool: Record<string, unknown>, options?: { signal: AbortSignal }) =>
+    options ? registerTool.call(target, tool, options) : registerTool.call(target, tool);
+  const { def } = reg;
+  const entry = toManifestEntry(def);
+  const annotations = {
+    readOnlyHint: entry.effect === 'read',
+    consequentialHint: entry.effect === 'destructive' || entry.requiresConfirmation,
+    untrustedContentHint: entry.untrustedOutput,
+  };
+  const execute: HostExecute = async (input, options) =>
+    hostOutcome(await callAgentTool(def.name, input, 'webmcp', { signal: options?.signal }));
+  const fail = (err: unknown) => {
+    reg.host = null;
+    emitSecurityEvent('audit', `WebMCP host (${kind}) refused tool registration`, 'warning', {
+      tool: def.name,
+      error: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
+    });
+  };
+
+  try {
+    if (kind === 'navigator-model-context') {
+      // The early preview: no options, unregister by name, and failures
+      // surface as a thrown error.
+      register({
+        name: def.name,
+        description: def.description,
+        inputSchema: def.inputSchema,
+        execute: async (input: Record<string, unknown>) => {
+          const outcome = await callAgentTool(def.name, input, 'webmcp');
+          if (!outcome.ok) throw new Error(`${outcome.error}: ${outcome.message ?? ''}`.trim());
+          return outcome.result;
+        },
+      });
+      reg.host = {
+        kind,
+        unregister: () => {
+          target.unregisterTool?.(def.name);
+        },
+      };
+      return;
+    }
+    const controller = new AbortController();
+    const properties = {
+      ...(def.title ? { title: def.title } : {}),
+      description: def.description,
+      inputSchema: def.inputSchema,
+      outputSchema: OUTCOME_SCHEMA,
+      annotations,
+    };
+    const tool =
+      kind === 'tool-manager'
+        ? { name: def.name, naturalLanguageProperties: properties, execute }
+        : { name: def.name, ...properties, execute };
+    const handle: HostHandle = { kind, unregister: () => controller.abort() };
+    reg.host = handle;
+    // Registration is asynchronous: the browser may still refuse the tool.
+    // Aborting the signal rejects or settles this promise too, so ignore
+    // anything that happens after we unregistered on purpose.
+    Promise.resolve(register(tool, { signal: controller.signal })).catch((err: unknown) => {
+      if (controller.signal.aborted || reg.host !== handle) return;
+      fail(err);
+    });
+  } catch (err) {
+    fail(err);
+  }
+}
+
+function unpublish(reg: Registered | undefined): void {
+  if (!reg?.host) return;
+  const { host } = reg;
+  reg.host = null;
+  try {
+    host.unregister();
+  } catch {
+    /* the host already dropped it */
+  }
+}
+
+let lifecycleInstalled = false;
+
+/**
+ * Browser lifecycle, installed on the first registration (never during
+ * server rendering, where there is no window):
+ *
+ *   load      a polyfill or extension may have added the API after this
+ *             module ran, so publish anything still unpublished.
+ *   pagehide  the page is going away or into the back/forward cache, where
+ *             its tools must not be callable: unpublish them.
+ *   pageshow  the page is back: publish them again.
+ *
+ * The registry itself, the snapshot and the DOM manifest stay as they are.
+ */
+function installLifecycle(): void {
+  if (lifecycleInstalled) return;
+  const w = (globalThis as { window?: Window }).window;
+  if (!w || typeof w.addEventListener !== 'function') return;
+  lifecycleInstalled = true;
+  const doc = (globalThis as { document?: Document }).document;
+  if (doc && doc.readyState !== 'complete') {
+    w.addEventListener('load', () => refreshAgentHost(), { once: true });
+  }
+  w.addEventListener('pagehide', () => {
+    for (const reg of tools.values()) unpublish(reg);
+  });
+  w.addEventListener('pageshow', () => {
+    refreshAgentHost();
+  });
 }
 
 /**
@@ -1056,6 +1300,9 @@ export function registerAgentTool<TInput extends Record<string, unknown>>(
   if (def.scopes !== undefined && (!Array.isArray(def.scopes) || def.scopes.some((x) => typeof x !== 'string' || !SCOPE_RE.test(x)))) {
     throw new Error(`[tekivex-ui/webmcp] Tool "${def.name}": scopes must be scope strings like "orders:write".`);
   }
+  if (def.title !== undefined && (typeof def.title !== 'string' || def.title.trim() === '' || def.title.length > 128)) {
+    throw new Error(`[tekivex-ui/webmcp] Tool "${def.name}": title must be a non-empty string of at most 128 characters.`);
+  }
   for (const key of ['authorize', 'describeCall'] as const) {
     if (def[key] !== undefined && typeof def[key] !== 'function') {
       throw new Error(`[tekivex-ui/webmcp] Tool "${def.name}": ${key} must be a function.`);
@@ -1075,34 +1322,15 @@ export function registerAgentTool<TInput extends Record<string, unknown>>(
     limits,
     limiter: createRateLimiter(limit.calls, Math.max(1, Math.floor(limit.perMs / limit.calls))),
     calls: 0,
-    publishedToHost: false,
+    host: null,
   };
   const previous = tools.get(def.name);
   tools.set(def.name, reg);
-
-  const host = hostModelContext();
-  if (host?.registerTool) {
-    try {
-      if (previous?.publishedToHost && host.unregisterTool) host.unregisterTool(def.name);
-      host.registerTool({
-        name: def.name,
-        description: def.description,
-        inputSchema,
-        execute: async (input) => {
-          const outcome = await callAgentTool(def.name, input, 'webmcp');
-          // WebMCP expects a thrown error for failure so the agent sees it.
-          if (!outcome.ok) throw new Error(`${outcome.error}: ${outcome.message ?? ''}`.trim());
-          return outcome.result;
-        },
-      });
-      reg.publishedToHost = true;
-    } catch (err) {
-      emitSecurityEvent('audit', 'navigator.modelContext.registerTool threw', 'warning', {
-        tool: def.name,
-        error: err instanceof Error ? err.message : String(err),
-      });
-    }
-  }
+  // The browser refuses a second tool with the same name, so the old
+  // registration must go before the new one is published.
+  unpublish(previous);
+  installLifecycle();
+  publish(reg);
   audit('agent_tool_registered', 'webmcp', {
     tool: def.name,
     requiresConfirmation: needsConfirmation(def as unknown as AgentToolDefinition),
@@ -1114,21 +1342,35 @@ export function registerAgentTool<TInput extends Record<string, unknown>>(
     const current = tools.get(def.name);
     if (current !== reg) return; // already replaced — leave the newer one alone
     tools.delete(def.name);
-    if (reg.publishedToHost) {
-      try {
-        hostModelContext()?.unregisterTool?.(def.name);
-      } catch {
-        /* host already dropped it */
-      }
-    }
+    unpublish(reg);
     audit('agent_tool_unregistered', 'webmcp', { tool: def.name });
     publishSnapshot();
   };
 }
 
-/** True when the host browser exposes the WebMCP API. */
+/** True when the host browser exposes a WebMCP API (any of the three shapes). */
 export function isWebMcpSupported(): boolean {
-  return typeof hostModelContext()?.registerTool === 'function';
+  return detectHost() !== null;
+}
+
+/** Which WebMCP API tools are published to, or null when there is none. */
+export function getAgentHostKind(): AgentHostKind | null {
+  return detectHost()?.kind ?? null;
+}
+
+/**
+ * Publish every registered tool that is not yet published to the browser's
+ * WebMCP API. Call it after a polyfill or extension adds the API late. The
+ * registry calls it itself on `load` and when a page comes back from the
+ * back/forward cache. Returns the host kind, or null when there is none.
+ */
+export function refreshAgentHost(): AgentHostKind | null {
+  const found = detectHost();
+  for (const reg of tools.values()) {
+    if (reg.host && found && reg.host.kind !== found.kind) unpublish(reg);
+    if (!reg.host) publish(reg);
+  }
+  return found?.kind ?? null;
 }
 
 /** Names currently registered — handy for tests and devtools. */
@@ -1141,17 +1383,8 @@ export function listAgentTools(): readonly string[] {
  * the approval issuer, granted scopes and the DOM manifest.
  */
 export function resetAgentTools(): void {
-  for (const name of [...tools.keys()]) {
-    const reg = tools.get(name);
-    tools.delete(name);
-    if (reg?.publishedToHost) {
-      try {
-        hostModelContext()?.unregisterTool?.(name);
-      } catch {
-        /* ignore */
-      }
-    }
-  }
+  for (const reg of [...tools.values()]) unpublish(reg);
+  tools.clear();
   confirmHook = null;
   confirmTimeoutMs = DEFAULT_CONFIRM_TIMEOUT_MS;
   authorizer = null;

@@ -1,7 +1,7 @@
 # `tekivex-ui/webmcp` — agent-operable UI
 
-Browser agents are becoming a second user of every web app: Chrome's WebMCP
-early preview exposes `navigator.modelContext`, computer-use models drive
+Browser agents are becoming a second user of every web app: the WebMCP
+draft gives pages a browser API to publish tools to them, computer-use models drive
 pages through the accessibility tree, and in-page copilots call whatever the
 page lets them. Today they all do the same thing a screen reader did in 2004:
 guess what a widget does from its pixels and labels.
@@ -12,7 +12,7 @@ and the registry publishes it on every discovery surface at once:
 
 | Surface | Who reads it |
 |---|---|
-| `navigator.modelContext.registerTool()` | WebMCP-capable browsers (Chrome / Edge previews) |
+| The browser's WebMCP API, whichever shape it has (see [Browser support](#browser-support)) | Agents built into or connected to the browser |
 | `window.__tekivex_agent_tools__` | In-page copilots, test harnesses, devtools |
 | `<script type="application/tekivex-agent-tools+json">` in `<head>` | Agents that only see a DOM or accessibility dump |
 
@@ -433,10 +433,104 @@ The library's own tests run in CI on every change:
 - `tests/webmcp-authz.test.tsx` covers authorisers, effect classes, scopes,
   call descriptions, idempotency keys, and signed approvals verified by the
   real `createApprovalVerifier`, including tampered bodies and replays.
+- `tests/webmcp-interop.test.tsx` runs the bridge against mocks of each API
+  shape that follow the draft's registration rules, plus the lifecycle,
+  cancellation, React Strict Mode, transitions, Suspense, and hydration of
+  server-rendered HTML. `tests/webmcp-ssr.test.tsx` server-renders every
+  binding in plain Node, with no DOM.
+- `tests/browser-webmcp/` runs in real browsers: the confirmation dialog in
+  Chromium, Firefox and WebKit, and the bridge against Chromium's own
+  WebMCP implementation. Its results are the [Browser support](#browser-support) table.
+- `scripts/consumer-smoke.mjs` installs the packed package into fresh
+  Vite (React 18 and 19) and Next.js App Router apps, and checks that a tool
+  registers once after hydration, with no hydration warnings, and can be
+  called through the browser's API where the browser has one.
 
-All three use a mocked `navigator.modelContext`. Nothing yet runs against a real
-browser's WebMCP implementation; that is Sprint 3 of the
-[hardening plan](webmcp-hardening-plan.md).
+## Browser support
+
+The WebMCP API is a W3C Community Group draft and has changed shape more than
+once. The registry publishes to whichever of these the page has, in this
+order, and to one only, so an agent never sees a tool twice:
+
+| Shape | Where it comes from | How tools are registered and removed |
+|---|---|---|
+| `window.toolManager` | The CG draft since 2026-12-14 | `registerTool({ name, naturalLanguageProperties, execute }, { signal })`; abort the signal |
+| `document.modelContext` | The draft before that; Chromium 158 behind `--enable-features=WebMCP` | `registerTool({ name, title, description, inputSchema, outputSchema, annotations, execute }, { signal })`; abort the signal |
+| `navigator.modelContext` | The early preview | `registerTool(tool)`; `unregisterTool(name)` |
+
+What the bridge sends, for the two draft shapes:
+
+- `annotations.readOnlyHint` for `effect: 'read'`, `consequentialHint` for
+  destructive or confirmation-gated tools, and `untrustedContentHint` for
+  tools declared with `untrustedOutput: true`; `title` when the tool has one.
+- `execute` resolves with `{ ok, summary, data }` or
+  `{ ok: false, error, message }`, described by `outputSchema`. A refusal is
+  a value, not a rejection, because the browser turns a rejected `execute`
+  into an opaque "Tool execution failed" and the agent would never learn
+  why. The early-preview shape keeps throwing, as before.
+- The `AbortSignal` the browser passes to `execute` cancels the call: an
+  open confirmation is withdrawn, the call returns `cancelled`, and a
+  running handler sees it as `ctx.signal`.
+
+Lifecycle:
+
+- **API added late.** A polyfill or extension may add the API after the page
+  loaded. The registry checks again on `load`, and `refreshAgentHost()`
+  publishes anything unpublished on demand. When a newer shape appears, the
+  tools move to it.
+- **Back/forward cache.** On `pagehide` every tool is withdrawn from the
+  browser; on `pageshow` they are published again. The in-page registry and
+  manifests are kept.
+- **Re-registration.** The browser refuses a second tool with the same name,
+  so a re-registered tool (React Strict Mode does this on every mount) is
+  withdrawn before the new one is published.
+- **Refused registration.** If the browser refuses a tool, a security event
+  is emitted, the tool stays callable in the page, and `refreshAgentHost()`
+  tries again.
+
+`getAgentHostKind()` says which shape is in use, or `null` when there is none.
+Server rendering is safe: the module touches no browser global until a tool
+is registered, and hooks register in effects, which do not run on the server.
+
+### Compatibility, from the latest test run
+
+This table is generated from the real-browser suite by
+`scripts/webmcp-compat.mjs`; CI fails if it does not match the results.
+
+<!-- webmcp-compat:start -->
+<!-- Generated by scripts/webmcp-compat.mjs from playwright.webmcp.config.ts results. Do not edit. -->
+
+| | Chromium | Firefox | WebKit | Chromium, WebMCP flag |
+|---|:---:|:---:|:---:|:---:|
+| **Confirmation dialog** |  |  |  |  |
+| Named modal dialog; the call is described in text | ✅ | not run | not run | — |
+| No serious or critical axe violations | ✅ | not run | not run | — |
+| Focus moves in, is trapped, and returns on Escape | ✅ | not run | not run | — |
+| Allow works from the keyboard | ✅ | not run | not run | — |
+| Technical details open from the keyboard | ✅ | not run | not run | — |
+| Requests are asked one at a time | ✅ | not run | not run | — |
+| Unanswered requests expire and close | ✅ | not run | not run | — |
+| A cancelled call is withdrawn | ✅ | not run | not run | — |
+| **The browser's own WebMCP API** |  |  |  |  |
+| Tools are listed, with annotations | — | not run | not run | ✅ |
+| A call through the browser runs the handler | — | not run | not run | ✅ |
+| A refusal reaches the agent with its reason | — | not run | not run | ✅ |
+| A destructive call waits for the person | — | not run | not run | ✅ |
+| The agent cancelling withdraws the confirmation | — | not run | not run | ✅ |
+| Unmounting removes the tools | — | not run | not run | ✅ |
+
+✅ passed · ❌ failed · — not applicable to this column
+
+- **Chromium:** chromium 158.0.8127.88
+- **Chromium, WebMCP flag:** chromium 158.0.8127.88; page API document-model-context, agent API document.modelContext
+<!-- webmcp-compat:end -->
+
+What these tests do not cover: no screen reader is driven. The
+accessibility-tree check reads what browsers give assistive technology, and
+the dialog's screen-reader behaviour comes from `TkxModal`, whose manual
+results are in [component-a11y.md](component-a11y.md). Agents themselves
+are not tested; the native tests call the browser API the way an agent
+would.
 
 ## Relationship to `tekivex-ui/mcp` and `tekivex-ui/agent`
 
@@ -448,8 +542,9 @@ browser's WebMCP implementation; that is Sprint 3 of the
 
 ## Spec status
 
-WebMCP is an early-stage proposal (W3C Web Machine Learning Community Group;
-Chrome and Edge previews). The `navigator.modelContext` surface may change.
-This module types it loosely, feature-detects at call time, and never depends
-on it for correctness — the global and DOM manifests work in every browser
-shipped since 2017. When the API moves, the bridge is one function.
+WebMCP is a W3C Web Machine Learning Community Group draft, not a standard,
+and has changed shape more than once (see [Browser support](#browser-support)).
+This module feature-detects each shape at call time and never depends on it
+for correctness: the global and DOM manifests work in every browser shipped
+since 2017. When the API moves again, the change is confined to the bridge in
+`src/webmcp/registry.ts`.
