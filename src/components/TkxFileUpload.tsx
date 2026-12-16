@@ -105,9 +105,16 @@ export function TkxFileUpload({
   const [isDragOver, setIsDragOver] = useState(false);
   const [files, setFiles] = useState<UploadedFile[]>([]);
 
-  // Cleanup object URLs on unmount
+  // Progress timers still running; stopped on unmount so none sets state
+  // on an unmounted component.
+  const progressTimers = useRef(new Set<ReturnType<typeof setInterval>>());
+
+  // Cleanup object URLs and progress timers on unmount
   useEffect(() => {
+    const timers = progressTimers.current;
     return () => {
+      timers.forEach((timer) => clearInterval(timer));
+      timers.clear();
       files.forEach((f) => { if (f.objectUrl) URL.revokeObjectURL(f.objectUrl); });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -120,11 +127,13 @@ export function TkxFileUpload({
       if (current >= 100) {
         current = 100;
         clearInterval(interval);
+        progressTimers.current.delete(interval);
       }
       setFiles((prev) =>
         prev.map((f) => (f.id === id ? { ...f, progress: current } : f)),
       );
     }, 100);
+    progressTimers.current.add(interval);
   }, []);
 
   const validateFile = useCallback((file: File): string | undefined => {

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **`TkxFileUpload`** left each file's upload-progress timer running after the component unmounted, so it kept setting state for up to a second. The timers are now stopped on unmount. In tests, a timer that fired after the test environment was torn down failed the run with `window is not defined`.
+
 ### CI
 - **`.github/dependabot.yml`** added. Weekly grouped update PRs for the library's dev tooling, the docs and landing sites, the `packages/` companions and GitHub Actions; monthly for the bundler-test apps. Each new release waits 3 days before Dependabot proposes it.
 - **Bundler test apps updated** so CI's fresh installs stop pulling in vulnerable versions: esbuild 0.24 → 0.28, webpack-dev-server 5 → 6 (with webpack-cli 7), PostCSS overridden to 8.5 under Next.js 15, and `css-what` overridden to 8.1 under `html-webpack-plugin`. The bundler workflow runs on Node 22 (Node 20 reached end of life in April 2026, and webpack-dev-server 6 needs Node 22.15 or later).
