@@ -54,6 +54,7 @@ jobs:
         with:
           name: coverage-react-${{ matrix.react-version }}
           path: coverage/
+          retention-days: 7
 
   a11y:
     name: 3. Accessibility Audit
@@ -95,6 +96,7 @@ jobs:
         with:
           name: a11y-browser-${{ matrix.browser }}
           path: playwright-report/browser/
+          retention-days: 7
 
   webmcp-browsers:
     name: 3c. WebMCP (real browsers + compatibility table)
@@ -118,6 +120,7 @@ jobs:
         with:
           name: webmcp-browsers
           path: playwright-report/webmcp/
+          retention-days: 7
 
   security:
     name: 4. Security Scan
@@ -164,6 +167,8 @@ jobs:
         with:
           name: dist
           path: dist/
+          # Only the SBOM job of this run downloads it.
+          retention-days: 1
 
   sbom:
     name: 6. SBOM (CycloneDX)
@@ -196,3 +201,4 @@ jobs:
         with:
           name: sbom-cyclonedx
           path: sbom.cdx.json
+          retention-days: 14

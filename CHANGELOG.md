@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### CI
+- Workflow artifacts now expire sooner, so CI stays under the repository's artifact storage quota. Running out of quota made the Build job fail when it uploaded `dist`. Coverage, browser reports and the WebMCP report are kept 7 days, the CycloneDX SBOM 14 days, and `dist` 1 day: only the SBOM job of the same run downloads it. The `coverage-html` report was kept 30 days.
+
 ### Added
 - **WebMCP governance and developer tools** (`tekivex-ui/webmcp`). Sprint 4 of [docs/webmcp-hardening-plan.md](docs/webmcp-hardening-plan.md).
   - Audit export: `addAgentAuditSink()` sends every registry event, with a sequence number and its hashes in the audit chain, and never with input values. `createAgentAuditBatcher()` ships them in batches, retries, bounds its buffer and flushes when the page is hidden.
