@@ -12,15 +12,18 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.4",
-    "@astrojs/react": "^4.4.0",
-    "@astrojs/sitemap": "^3.5.0",
-    "@astrojs/starlight": "^0.36.0",
-    "astro": "^5.16.0",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.2",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
-    "sharp": "^0.34.0",
+    "sharp": "^0.35.6",
     "tekivex-india-admin": "file:../packages/tekivex-india-admin",
     "tekivex-ui": "file:.."
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }

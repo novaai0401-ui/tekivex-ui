@@ -158,13 +158,13 @@ export default defineConfig({
         },
         {
           label: 'Components',
-          autogenerate: { directory: 'components' },
           collapsed: true,
+          items: [{ autogenerate: { directory: 'components' } }],
         },
         {
           label: 'Templates',
-          autogenerate: { directory: 'templates' },
           collapsed: true,
+          items: [{ autogenerate: { directory: 'templates' } }],
         },
         {
           label: 'Ecosystem',
