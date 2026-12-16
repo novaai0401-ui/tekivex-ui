@@ -542,6 +542,8 @@ export function TkxColorPicker({
   const swatchSize = sizeMap[size];
   const [r, g, b] = hexToRgb(isValidHex(hex) ? hex : defaultValue);
 
+  const triggerText = placeholder ?? formatColor(isValidHex(hex) ? hex : defaultValue, alpha, format);
+
   const triggerStyle: CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
@@ -636,13 +638,14 @@ export function TkxColorPicker({
         style={triggerStyle}
         onClick={openPicker}
         disabled={disabled}
-        aria-label={`Color picker, current color ${hex}`}
+        // Contains the text the trigger shows (WCAG 2.5.3 Label in Name).
+        aria-label={`Color picker, current color ${triggerText}`}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
         <div style={swatchStyle} />
         <span style={{ fontFamily: 'monospace', fontSize: '12px', color: theme.css.textMuted }}>
-          {placeholder ?? formatColor(isValidHex(hex) ? hex : defaultValue, alpha, format)}
+          {triggerText}
         </span>
       </button>
 
