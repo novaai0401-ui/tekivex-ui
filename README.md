@@ -97,7 +97,7 @@ releases.
 
 **What's new in 5.x** (full list in the [CHANGELOG](./CHANGELOG.md)):
 
-- **5.2** — WebMCP (`tekivex-ui/webmcp`) hardening: app-side authorisation (`setAgentAuthorizer`), permission scopes, read/write/destructive effect classes, signed approval tokens, input size limits, and form tools that expose only declared fields. Some changes are stricter by default; see the CHANGELOG.
+- **5.2** — WebMCP (`tekivex-ui/webmcp`) hardening: app-side authorisation (`setAgentAuthorizer`), permission scopes, read/write/destructive effect classes, signed approval tokens, input size limits, form tools that expose only declared fields, cancellation, and interoperability with browsers' native WebMCP (`document.modelContext`). Some changes are stricter by default; see the CHANGELOG.
 - **5.1** — 6.0's React 19 requirement announced, with a one-time development warning on React 18; the headless form hook is now `useFormFields` (`useFormState` still works, deprecated); every demo page is free of serious and critical axe violations; each GitHub release carries an SBOM checked against the npm tarball.
 - **5.0** — safer agent-runtime defaults (tool input validated against its schema, remote images blocked by default, broader PII redaction, MCP and retrieval results guarded) and an allow-list `sanitizeHref`. See [docs/migrations/v4-to-v5.md](./docs/migrations/v4-to-v5.md).
 

@@ -96,6 +96,29 @@ jobs:
           name: a11y-browser-${{ matrix.browser }}
           path: playwright-report/browser/
 
+  webmcp-browsers:
+    name: 3c. WebMCP (real browsers + compatibility table)
+    # Same pin as 3b. All three browsers run in one job so a single report
+    # feeds scripts/webmcp-compat.mjs, which checks the table in docs/WEBMCP.md.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npx playwright test -c playwright.webmcp.config.ts --trace off
+      - name: Compatibility table matches these results
+        run: node scripts/webmcp-compat.mjs --check
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webmcp-browsers
+          path: playwright-report/webmcp/
+
   security:
     name: 4. Security Scan
     runs-on: ubuntu-latest
@@ -114,7 +137,7 @@ jobs:
   build:
     name: 5. Build
     runs-on: ubuntu-latest
-    needs: [lint, test, a11y, a11y-browser, security]
+    needs: [lint, test, a11y, a11y-browser, webmcp-browsers, security]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

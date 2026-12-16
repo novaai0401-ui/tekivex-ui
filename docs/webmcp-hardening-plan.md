@@ -45,11 +45,17 @@ details themselves, redacted.
 
 ## Sprint 3: browser interoperability
 
-- Track the current `navigator.modelContext` draft. Adapt the bridge, and test it in Chromium with the WebMCP flag where CI can enable it.
-- Lifecycle: re-publish after `navigator.modelContext` appears late; unregister on page hide.
-- React Strict Mode, concurrent rendering, and Next.js SSR and hydration tests for the hooks.
-- Real-browser keyboard and screen-reader tests for `TkxAgentConfirm`.
-- A compatibility table in `docs/WEBMCP.md`, generated from the test results.
+Status: in review.
+
+| # | Item | Done as |
+|---|---|---|
+| C1 | Track the current draft and adapt the bridge | The draft moved registration twice: `navigator.modelContext` (early preview) → `document.modelContext` → `window.toolManager` (2026-12-14). Chromium 158 ships `document.modelContext` behind `--enable-features=WebMCP`, so the old bridge reached no real browser. The bridge now handles all three shapes, publishes to one, unregisters with an `AbortSignal`, sends annotations, `title` and an `outputSchema`, and returns refusals as values |
+| C2 | Cancellation | The browser's `execute` signal cancels the call: an open confirmation is withdrawn, the call returns `cancelled`, and the handler gets `ctx.signal`. `callAgentTool` takes `{ signal }` too |
+| C3 | Lifecycle | Publish on `load` and through `refreshAgentHost()` when the API appears late, moving to a newer shape; withdraw on `pagehide`, publish again on `pageshow`; withdraw before re-registering a name |
+| C4 | Strict Mode, concurrent rendering, SSR and hydration | `tests/webmcp-interop.test.tsx` (Strict Mode, transitions, Suspense, hydration with no warnings), `tests/webmcp-ssr.test.tsx` (plain Node), and the consumer smoke test, now in a real Next.js App Router build and Vite with React 18 and 19 |
+| C5 | Real-browser keyboard and screen-reader tests for `TkxAgentConfirm` | `tests/browser-webmcp/confirm.spec.ts` in Chromium, Firefox and WebKit: accessibility tree, axe, focus trap and return, keyboard approve, details disclosure, queue, expiry, cancel. No screen reader is driven; the tree check reads what browsers give assistive technology |
+| C6 | Real browser WebMCP | `tests/browser-webmcp/native.spec.ts` lists and calls the tools through Chromium's own API, as an agent would. Passes on Chromium 158; CI's Chromium 147 (Playwright 1.59) has only the early-preview API and no agent side, so it skips there until Playwright ships a newer Chromium |
+| C7 | Generated compatibility table | `scripts/webmcp-compat.mjs` writes the table in `docs/WEBMCP.md` from the Playwright results; CI job 3c fails when it is stale |
 
 ## Sprint 4: governance and developer tools
 

@@ -1,7 +1,7 @@
 /**
  * tekivex-ui/webmcp — make the UI itself operable by AI agents.
  *
- * Browser agents (Chrome's WebMCP `navigator.modelContext`, computer-use
+ * Browser agents (WebMCP's `window.toolManager` / `document.modelContext`, computer-use
  * models reading the accessibility tree, in-page copilots) can discover and
  * call tools your components declare, instead of guessing from pixels.
  *
@@ -25,6 +25,8 @@ export {
   getAgentGrantedScopes,
   setAgentApprovalIssuer,
   isWebMcpSupported,
+  getAgentHostKind,
+  refreshAgentHost,
   listAgentTools,
   resetAgentTools,
   AGENT_MANIFEST_MIME,
@@ -50,6 +52,8 @@ export type {
   AgentAuthorizeDecision,
   AgentApprovalIssuer,
   AgentApprovalRequest,
+  AgentHostKind,
+  CallAgentToolOptions,
 } from './registry';
 export { useAgentTool, useFormAgentTool, useAgentToolManifest, TkxAgentConfirm } from './react';
 export type { AgentFormField, FormAgentToolOptions, TkxAgentConfirmProps } from './react';

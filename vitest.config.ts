@@ -22,6 +22,8 @@ export default defineConfig({
       'tests/visual/**',
       // Real-browser a11y/keyboard suite — runs under playwright.browser.config.ts.
       'tests/browser/**',
+      // Real-browser WebMCP suite — runs under playwright.webmcp.config.ts.
+      'tests/browser-webmcp/**',
       // tekivex-3d is a separate workspace package with its own test
       // runner. Its component tests import `three` (a heavy peer dep) that
       // we don't install at the root to keep the dev install lean. Run them
