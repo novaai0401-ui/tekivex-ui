@@ -55,6 +55,9 @@ WebMCP (`tekivex-ui/webmcp`) hardening from a source audit of 5.1.0. Some of the
 ### Fixed
 - **`TkxSelect`** cleared its typeahead reset timer only on the next keypress, so a select unmounted within 800 ms of typing set state after unmounting. The timer is now cleared on unmount.
 
+### CI
+- Workflow artifacts are kept for 7 days (1 day for the `dist` handoff to the SBOM job) instead of 90, and a failed upload of a report-only artifact (coverage, Playwright reports, the CI SBOM) no longer fails the job. CI had gone red because the repository's artifact storage quota was full.
+
 ### Documentation
 - **README (the npm package page) brought up to date.**
   - Fixed five example imports that did not exist: `useBreakpoint` from `tekivex-ui/headless`, and the locale tables (`zhCN`, `arSA`, `jaJP`, `ptBR`) from the root entry. The locale tables are in `tekivex-ui/i18n`.

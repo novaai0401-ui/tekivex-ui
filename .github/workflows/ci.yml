@@ -50,10 +50,12 @@ jobs:
           case "$actual" in ${{ matrix.react-version }}.*) ;; *) echo "expected React ${{ matrix.react-version }}"; exit 1;; esac
       - run: npm run test:coverage
       - name: Upload coverage
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: coverage-react-${{ matrix.react-version }}
           path: coverage/
+          retention-days: 7
 
   a11y:
     name: 3. Accessibility Audit
@@ -90,11 +92,13 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx playwright test -c playwright.browser.config.ts --project=${{ matrix.browser }} --trace off
       - name: Upload report
+        continue-on-error: true
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: a11y-browser-${{ matrix.browser }}
           path: playwright-report/browser/
+          retention-days: 7
 
   webmcp-browsers:
     name: 3c. WebMCP (real browsers + compatibility table)
@@ -113,11 +117,13 @@ jobs:
       - name: Compatibility table matches these results
         run: node scripts/webmcp-compat.mjs --check
       - name: Upload report
+        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: webmcp-browsers
           path: playwright-report/webmcp/
+          retention-days: 7
 
   security:
     name: 4. Security Scan
@@ -164,6 +170,7 @@ jobs:
         with:
           name: dist
           path: dist/
+          retention-days: 1
 
   sbom:
     name: 6. SBOM (CycloneDX)
@@ -192,7 +199,9 @@ jobs:
       - name: Verify the hosted SBOM against package.json
         run: node scripts/verify-sbom.mjs
       - name: Upload SBOM
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: sbom-cyclonedx
           path: sbom.cdx.json
+          retention-days: 7
