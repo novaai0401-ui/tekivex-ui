@@ -841,6 +841,11 @@ function App() {
 
 Floating panel: filter events by type, see live token counts, inspect tool calls.
 
+For tools that browser agents call on the page (`tekivex-ui/webmcp`), mount
+`TkxAgentToolInspector` beside it: it lists those tools, calls them with
+sample input and shows each step of every call. See
+[WEBMCP.md](WEBMCP.md#inspector).
+
 ## 17 · A2A (Agent-to-Agent)
 
 ```ts
