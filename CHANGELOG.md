@@ -17,6 +17,14 @@ tekivex-ui 6.0, planned for March 2027, will require React 19 and drop React 18.
 
 ### Security
 
+- **WebMCP hardening, part 2: authorisation** (`tekivex-ui/webmcp`). Sprint 2 of [docs/webmcp-hardening-plan.md](docs/webmcp-hardening-plan.md). Threat model T19.
+  - `setAgentAuthorizer()` and a per-tool `authorize` decide whether the app allows a call, after validation and before confirmation. Only `true` or `{ allowed: true }` allows; throwing, rejecting or not answering in 30 s refuses. New error code `forbidden`.
+  - Effect classes: `effect: 'read' | 'write' | 'destructive'` (default `write`), in the manifest and `ctx.effect`. Destructive tools always need confirmation. Form tools are classed (`describe` read, `fill` write, `submit` per the new `submitEffect`).
+  - Permission scopes: `scopes` on a tool, granted with `setAgentGrantedScopes()`. Nothing is granted by default.
+  - `describeCall(input)` gives the confirmation a plain-language sentence. `TkxAgentConfirm` shows it first, warns that destructive actions cannot be undone, and moves raw JSON under "Technical details". `useFormAgentTool` gains `describeSubmit` and `scopes`.
+  - Every call has a random `ctx.idempotencyKey`, shared by the authoriser, confirm hook, approval issuer, handler and audit trail.
+  - `setAgentApprovalIssuer()` turns a confirmed call into a token signed on your server with `createApprovalSigner`; the handler gets it as `ctx.approvalToken` and the server checks it with `createApprovalVerifier`. New error code `approval_failed`.
+  - *Behaviour changes:* tools with `scopes` are refused until the scopes are granted; `effect: 'destructive'` with `requiresConfirmation: false` throws at registration; exhaustive switches over `AgentToolErrorCode` need `forbidden` and `approval_failed`; manifest entries gain `effect` and `scopes`.
 - **WebMCP hardening, part 1** (`tekivex-ui/webmcp`), from a source audit of v5.1.0. The plan for the rest is in [docs/webmcp-hardening-plan.md](docs/webmcp-hardening-plan.md). Threat model T19.
   - **Form data exposure.** `useFormAgentTool`'s `<ns>.describe` returned every value in the form, including fields that were never declared to the agent (passwords, internal IDs). It now returns only declared fields. New field options: `readable: false` (reported as `filled` or `empty`, never by value) and `writable: false` (not settable by `<ns>.fill`).
   - **Nested unknown keys.** Objects nested inside the input accepted any key, so `payment.adminOverride` passed a schema that only declared `payment.amount`. Unknown keys are now rejected at every level unless that object sets `additionalProperties: true`.

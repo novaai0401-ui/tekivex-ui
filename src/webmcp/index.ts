@@ -7,9 +7,10 @@
  *
  *   import { useAgentTool, TkxAgentConfirm } from 'tekivex-ui/webmcp';
  *
- * Every call passes through SecurityCore: schema validation, string
- * sanitisation, per-tool rate limiting, confirmation gates for side effects,
- * and the SHA-256 hash-chained audit trail.
+ * Every call passes through SecurityCore: input limits, schema validation,
+ * string sanitisation, per-tool rate limiting, scopes and authorisation,
+ * confirmation gates for side effects, optional signed approvals, and the
+ * SHA-256 hash-chained audit trail.
  */
 export {
   registerAgentTool,
@@ -19,6 +20,10 @@ export {
   onAgentToolsChange,
   setAgentConfirmHook,
   setAgentConfirmTimeout,
+  setAgentAuthorizer,
+  setAgentGrantedScopes,
+  getAgentGrantedScopes,
+  setAgentApprovalIssuer,
   isWebMcpSupported,
   listAgentTools,
   resetAgentTools,
@@ -39,6 +44,12 @@ export type {
   ConfirmHook,
   ConfirmRequestOptions,
   AgentToolLimits,
+  AgentToolEffect,
+  AgentToolAuthorizer,
+  AgentAuthorizeContext,
+  AgentAuthorizeDecision,
+  AgentApprovalIssuer,
+  AgentApprovalRequest,
 } from './registry';
 export { useAgentTool, useFormAgentTool, useAgentToolManifest, TkxAgentConfirm } from './react';
 export type { AgentFormField, FormAgentToolOptions, TkxAgentConfirmProps } from './react';

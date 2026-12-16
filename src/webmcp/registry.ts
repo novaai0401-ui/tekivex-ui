@@ -27,8 +27,14 @@
  *     rejected at every nesting level unless `additionalProperties: true`
  *   - schemas are checked, cloned and frozen when the tool is registered
  *   - a token-bucket rate limiter per tool (default 30 calls / minute)
- *   - `requiresConfirmation` tools are gated by a consumer-supplied prompt
- *     that sees a frozen copy of the input and expires (default 2 minutes)
+ *   - declared permission scopes must be granted (`setAgentGrantedScopes`)
+ *   - the app's authoriser and the tool's own `authorize` must allow the
+ *     call, before anyone is asked to confirm it
+ *   - `requiresConfirmation` and `effect: 'destructive'` tools are gated by
+ *     a consumer-supplied prompt that sees a frozen copy of the input and a
+ *     plain-language description, and expires (default 2 minutes)
+ *   - an optional approval issuer turns the confirmation into a token the
+ *     server can verify; every call carries a unique idempotency key
  *   - every invocation lands in the SHA-256 hash-chained audit trail
  *
  * Confirmation is the user's consent, not authorisation: a handler that
@@ -100,12 +106,73 @@ export interface AgentToolSchema {
   additionalProperties?: boolean;
 }
 
+/**
+ * What a tool does to the world. `read` tools only return information.
+ * `write` tools change something that can be changed back. `destructive`
+ * tools cannot be undone (pay, delete, send) and always need confirmation.
+ */
+export type AgentToolEffect = 'read' | 'write' | 'destructive';
+
 export interface AgentToolContext {
   /** Which discovery surface delivered the call. */
   via: 'webmcp' | 'direct';
-  /** Monotonic call counter for this tool, useful for idempotency keys. */
+  /** Monotonic call counter for this tool. */
   callId: number;
+  /**
+   * Random, unique per call. Send it to your server (e.g. as an
+   * `Idempotency-Key` header) so a retried request is not applied twice.
+   */
+  idempotencyKey: string;
+  /** The tool's effect class. */
+  effect: AgentToolEffect;
+  /**
+   * Set when an approval issuer is installed (see `setAgentApprovalIssuer`)
+   * and the call was confirmed: a token your server can verify to check that
+   * a person approved exactly this tool, input and idempotency key.
+   */
+  approvalToken?: string;
 }
+
+/** What an authoriser is told about the call it is deciding on. */
+export interface AgentAuthorizeContext {
+  via: AgentToolContext['via'];
+  idempotencyKey: string;
+  /** The scopes granted with `setAgentGrantedScopes`. */
+  grantedScopes: readonly string[];
+}
+
+/**
+ * Only `true` or `{ allowed: true }` allows the call. `reason` is shown to
+ * the agent when the call is refused, so keep it free of secrets.
+ */
+export type AgentAuthorizeDecision = boolean | { allowed: boolean; reason?: string };
+
+/**
+ * Decides whether the app allows a call, before anyone is asked to confirm
+ * it. It sees a frozen copy of the validated input.
+ */
+export type AgentToolAuthorizer = (
+  tool: AgentToolManifestEntry,
+  input: Readonly<Record<string, unknown>>,
+  context: AgentAuthorizeContext,
+) => AgentAuthorizeDecision | Promise<AgentAuthorizeDecision>;
+
+/** What an approval issuer is asked to sign, after the user has approved. */
+export interface AgentApprovalRequest {
+  tool: AgentToolManifestEntry;
+  /** Frozen copy of exactly what the handler will receive. */
+  input: Readonly<Record<string, unknown>>;
+  idempotencyKey: string;
+  /** The text the user saw, when the tool supplies `describeCall`. */
+  description?: string;
+}
+
+/**
+ * Turns a confirmed call into a token a server can verify. Typically posts
+ * the request to your server, which knows who the user is and signs with
+ * `createApprovalSigner` from `tekivex-ui/agent`. Never sign in the browser.
+ */
+export type AgentApprovalIssuer = (request: AgentApprovalRequest) => string | Promise<string>;
 
 export interface AgentToolResult {
   /** Plain-language outcome the agent can read back to the user. */
@@ -133,6 +200,29 @@ export interface AgentToolDefinition<TInput extends Record<string, unknown> = Re
   limits?: AgentToolLimits;
   /** Free-form tags an agent can filter on (`'read-only'`, `'navigation'`…). */
   tags?: readonly string[];
+  /**
+   * What the tool does to the world. Default `'write'`. `'destructive'`
+   * implies `requiresConfirmation` and cannot be combined with
+   * `requiresConfirmation: false`.
+   */
+  effect?: AgentToolEffect;
+  /**
+   * Permission scopes the caller must hold, all of them (e.g.
+   * `['orders:write']`). Grant them with `setAgentGrantedScopes`. A tool with
+   * scopes is refused with `forbidden` until they are granted.
+   */
+  scopes?: readonly string[];
+  /**
+   * Tool-specific policy, run after the global authoriser (see
+   * `setAgentAuthorizer`) and before confirmation. Both must allow the call.
+   */
+  authorize?: AgentToolAuthorizer;
+  /**
+   * One plain sentence for the confirmation dialog, e.g. "Pay €120.00 to
+   * ACME Ltd". It replaces raw JSON as the main thing the user reads, so
+   * build it from the input the handler will receive.
+   */
+  describeCall?: (input: Readonly<TInput>) => string;
 }
 
 export interface AgentToolManifestEntry {
@@ -141,6 +231,8 @@ export interface AgentToolManifestEntry {
   inputSchema: AgentToolSchema;
   requiresConfirmation: boolean;
   tags: readonly string[];
+  effect: AgentToolEffect;
+  scopes: readonly string[];
 }
 
 export interface AgentToolManifest {
@@ -156,6 +248,10 @@ export interface ConfirmRequestOptions {
    * confirmation UI should withdraw the request: its answer is ignored.
    */
   signal: AbortSignal;
+  /** From the tool's `describeCall`, when it has one. Show it prominently. */
+  description?: string;
+  /** Unique per call; the same key the handler and approval issuer get. */
+  idempotencyKey: string;
 }
 
 /**
@@ -175,6 +271,8 @@ export type AgentToolErrorCode =
   | 'confirmation_required'
   | 'confirmation_denied'
   | 'confirmation_expired'
+  | 'forbidden'
+  | 'approval_failed'
   | 'handler_failed';
 
 export interface AgentToolCallOutcome {
@@ -529,14 +627,29 @@ let confirmHook: ConfirmHook | null = null;
 const DEFAULT_CONFIRM_TIMEOUT_MS = 120_000;
 let confirmTimeoutMs = DEFAULT_CONFIRM_TIMEOUT_MS;
 const listeners = new Set<(manifest: AgentToolManifest) => void>();
+let authorizer: AgentToolAuthorizer | null = null;
+let approvalIssuer: AgentApprovalIssuer | null = null;
+let grantedScopes: readonly string[] = Object.freeze([]);
+/** An authoriser or approval issuer that never answers must not hang the agent. */
+const POLICY_TIMEOUT_MS = 30_000;
+const EFFECTS: readonly AgentToolEffect[] = ['read', 'write', 'destructive'];
+const SCOPE_RE = /^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$/;
+const MAX_DESCRIPTION_LENGTH = 300;
+const MAX_REASON_LENGTH = 200;
+
+function needsConfirmation(def: AgentToolDefinition): boolean {
+  return def.requiresConfirmation === true || def.effect === 'destructive';
+}
 
 function toManifestEntry(def: AgentToolDefinition): AgentToolManifestEntry {
   return Object.freeze({
     name: def.name,
     description: def.description,
     inputSchema: def.inputSchema,
-    requiresConfirmation: def.requiresConfirmation === true,
+    requiresConfirmation: needsConfirmation(def),
     tags: Object.freeze([...(def.tags ?? [])]),
+    effect: def.effect ?? 'write',
+    scopes: Object.freeze([...(def.scopes ?? [])]),
   });
 }
 
@@ -613,12 +726,115 @@ export function setAgentConfirmTimeout(ms: number): void {
   confirmTimeoutMs = ms;
 }
 
+/**
+ * Install the app's authorisation policy. It runs for every call, after the
+ * input is validated and before anyone is asked to confirm, so a user can
+ * never approve something the app does not allow. Returns a disposer that
+ * removes this authoriser only if it is still the current one.
+ */
+export function setAgentAuthorizer(fn: AgentToolAuthorizer | null): () => void {
+  if (fn && authorizer && authorizer !== fn) audit('agent_authorizer_replaced', 'webmcp', {});
+  authorizer = fn;
+  return () => {
+    if (authorizer === fn) authorizer = null;
+  };
+}
+
+/**
+ * The permission scopes the current user and session hold. Tools that
+ * declare `scopes` are refused with `forbidden` unless every one is granted.
+ * Call it again when the user signs in or out; `[]` grants nothing.
+ */
+export function setAgentGrantedScopes(scopes: readonly string[]): void {
+  if (!Array.isArray(scopes) || scopes.some((x) => typeof x !== 'string' || !SCOPE_RE.test(x))) {
+    throw new Error('[tekivex-ui/webmcp] scopes must be an array of scope strings like "orders:write".');
+  }
+  grantedScopes = Object.freeze([...new Set(scopes)]);
+  audit('agent_scopes_granted', 'webmcp', { scopes: grantedScopes });
+}
+
+/** The scopes currently granted. */
+export function getAgentGrantedScopes(): readonly string[] {
+  return grantedScopes;
+}
+
+/**
+ * Install an approval issuer. After a person confirms a call, the registry
+ * asks it for a token and passes the token to the handler as
+ * `ctx.approvalToken`. If it fails, the call is refused with
+ * `approval_failed`: a confirmed call without the proof the server expects
+ * would only be rejected there. Returns a disposer.
+ */
+export function setAgentApprovalIssuer(fn: AgentApprovalIssuer | null): () => void {
+  if (fn && approvalIssuer && approvalIssuer !== fn) audit('agent_approval_issuer_replaced', 'webmcp', {});
+  approvalIssuer = fn;
+  return () => {
+    if (approvalIssuer === fn) approvalIssuer = null;
+  };
+}
+
+function newIdempotencyKey(): string {
+  const c = (globalThis as { crypto?: Crypto }).crypto;
+  if (c && typeof c.randomUUID === 'function') return c.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (c && typeof c.getRandomValues === 'function') c.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Run a policy callback with a time limit. Resolves `{ timedOut: true }` instead of hanging. */
+function withTimeout<T>(run: () => T | Promise<T>, ms: number): Promise<{ value: T } | { error: true } | { timedOut: true }> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (r: { value: T } | { error: true } | { timedOut: true }) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve(r);
+    };
+    const timer = setTimeout(() => finish({ timedOut: true }), ms);
+    try {
+      Promise.resolve(run()).then(
+        (value) => finish({ value }),
+        () => finish({ error: true }),
+      );
+    } catch {
+      finish({ error: true });
+    }
+  });
+}
+
+function cleanText(text: unknown, max: number): string | undefined {
+  if (typeof text !== 'string') return undefined;
+  const clean = sanitizeUnicode(text).replace(/\s+/g, ' ').trim();
+  if (!clean) return undefined;
+  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+}
+
+/** Returns null when allowed, or the refusal message. */
+async function runAuthorizer(
+  fn: AgentToolAuthorizer,
+  entry: AgentToolManifestEntry,
+  input: Readonly<Record<string, unknown>>,
+  context: AgentAuthorizeContext,
+): Promise<string | null> {
+  const r = await withTimeout(() => fn(entry, input, context), POLICY_TIMEOUT_MS);
+  if ('timedOut' in r) return 'The authorisation check did not answer in time.';
+  if ('error' in r) return 'The authorisation check failed.';
+  const d = r.value;
+  if (d === true) return null;
+  if (d && typeof d === 'object' && d.allowed === true) return null;
+  const reason = d && typeof d === 'object' ? cleanText(d.reason, MAX_REASON_LENGTH) : undefined;
+  return reason ? escapeHTML(reason) : 'The app does not allow this action.';
+}
+
 type ConfirmDecision = 'approved' | 'denied' | 'expired';
 
 function askConfirmation(
   hook: ConfirmHook,
   entry: AgentToolManifestEntry,
   input: Readonly<Record<string, unknown>>,
+  extra: Omit<ConfirmRequestOptions, 'signal'>,
 ): Promise<ConfirmDecision> {
   const controller = new AbortController();
   return new Promise<ConfirmDecision>((resolve) => {
@@ -635,7 +851,7 @@ function askConfirmation(
     }, confirmTimeoutMs);
     let answer: boolean | Promise<boolean>;
     try {
-      answer = hook(entry, input, { signal: controller.signal });
+      answer = hook(entry, input, { ...extra, signal: controller.signal });
     } catch {
       finish('denied');
       return;
@@ -680,7 +896,42 @@ export async function callAgentTool(
     return { ok: false, error: 'invalid_input', message: validated.errors.join('; ') };
   }
   const entry = toManifestEntry(reg.def);
-  if (reg.def.requiresConfirmation) {
+  const idempotencyKey = newIdempotencyKey();
+  // Policy callbacks and the confirm hook each get their own frozen copy, so
+  // none of them can change what the next one, or the handler, sees.
+
+  // 1. Scopes: every scope the tool declares must be granted.
+  const missing = entry.scopes.filter((x) => !grantedScopes.includes(x));
+  if (missing.length) {
+    audit('agent_tool_forbidden', 'webmcp', { tool: name, via, idempotencyKey, missingScopes: missing });
+    return { ok: false, error: 'forbidden', message: `Missing permission: ${missing.join(', ')}.` };
+  }
+
+  // 2. Authorisers: the app's global policy, then the tool's own.
+  const authContext: AgentAuthorizeContext = Object.freeze({ via, idempotencyKey, grantedScopes });
+  for (const [source, fn] of [
+    ['global', authorizer],
+    ['tool', reg.def.authorize],
+  ] as const) {
+    if (!fn) continue;
+    const refused = await runAuthorizer(fn, entry, cloneFrozen(validated.value), authContext);
+    if (refused) {
+      audit('agent_tool_forbidden', 'webmcp', { tool: name, via, idempotencyKey, by: source });
+      return { ok: false, error: 'forbidden', message: refused };
+    }
+  }
+
+  // 3. Confirmation: the user's consent, asked only for allowed calls.
+  let description: string | undefined;
+  let approvalToken: string | undefined;
+  if (entry.requiresConfirmation) {
+    if (reg.def.describeCall) {
+      try {
+        description = cleanText(reg.def.describeCall(cloneFrozen(validated.value)), MAX_DESCRIPTION_LENGTH);
+      } catch {
+        audit('agent_tool_describe_failed', 'webmcp', { tool: name, via });
+      }
+    }
     if (!confirmHook) {
       emitSecurityEvent(
         'audit',
@@ -696,7 +947,10 @@ export async function callAgentTool(
     }
     // The hook sees a frozen copy: it cannot change what the handler runs
     // with after the user has approved what it showed.
-    const decision = await askConfirmation(confirmHook, entry, cloneFrozen(validated.value));
+    const decision = await askConfirmation(confirmHook, entry, cloneFrozen(validated.value), {
+      idempotencyKey,
+      ...(description ? { description } : {}),
+    });
     if (decision === 'expired') {
       audit('agent_tool_confirmation_expired', 'webmcp', { tool: name, via });
       return {
@@ -706,18 +960,48 @@ export async function callAgentTool(
       };
     }
     if (decision !== 'approved') {
-      audit('agent_tool_denied', 'webmcp', { tool: name, via });
+      audit('agent_tool_denied', 'webmcp', { tool: name, via, idempotencyKey });
       return { ok: false, error: 'confirmation_denied', message: 'The user declined this action.' };
+    }
+    audit('agent_tool_approved', 'webmcp', { tool: name, via, idempotencyKey });
+
+    // 4. Proof of approval for the server, when the app asks for one.
+    if (approvalIssuer) {
+      const issuer = approvalIssuer;
+      const request: AgentApprovalRequest = Object.freeze({
+        tool: entry,
+        input: cloneFrozen(validated.value),
+        idempotencyKey,
+        ...(description ? { description } : {}),
+      });
+      const r = await withTimeout(() => issuer(request), POLICY_TIMEOUT_MS);
+      if (!('value' in r) || typeof r.value !== 'string' || r.value.length === 0) {
+        audit('agent_tool_approval_failed', 'webmcp', { tool: name, via, idempotencyKey });
+        return {
+          ok: false,
+          error: 'approval_failed',
+          message: 'The approval could not be recorded, so the action was not run.',
+        };
+      }
+      approvalToken = r.value;
     }
   }
   reg.calls += 1;
-  const ctx: AgentToolContext = { via, callId: reg.calls };
+  const ctx: AgentToolContext = {
+    via,
+    callId: reg.calls,
+    idempotencyKey,
+    effect: entry.effect,
+    ...(approvalToken ? { approvalToken } : {}),
+  };
   try {
     const result = await reg.def.handler(validated.value, ctx);
     audit('agent_tool_called', 'webmcp', {
       tool: name,
       via,
       callId: ctx.callId,
+      idempotencyKey,
+      effect: entry.effect,
       inputKeys: Object.keys(validated.value),
     });
     return { ok: true, result };
@@ -761,13 +1045,33 @@ export function registerAgentTool<TInput extends Record<string, unknown>>(
   } catch (err) {
     throw new Error(`[tekivex-ui/webmcp] Tool "${def.name}": ${err instanceof Error ? err.message : String(err)}`);
   }
+  if (def.effect !== undefined && !EFFECTS.includes(def.effect)) {
+    throw new Error(`[tekivex-ui/webmcp] Tool "${def.name}": effect must be one of ${EFFECTS.join(', ')}.`);
+  }
+  if (def.effect === 'destructive' && def.requiresConfirmation === false) {
+    throw new Error(
+      `[tekivex-ui/webmcp] Tool "${def.name}" is destructive, so it always needs confirmation; remove requiresConfirmation: false.`,
+    );
+  }
+  if (def.scopes !== undefined && (!Array.isArray(def.scopes) || def.scopes.some((x) => typeof x !== 'string' || !SCOPE_RE.test(x)))) {
+    throw new Error(`[tekivex-ui/webmcp] Tool "${def.name}": scopes must be scope strings like "orders:write".`);
+  }
+  for (const key of ['authorize', 'describeCall'] as const) {
+    if (def[key] !== undefined && typeof def[key] !== 'function') {
+      throw new Error(`[tekivex-ui/webmcp] Tool "${def.name}": ${key} must be a function.`);
+    }
+  }
   // Keep a frozen copy: changing the caller's schema object after
   // registration must not change what is validated or published.
   const inputSchema = cloneFrozen(def.inputSchema);
   const limits = resolveLimits(def.limits);
   const limit = def.rateLimit ?? { calls: 30, perMs: 60_000 };
   const reg: Registered = {
-    def: { ...(def as unknown as AgentToolDefinition), inputSchema },
+    def: {
+      ...(def as unknown as AgentToolDefinition),
+      inputSchema,
+      ...(def.scopes ? { scopes: Object.freeze([...def.scopes]) } : {}),
+    },
     limits,
     limiter: createRateLimiter(limit.calls, Math.max(1, Math.floor(limit.perMs / limit.calls))),
     calls: 0,
@@ -801,7 +1105,8 @@ export function registerAgentTool<TInput extends Record<string, unknown>>(
   }
   audit('agent_tool_registered', 'webmcp', {
     tool: def.name,
-    requiresConfirmation: def.requiresConfirmation === true,
+    requiresConfirmation: needsConfirmation(def as unknown as AgentToolDefinition),
+    effect: def.effect ?? 'write',
   });
   publishSnapshot();
 
@@ -831,7 +1136,10 @@ export function listAgentTools(): readonly string[] {
   return Object.freeze([...tools.keys()]);
 }
 
-/** Test/devtools helper: drop every tool, the confirm hook and the DOM manifest. */
+/**
+ * Test/devtools helper: drop every tool, the confirm hook, the authoriser,
+ * the approval issuer, granted scopes and the DOM manifest.
+ */
 export function resetAgentTools(): void {
   for (const name of [...tools.keys()]) {
     const reg = tools.get(name);
@@ -846,6 +1154,9 @@ export function resetAgentTools(): void {
   }
   confirmHook = null;
   confirmTimeoutMs = DEFAULT_CONFIRM_TIMEOUT_MS;
+  authorizer = null;
+  approvalIssuer = null;
+  grantedScopes = Object.freeze([]);
   publishSnapshot();
 }
 
