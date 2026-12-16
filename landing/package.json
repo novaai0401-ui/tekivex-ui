@@ -11,7 +11,7 @@
   "dependencies": {
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
-    "react-router-dom": "^7.14.2",
+    "react-router-dom": "^7.18.7",
     "recharts": "^2.15.4",
     "tekivex-3d": "file:../packages/tekivex-3d",
     "tekivex-ui": "file:../",
@@ -23,6 +23,6 @@
     "@types/three": "^0.169.0",
     "@vitejs/plugin-react": "^6.0.1",
     "typescript": "^5.9.3",
-    "vite": "^8.0.9"
+    "vite": "^8.4.4"
   }
 }
