@@ -26,6 +26,14 @@ tekivex-ui 6.0, planned for March 2027, will require React 19 and drop React 18.
 
 ### Security
 
+- **WebMCP hardening, part 3: browser interoperability** (`tekivex-ui/webmcp`). Sprint 3 of [docs/webmcp-hardening-plan.md](docs/webmcp-hardening-plan.md).
+  - The bridge now reaches real browsers. The WebMCP draft moved tool registration from `navigator.modelContext` to `document.modelContext` (what Chromium 158 ships behind `--enable-features=WebMCP`) and then to `window.toolManager`; the bridge supports all three, publishes to one, and unregisters with an `AbortSignal`.
+  - Tools are published with `annotations` (`readOnlyHint`, `consequentialHint`, `untrustedContentHint`), an optional `title`, and an `outputSchema`. New definition fields: `title`, `untrustedOutput`.
+  - For the draft APIs, `execute` resolves with `{ ok, summary, data }` or `{ ok: false, error, message }` instead of rejecting, because the browser hides a rejection's reason from the agent.
+  - Cancellation: the browser's signal, or `callAgentTool(name, input, via, { signal })`, withdraws an open confirmation and returns the new `cancelled` code; handlers get `ctx.signal`.
+  - Lifecycle: `refreshAgentHost()` and a `load` check publish tools when the API appears late; tools are withdrawn on `pagehide` and restored on `pageshow`. `getAgentHostKind()` reports the API in use.
+  - Tests: every API shape, Strict Mode, transitions, Suspense, hydration and plain-Node SSR; `TkxAgentConfirm` in Chromium, Firefox and WebKit; the bridge against Chromium's own WebMCP; a tool in the Next.js and Vite consumer smoke apps. The compatibility table in `docs/WEBMCP.md` is generated from these results and checked in CI.
+  - *Behaviour changes:* through `document.modelContext` / `window.toolManager`, refusals arrive as `{ ok: false, … }` values; exhaustive switches over `AgentToolErrorCode` need `cancelled`; manifest entries gain `untrustedOutput` (and `title` when set). The early-preview `navigator.modelContext` path is unchanged.
 - **WebMCP hardening, part 2: authorisation** (`tekivex-ui/webmcp`). Sprint 2 of [docs/webmcp-hardening-plan.md](docs/webmcp-hardening-plan.md). Threat model T19.
   - `setAgentAuthorizer()` and a per-tool `authorize` decide whether the app allows a call, after validation and before confirmation. Only `true` or `{ allowed: true }` allows; throwing, rejecting or not answering in 30 s refuses. New error code `forbidden`.
   - Effect classes: `effect: 'read' | 'write' | 'destructive'` (default `write`), in the manifest and `ctx.effect`. Destructive tools always need confirmation. Form tools are classed (`describe` read, `fill` write, `submit` per the new `submitEffect`).

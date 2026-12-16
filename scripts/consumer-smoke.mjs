@@ -19,8 +19,11 @@
 //      next: `next build` (type-checks; fails on the old chunk-format
 //      regression strings).
 //   5. Serve the production build and drive it in Chromium (Playwright):
-//      SSR markup present (next), click, type, open and Escape-close a
-//      dialog — with zero console errors, page errors or hydration warnings.
+//      SSR markup present (next) without an agent-tool manifest, click,
+//      type, a tekivex-ui/webmcp tool registered exactly once after
+//      hydration (and called through the browser's WebMCP API when the
+//      Chromium build has one), open and Escape-close a dialog — with zero
+//      console errors, page errors or hydration warnings.
 //
 // Env: CONSUMER_SMOKE_KEEP=1 keeps the scratch dir; CHROMIUM_PATH overrides
 // the browser binary.
@@ -172,6 +175,10 @@ async function main() {
     for (const text of ['Server-rendered heading', 'Clicked 0 times']) {
       if (!html.includes(text)) throw new Error(`server HTML is missing "${text}"`);
     }
+    // Agent tools register in effects, which do not run on the server.
+    if (html.includes('application/tekivex-agent-tools+json')) {
+      throw new Error('server HTML already contains the agent-tool manifest');
+    }
     console.log('  ✓ server HTML contains the server and client component markup');
   }
   console.log(`  ✓ ${url}`);
@@ -180,7 +187,11 @@ async function main() {
   const { chromium } = createRequire(join(ROOT, 'package.json'))('playwright');
   // CHROMIUM_PATH: use a preinstalled browser when the repo's Playwright
   // version has none downloaded (CI runs `npx playwright install chromium`).
-  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  const browser = await chromium.launch({
+    ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+    // Exposes the browser's WebMCP API where this Chromium build has one.
+    args: ['--enable-features=WebMCP'],
+  });
   try {
     const page = await browser.newPage();
     const problems = [];
@@ -207,6 +218,36 @@ async function main() {
     await page.getByLabel('Your name').fill('Ada');
     await page.getByTestId('greeting').getByText('Hello, Ada').waitFor();
     console.log('  ✓ controlled input updates state');
+
+    // tekivex-ui/webmcp after hydration: the tool is registered once, on
+    // both in-page surfaces, and calling it updates React state. When the
+    // browser has a WebMCP API (Chromium with --enable-features=WebMCP),
+    // the call goes through the browser, as an agent's would.
+    const agent = await page.evaluate(async () => {
+      const snapshot = window.__tekivex_agent_tools__;
+      const manifest = document.querySelector('script[type="application/tekivex-agent-tools+json"]');
+      const names = (snapshot?.tools ?? []).map((t) => t.name);
+      const out = { names, manifestHasTool: !!manifest?.textContent?.includes('smoke.greet'), via: 'none' };
+      const mc = document.modelContext;
+      if (mc?.getTools && mc?.executeTool) {
+        const tool = (await mc.getTools()).find((t) => t.name === 'smoke.greet');
+        out.via = 'document.modelContext';
+        out.result = tool ? JSON.parse(await mc.executeTool(tool, { name: 'Agent' })) : 'not listed';
+      }
+      return out;
+    });
+    if (agent.names.filter((n) => n === 'smoke.greet').length !== 1) {
+      throw new Error(`expected smoke.greet registered once, got [${agent.names.join(', ')}]`);
+    }
+    if (!agent.manifestHasTool) throw new Error('the DOM agent-tool manifest does not list smoke.greet');
+    console.log('  ✓ webmcp tool registered once after hydration (snapshot + DOM manifest)');
+    if (agent.via !== 'none') {
+      if (agent.result?.ok !== true) throw new Error(`calling smoke.greet through ${agent.via} failed: ${JSON.stringify(agent.result)}`);
+      await page.getByTestId('greeting').getByText('Hello, Agent').waitFor();
+      console.log(`  ✓ webmcp tool called through ${agent.via} updates state`);
+    } else {
+      console.log('  - no browser WebMCP API in this Chromium build; browser call not checked');
+    }
 
     await page.getByTestId('open-modal').click();
     const dialog = page.getByRole('dialog', { name: 'Smoke dialog' });

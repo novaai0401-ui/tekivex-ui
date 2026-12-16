@@ -35,7 +35,7 @@ if (REPORTING || STRICT) {
   afterEach(async (ctx) => {
     let failure: string | null = null;
     try {
-      if (document.body && document.body.firstChild) {
+      if (typeof document !== 'undefined' && document.body && document.body.firstChild) {
         const violations = validateAria(document.body);
         if (violations.length) {
           const testName = ctx.task?.name ?? 'unknown';
@@ -65,7 +65,7 @@ if (REPORTING || STRICT) {
       } catch {
         /* this test file does not use RTL */
       }
-      document.body.innerHTML = '';
+      if (typeof document !== 'undefined') document.body.innerHTML = '';
     }
     if (failure) throw new Error(failure);
   });

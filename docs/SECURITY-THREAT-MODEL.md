@@ -87,6 +87,7 @@ present.
 | T19 | `setAgentAuthorizer` | `src/webmcp/registry.ts` | `tests/webmcp-authz.test.tsx` |
 | T19 | `setAgentGrantedScopes` | `src/webmcp/registry.ts` | `tests/webmcp-authz.test.tsx` |
 | T19 | `setAgentApprovalIssuer` | `src/webmcp/registry.ts` | `tests/webmcp-authz.test.tsx` |
+| T19 | `refreshAgentHost` | `src/webmcp/registry.ts` | `tests/webmcp-interop.test.tsx`, `tests/browser-webmcp/native.spec.ts` |
 | Audit | `verifyAuditIntegrity` | `src/engine/security.ts` | `tests/security.test.ts` |
 
 ---
