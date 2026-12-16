@@ -4,17 +4,17 @@
 
 **The React component library that ships with a threat model.**
 
-WCAG 2.1 AAA target (third-party audit on roadmap, not yet completed) · WAI-ARIA 1.2 · **SecurityCore** (XSS · clickjacking · Trojan Source · CSP · PII · magic-byte MIME · Trusted Types) · **116 production components** (+ 4 experimental, opt-in) · Zero runtime dependencies in core
+WCAG 2.1 AAA target (third-party audit on roadmap, not yet completed) · WAI-ARIA 1.2 · **SecurityCore** (XSS · clickjacking · Trojan Source · CSP · PII · magic-byte MIME · Trusted Types) · **180 components** (+ 4 experimental, opt-in) · Zero runtime dependencies in core
 
 📄 **[Security Threat Model](./docs/SECURITY-THREAT-MODEL.md)** — the only mainstream React UI library that publishes one. 17 threats with CWE/OWASP references, each mapped to the source file and tests that implement its control (re-reviewed for v5.0).
 
 [![npm version](https://img.shields.io/npm/v/tekivex-ui?color=00f5d4&label=tekivex-ui&logo=npm)](https://www.npmjs.com/package/tekivex-ui)
 [![npm downloads](https://img.shields.io/npm/dw/tekivex-ui?color=00f5d4)](https://www.npmjs.com/package/tekivex-ui)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00f5d4.svg)](./LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178c6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18+-61dafb.svg?logo=react&logoColor=white)](https://react.dev/)
 [![WCAG 2.1 AA + APG](https://img.shields.io/badge/WCAG-2.1%20AA%20%2B%20APG-00c853.svg)](https://www.w3.org/TR/WCAG21/)
-[![Tests](https://img.shields.io/badge/Tests-1798%20passing-00c853.svg)](#testing)
+[![CI](https://github.com/novaai0401-ui/tekivex-ui/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/novaai0401-ui/tekivex-ui/actions/workflows/ci.yml)
 [![SecurityCore](https://img.shields.io/badge/SecurityCore-v3.0-f72585.svg)](./docs/SECURITY-THREAT-MODEL.md)
 [![Socket.dev](https://socket.dev/api/badge/npm/package/tekivex-ui)](https://socket.dev/npm/package/tekivex-ui)
 [![SBOM](https://img.shields.io/badge/SBOM-CycloneDX%201.5-7c5cff.svg)](https://www.tekivex.com/ui/security/sbom.json)
@@ -25,7 +25,7 @@ WCAG 2.1 AAA target (third-party audit on roadmap, not yet completed) · WAI-ARI
 npm install tekivex-ui
 ```
 
-[📖 Docs](https://www.tekivex.com/ui) · [🚀 Demo](https://www.tekivex.com/ui) · [📦 npm](https://www.npmjs.com/package/tekivex-ui) · [🐛 Report Issue](https://github.com/007krcs/tekivex-ui/issues) · [⭐ Star](https://github.com/007krcs/tekivex-ui/stargazers)
+[📖 Docs](https://www.tekivex.com/ui) · [🚀 Demo](https://www.tekivex.com/ui) · [📦 npm](https://www.npmjs.com/package/tekivex-ui) · [🐛 Report Issue](https://github.com/novaai0401-ui/tekivex-ui/issues) · [⭐ Star](https://github.com/novaai0401-ui/tekivex-ui/stargazers)
 
 </div>
 
@@ -66,40 +66,39 @@ current install matrix.
 
 ## Project status — read before adopting
 
-TekiVex UI is **pre-1.0** and currently maintained by a single developer
-([007krcs](https://github.com/007krcs)) on `novaai0401@gmail.com`. We
-ship a public [CycloneDX SBOM](https://www.tekivex.com/ui/security/sbom.json),
-a [security threat model](./docs/SECURITY-THREAT-MODEL.md) (17
-threats with CWE/OWASP refs, re-reviewed for v5.0), and 1,798 tests at the published version — but
-none of that substitutes for the human-scale risk of any pre-1.0,
-single-maintainer library.
+TekiVex UI is at **5.x** and follows [VERSIONING.md](./VERSIONING.md):
+breaking changes only in a major release, at most one major per quarter, each
+with a migration guide. It is maintained by a small team (see
+[Contributing](#contributing)); weigh that as you would for any library with
+few maintainers. We ship a public [CycloneDX SBOM](https://www.tekivex.com/ui/security/sbom.json)
+and a [security threat model](./docs/SECURITY-THREAT-MODEL.md) (17 threats
+with CWE/OWASP refs, re-reviewed for v5.0).
 
-When published from CI, releases carry npm
-[provenance attestations](https://docs.npmjs.com/generating-provenance-statements).
-Local releases (currently the norm during pre-1.0) do not — verify
-provenance status with `npm view tekivex-ui --json | jq '.dist.attestations'`
-if it matters to your supply-chain policy.
+Releases are published from CI with npm
+[Trusted Publishing](https://docs.npmjs.com/trusted-publishers) and carry
+[provenance attestations](https://docs.npmjs.com/generating-provenance-statements)
+(5.0.0 and later). Check a version with
+`npm view tekivex-ui@<version> dist.attestations`.
 
 **Honest guidance:**
 
-- **Pin your version** (`"tekivex-ui": "3.18.0"`, not `"^3.18.0"`) until v4.0
+- **Stay within the major** (`"tekivex-ui": "^5.1.0"`): minor and patch releases don't break the stable API. 6.0 requires React 19 — see below.
 - **Read [TROUBLESHOOTING.md](./TROUBLESHOOTING.md)** before integrating — covers known Next.js / RSC / SSR / hydration issues
 - **Audit the SBOM** at [`www.tekivex.com/ui/security/sbom.json`](https://www.tekivex.com/ui/security/sbom.json) — lists the peer dependencies and zero runtime deps, checked against `package.json` in CI; each GitHub release adds an SBOM with the tarball's hashes and every file, checkable with `node scripts/verify-sbom.mjs sbom.cdx.json --registry tekivex-ui@<version>`
 - **Verify the package** with `npm view tekivex-ui` before installing if you're concerned about typosquats (the legitimate name is exactly `tekivex-ui`)
 - **Check Socket.dev** [![Socket.dev](https://socket.dev/api/badge/npm/package/tekivex-ui)](https://socket.dev/npm/package/tekivex-ui) for supply-chain risk score
 - **For regulated-industry teams**: we're open to design-partner collaborations with regulated-industry teams — see [`docs/design-partners/README.md`](./docs/design-partners/README.md) for the playbook. No reserved slots, no formal program in place yet; reach out if it fits your situation.
 
-**Expect breaking changes at v4.0** — see [docs/ROADMAP.md](./docs/ROADMAP.md).
-Until then, the API surface marked stable will not break in minor or
-patch releases.
+**Next major: 6.0, planned for March 2027, requires React 19.** 5.x keeps
+supporting React 18 and gets security fixes for 6 months after 6.0 ships. How
+to prepare: [docs/migrations/v5-to-v6.md](./docs/migrations/v5-to-v6.md).
+Within 5.x, the API surface marked stable will not break in minor or patch
+releases.
 
-**Recent compatibility fixes** (v3.18, published 2026-05-28):
+**What's new in 5.x** (full list in the [CHANGELOG](./CHANGELOG.md)):
 
-- Build no longer emits Vite's chunk runtime format — **works in Next.js / RSC** (was broken pre-v3.18)
-- ThemeProvider `mode="auto"` is now SSR-safe + `themeInitScript()` helper for FOUC-free initialisation
-- `'use client'` directives on every hook-using component
-- `isDisabled` absorbed as a deprecated alias (no longer pollutes DOM)
-- `background` / `backgroundImage` shorthand conflict removed
+- **5.1** — 6.0's React 19 requirement announced, with a one-time development warning on React 18; the headless form hook is now `useFormFields` (`useFormState` still works, deprecated); every demo page is free of serious and critical axe violations; each GitHub release carries an SBOM checked against the npm tarball.
+- **5.0** — safer agent-runtime defaults (tool input validated against its schema, remote images blocked by default, broader PII redaction, MCP and retrieval results guarded) and an allow-list `sanitizeHref`. See [docs/migrations/v4-to-v5.md](./docs/migrations/v4-to-v5.md).
 
 ---
 
@@ -113,30 +112,6 @@ The resume + biodata templates have moved into their own repos so apps that only
 | Marriage biodata builder | [`tekivex-biodata-templates`](https://github.com/007krcs/tekivex-biodata-templates) — 12 templates with auto religious symbols + custom logo upload + 11 vendored biodata-app helpers |
 
 Both repos ship the same generator pattern (form → A4 preview → 1-page print), the same locked-by-default policy, and the same image-upload UX as the original `TkxTemplateGenerator` in this repo (which is staying for backward compatibility).
-
----
-
-## What's new in v3.6 → v3.15
-
-| Component                | Lands in | Tests | Coverage              |
-| ------------------------ | -------- | ----- | --------------------- |
-| `TkxFormBuilder`         | v3.6     | 17    | (full unit)           |
-| `TkxMindMap`             | v3.7     | 12    | (full unit)           |
-| `TkxGantt`               | v3.8     | 14    | (full unit)           |
-| `TkxSpreadsheet`         | v3.9     | 29    | (full unit)           |
-| `TkxPivotTable`          | v3.10    | 12    | (full unit)           |
-| `TkxDataExplorer`        | v3.11    | 21    | (full unit)           |
-| `TkxHolographicAdvanced` | v3.12    | 28    | 93 / 94 / 91 / 89     |
-| `TkxCommandPalette`      | v3.13    | 16    | (full unit)           |
-| `TkxFormulaBar`          | v3.14    | 18    | **100 / 100 / 100 / 90** |
-| `TkxFlowChart`           | v3.15    | 40    | **97 / 96 / 95 / 86** |
-
-Coverage notation: lines / statements / functions / branches.
-
-Pair `tekivex-ui` with [`tekivex-3d`](./packages/tekivex-3d/) for the
-spatial UI toolkit (Scene, Panorama360, Hotspot, XRSession, Model3D,
-Logo3D, ParticleField, OrbitControls, Starfield, Planet, OrbitPath,
-Portal3D, Avatar3D — 14 primitives at source v0.7).
 
 ---
 
@@ -183,7 +158,7 @@ hash-chained audit trail. Reference: [docs/WEBMCP.md](./docs/WEBMCP.md).
 | Tamper-evident SHA-256 hash-chained audit trail | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Published threat model | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Full-featured DataGrid — **free** | ✅ | 💰 Pro | Partial | Partial | ❌ |
-| 116 production components — **free** | ✅ | ✅ | ✅ | ✅ | 30 |
+| 180 components — **free** | ✅ | ✅ | ✅ | ✅ | 30 |
 | Hooks layer (a11y, theme, i18n) | ✅ | ❌ | ❌ | ✅ | ✅ |
 | i18n — 44 locales incl. RTL | ✅ | ✅ | ✅ | Partial | ❌ |
 | Plugin-extensible CSS engine | ✅ | ❌ | ❌ | ❌ | ❌ |
@@ -290,17 +265,17 @@ TekiVex UI ships **tree-shakeable entry points** — import only what you need.
 every component.
 
 ```ts
-// Core components + theme + engine  (~234 kB gzip whole entry; an app using
+// Core components + theme + engine  (~236 kB gzip whole entry; an app using
 // only TkxButton ships ~11 kB — unused components are tree-shaken)
 import { TkxButton, ThemeProvider, useTheme } from 'tekivex-ui';
 
-// 7 chart types built on Recharts  (~3 kB gzip on top of recharts)
+// 7 chart types built on Recharts  (~6 kB gzip whole entry, on top of recharts)
 import { TkxAreaChart, TkxBarChart, TkxLineChart, TkxPieChart } from 'tekivex-ui/charts';
 
-// 10 headless hooks — zero styles, your UI  (~2.6 kB gzip)
+// Headless hooks — zero styles, your UI  (useDisclosure alone: ~0.7 kB gzip)
 import { useDisclosure, useFormFields, useListSelection } from 'tekivex-ui/headless';
 
-// Agent runtime — Anthropic/OpenAI/Gemini/Ollama, RAG, MCP, A2A, tools (~16 kB gzip)
+// Agent runtime — Anthropic/OpenAI/Gemini/Ollama, RAG, MCP, A2A, tools (~31 kB gzip whole entry)
 import { createAgent, AnthropicProvider, useAgent } from 'tekivex-ui/agent';
 
 // The same agent runtime without React: for Vue, Svelte, Solid, vanilla and servers
@@ -311,7 +286,9 @@ import { createAgent, createUseAgentVue } from 'tekivex-ui/agent/runtime';
 
 ---
 
-## Components (115)
+## Components
+
+Highlights from the core entry, which exports 151 of the 180 components (the rest are in `tekivex-ui/charts`, `/agent`, `/realtime`, `/quantum` and `/webmcp`). The full list, with the tests and accessibility checks behind each one, is [docs/component-a11y.md](docs/component-a11y.md).
 
 <details>
 <summary><strong>Layout & Navigation</strong></summary>
@@ -424,7 +401,7 @@ import { createAgent, createUseAgentVue } from 'tekivex-ui/agent/runtime';
 
 These components live in-tree but are excluded from the public barrel — the
 API surface, prop names, and runtime behaviour MAY change in any minor
-release. They are not counted in the 115-component headline number.
+release. They are not counted in the 180-component headline number.
 
 Import path: `import { TkxQuantumForm } from 'tekivex-ui/experimental';`
 
@@ -496,7 +473,6 @@ import {
   useListSelection,  // multi-select with selectAll / toggleAll
   useLocalStorage,   // SSR-safe persisted state
   useMediaQuery,     // reactive media query
-  useBreakpoint,     // sm/md/lg/xl/xxl/isMobile/isTablet/isDesktop
   useFormFields,     // headless form with validation + dirty tracking (was useFormState)
   useRovingTabIndex, // WAI-ARIA roving tabIndex keyboard navigation
   useIntersectionObserver, // viewport visibility
@@ -563,12 +539,14 @@ CSS custom properties are injected automatically — no flash of unstyled conten
 ## Internationalisation (44 locales)
 
 ```tsx
-import { I18nProvider, zhCN, arSA, jaJP, ptBR } from 'tekivex-ui';
+import { I18nProvider } from 'tekivex-ui';
 
-<I18nProvider locale="zh-CN">  {/* RTL is detected automatically for ar-SA, he-IL, fa-IR */}
+<I18nProvider locale="zh-CN">  {/* RTL is detected automatically for ar-SA, he-IL, fa-IR, ur-PK */}
   <App />
 </I18nProvider>
 ```
+
+The locale string tables themselves (`zhCN`, `arSA`, …) are exported from `tekivex-ui/i18n`.
 
 **Supported locales:**
 
@@ -576,9 +554,11 @@ import { I18nProvider, zhCN, arSA, jaJP, ptBR } from 'tekivex-ui';
 |---|---|
 | English | `en-US` |
 | Romance | `es-ES` · `pt-BR` · `pt-PT` · `fr-FR` · `it-IT` · `ro-RO` |
-| Germanic | `de-DE` · `nl-NL` · `sv-SE` · `da-DK` |
-| Slavic | `pl-PL` · `ru-RU` · `uk-UA` · `cs-CZ` · `hu-HU` |
-| Middle East (RTL) | `ar-SA` · `he-IL` · `fa-IR` |
+| Germanic & Nordic | `de-DE` · `nl-NL` · `sv-SE` · `da-DK` · `nb-NO` |
+| Slavic | `pl-PL` · `ru-RU` · `uk-UA` · `cs-CZ` · `sk-SK` · `bg-BG` · `hr-HR` · `sl-SI` |
+| Baltic, Finnic & Hungarian | `et-EE` · `fi-FI` · `lt-LT` · `lv-LV` · `hu-HU` |
+| RTL | `ar-SA` · `he-IL` · `fa-IR` · `ur-PK` |
+| India | `hi-IN` · `bn-IN` · `gu-IN` · `mr-IN` · `pa-IN` · `ta-IN` · `te-IN` |
 | East Asia | `ja-JP` · `ko-KR` · `zh-CN` · `zh-TW` |
 | Southeast Asia | `th-TH` · `vi-VN` · `id-ID` |
 | Other | `tr-TR` |
@@ -662,13 +642,13 @@ That audit covered the APG keyboard and ARIA patterns. For everything else, [`do
 
 It is generated from the test suites, and CI fails when it is out of date. Every demo page is free of serious and critical axe violations in both themes, and CI fails if one appears.
 
-- ✅ Contrast ratio ≥ **7:1** for all text (AAA, not just AA's 4.5:1) — verified via internal `meetsAAA()` helper
+- ✅ **Contrast** — the built-in themes meet **4.5:1** (AA) for text, checked in unit tests; the high-contrast themes (`highContrastLight` / `highContrastDark`, used automatically when the OS asks for more contrast) meet **7:1** (AAA)
 - ✅ Full **keyboard navigation** — Tab, Enter, Space, Arrow keys, Escape (APG-audited)
 - ✅ Correct **ARIA roles, states & properties** (WAI-ARIA 1.2, APG-audited)
 - ✅ **Focus management** — focus trap + focus restore in modals, drawers, palettes, pickers; visible focus rings
 - ✅ **Reduced-motion** — all animations respect `prefers-reduced-motion`
 - ✅ **Screen reader** tested — live regions, `sr-only` text, meaningful `alt`
-- ✅ **RTL support** — layout mirrors automatically for Arabic, Hebrew, Persian
+- ✅ **RTL support** — layout mirrors automatically for Arabic, Hebrew, Persian and Urdu
 
 ---
 
@@ -727,14 +707,14 @@ Seven full-page templates included in the demo:
 ## Development
 
 ```bash
-git clone https://www.tekivex.com/ui
+git clone https://github.com/novaai0401-ui/tekivex-ui.git
 cd tekivex-ui
 npm install
 
 # Build the library
 npm run build
 
-# Run all 1798 tests
+# Run the test suite
 npm test
 
 # Run tests with coverage report
@@ -764,11 +744,11 @@ npm run security:audit
 ## Testing
 
 ```
-90 dedicated component test files · 1798 tests · 0 failures · 1 todo
-Coverage: 64.84% lines · 51.10% functions · 56.77% branches · 61.41% statements (ratchet enforced in CI)
+184 test files · 2,983 tests (December 2026)
+Coverage: 76.90% lines · 66.92% functions · 68.63% branches · 73.97% statements
 ```
 
-Coverage includes dedicated unit tests for 88 of 116 production components plus smoke coverage for the rest, 7 chart types, headless hooks (incl. useWebSocket / useSSE / useMediaQuery), the TKX CSS engine, the WCAG engine, the security (Shield) engine, the i18n provider, and Indian KYC validators (Aadhaar Verhoeff, PAN, Voter ID, DL).
+177 of the 184 exported components are rendered by unit tests; [docs/component-a11y.md](docs/component-a11y.md) lists which tests cover each one, and is regenerated in CI. The suite also covers the 7 chart types, the headless hooks (incl. useWebSocket / useSSE / useMediaQuery), the TKX CSS engine, the WCAG engine, the security (Shield) engine, the i18n provider, and the Indian KYC validators (Aadhaar Verhoeff, PAN, Voter ID, DL).
 
 Coverage thresholds are enforced as a CI ratchet in `vitest.config.ts` — the floor never drops between releases. Path to 90/90/85 is documented in [`docs/test-coverage-roadmap.md`](./docs/test-coverage-roadmap.md).
 
@@ -779,23 +759,10 @@ Coverage thresholds are enforced as a CI ratchet in `vitest.config.ts` — the f
 Full roadmap with version targets, owners, and definition-of-done at
 **[`docs/ROADMAP.md`](./docs/ROADMAP.md)**.
 
-**Nearest milestones:**
+**Next:**
 
-- **v3.18** (target 2026-07-15) — *"Land the audit + first partner."* Sign
-  a third-party WCAG audit SOW (Deque / TPGi / WebAIM), land 1 design-partner
-  logo, lift `TkxDataGrid` to 50+ tests. No new components.
-- **v3.19** (target 2026-09-01) — *"Coverage + DataGrid completeness."*
-  Ratchet coverage 64.84% → 75% lines, ship DataGrid column-pinning and
-  row-grouping, deep-test `TkxSelect`, `TkxDatePicker`, `TkxMenu`,
-  `TkxOrgChart`, `TkxTreeView`.
-- **v3.20** (target 2026-10-15) — *"Forms + i18n depth."* Zod + Valibot
-  resolvers for `TkxForm`, RHF adapter, drop hardcoded-string count below
-  100, ship 9 new locales (35 → 44).
-- **v3.21** (target 2026-12-01) — *"Charts + visualizations."* New
-  `TkxHeatmap`, `TkxFunnelChart`, `TkxTreemap`, `TkxGauge`, `TkxSparkline`.
-- **v4.0** (target 2026-12 to 2027-Q1) — *"Stable."* Third-party AAA VPAT
-  published, 90/90/85 coverage, 70+ locales, 5 published case studies,
-  React 19 required, codemod for the v3 → v4 migration.
+- **5.2** — React 19 features with a React 18 fallback: form `action` support (`useActionState` / `useFormStatus`), `useOptimistic` in the agent and realtime components, and in-place `<title>` / `<meta>`.
+- **6.0** (planned March 2027) — requires React 19: components take `ref` as a prop (codemod provided), React 18 code paths removed. See [docs/migrations/v5-to-v6.md](./docs/migrations/v5-to-v6.md).
 
 [Read the full plan, what we WILL NOT do, and how to propose changes →
 `docs/ROADMAP.md`](./docs/ROADMAP.md)
@@ -806,7 +773,7 @@ Full roadmap with version targets, owners, and definition-of-done at
 
 Found a bug or have a feature request? Please open an issue on our dedicated issue tracker:
 
-**👉 [github.com/007krcs/tekivex-ui/issues](https://github.com/007krcs/tekivex-ui/issues)**
+**👉 [github.com/novaai0401-ui/tekivex-ui/issues](https://github.com/novaai0401-ui/tekivex-ui/issues)**
 
 When reporting, please include:
 - tekivex-ui version (`npm list tekivex-ui`)
@@ -834,6 +801,6 @@ Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) befo
 
 Made with ⚡ by the TekiVex team
 
-**[npm](https://www.npmjs.com/package/tekivex-ui) · [GitHub](https://www.tekivex.com/ui) · [Docs](https://www.tekivex.com/ui)**
+**[npm](https://www.npmjs.com/package/tekivex-ui) · [GitHub](https://github.com/novaai0401-ui/tekivex-ui) · [Docs](https://www.tekivex.com/ui)**
 
 </div>

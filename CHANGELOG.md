@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **`TkxSelect`** cleared its typeahead reset timer only on the next keypress, so a select unmounted within 800 ms of typing set state after unmounting. The timer is now cleared on unmount.
 
+### Documentation
+- **README (the npm package page) brought up to date.**
+  - Fixed five example imports that did not exist: `useBreakpoint` from `tekivex-ui/headless`, and the locale tables (`zhCN`, `arSA`, `jaJP`, `ptBR`) from the root entry. The locale tables are in `tekivex-ui/i18n`.
+  - Removed claims left from 3.x: "pre-1.0", "pin 3.18.0 until v4.0", "local releases have no provenance", the v3.6–v3.15 table and a roadmap of past dates. Added a 5.x summary and the 6.0 plan.
+  - Corrected the numbers: 180 components (was 116 or 115 in different places), test count and coverage, entry sizes, all 44 locales in the table (it listed 28), and the TypeScript version.
+  - Replaced "≥ 7:1 contrast for all text" with what is tested: 4.5:1 for the built-in themes and 7:1 for the high-contrast themes.
+  - Pointed the issue, star and clone links at `github.com/novaai0401-ui/tekivex-ui`. The test-count badge is now the CI status badge.
+- **New CI check:** `npm run check:readme` (`scripts/check-readme-imports.mjs`) fails when a name that the README examples import from `tekivex-ui` is not exported by that entry's built type declarations.
+
 ## [5.1.0] — 2026-12-15
 
 ### Announcement: 6.0 will require React 19
