@@ -37,14 +37,24 @@ means every call goes through the same gates the rest of the library uses:
 3. **String sanitisation**: control characters, bidi overrides, zero-width
    and soft-hyphen characters removed (Trojan Source, CVE-2021-42574).
 4. **Per-tool rate limiting**: token bucket, default 30 calls / minute.
-5. **Confirmation gates**: `requiresConfirmation: true` tools do not run
-   until a human approves through `TkxAgentConfirm`. No confirm UI mounted →
-   the tool refuses. Fail closed. The confirmation shows a frozen copy of
-   exactly the input the handler will get, and expires after 2 minutes.
-6. **Audit trail**: registration, every call, every refusal is appended to
+5. **Scopes and authorisation**: tools can require permission scopes, and
+   an app-wide authoriser plus a per-tool `authorize` decide whether a call
+   is allowed, before anyone is asked to confirm it. Refusals return
+   `forbidden`. See [Confirmation is not authorisation](#confirmation-is-not-authorisation).
+6. **Confirmation gates**: `requiresConfirmation: true` and
+   `effect: 'destructive'` tools do not run until a human approves through
+   `TkxAgentConfirm`. No confirm UI mounted → the tool refuses. Fail closed.
+   The confirmation shows a plain-language description when the tool has
+   one, plus a frozen copy of exactly the input the handler will get, and
+   expires after 2 minutes.
+7. **Proof for the server**: every call has an idempotency key, and an
+   optional approval issuer gives confirmed calls a token the server can
+   verify with `createApprovalVerifier`.
+8. **Audit trail**: registration, every call, every refusal is appended to
    the SHA-256 hash-chained log (`getAuditLog({ component: 'webmcp' })`).
 
-This is defence for the page. It is not an authorisation system: see
+These checks protect the page; your server must still authorise every
+request it receives. See
 [Confirmation is not authorisation](#confirmation-is-not-authorisation).
 The remaining work before WebMCP is enterprise-ready is tracked in
 [webmcp-hardening-plan.md](webmcp-hardening-plan.md).
@@ -214,33 +224,168 @@ that they are allowed to do it, that the amount or destination is what your
 server expects, or that the request is not a duplicate. A page tool runs in
 the browser, where the user, an extension or an injected script can call the
 handler directly. Treat every handler that changes server state as an
-untrusted client request:
+untrusted client request, and use the browser-side checks below to refuse
+early and to show the user what they are agreeing to.
+
+Every call goes through these steps in order. A refusal at any step stops it:
+
+| Step | Refuses with | Set up with |
+|---|---|---|
+| Rate limit, input limits, schema | `rate_limited`, `invalid_input` | the tool definition |
+| Scopes | `forbidden` | `scopes` on the tool, `setAgentGrantedScopes()` |
+| Authorisers | `forbidden` | `setAgentAuthorizer()`, then the tool's `authorize` |
+| Confirmation | `confirmation_required`, `_denied`, `_expired` | `requiresConfirmation` or `effect: 'destructive'`, `<TkxAgentConfirm />` |
+| Approval token | `approval_failed` | `setAgentApprovalIssuer()` |
+| Handler | `handler_failed` | your server's own checks |
+
+### Effect classes
+
+| `effect` | Meaning | Confirmation |
+|---|---|---|
+| `'read'` | Returns information only | Only if `requiresConfirmation: true` |
+| `'write'` (default) | Changes something that can be changed back | Only if `requiresConfirmation: true` |
+| `'destructive'` | Cannot be undone: pay, delete, send | Always. `requiresConfirmation: false` is refused at registration |
+
+The effect is published in the manifest, passed to authorisers, and given
+to the handler as `ctx.effect`. The form tools are classed for you:
+`describe` is `read`, `fill` is `write`, and `submit` is `write` unless you
+pass `submitEffect: 'destructive'`.
+
+### Scopes and authorisers
 
 ```ts
+// When the user signs in (or their role changes):
+setAgentGrantedScopes(session.scopes); // e.g. ['orders:read', 'orders:write']
+
+// App-wide policy, run before anyone is asked to confirm:
+setAgentAuthorizer((tool, input, ctx) => {
+  if (tool.effect === 'destructive' && !session.mfaRecent) {
+    return { allowed: false, reason: 'Confirm your identity first.' };
+  }
+  return true;
+});
+
 useAgentTool({
-  name: 'checkout.submit',
-  description: 'Pay for the current cart with the saved card.',
-  inputSchema: { type: 'object', properties: {} },
-  requiresConfirmation: true, // the user agrees…
-  handler: async (_input, ctx) => {
-    // …and the server decides. It authenticates the session, re-reads the
-    // cart and price, checks the user may pay, and refuses a repeated key.
-    const res = await fetch('/api/checkout', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Idempotency-Key': `${cartId}:${ctx.callId}` },
-    });
-    if (!res.ok) return { summary: 'The payment was refused.' };
-    return { summary: 'Order placed.' };
+  name: 'orders.refund',
+  description: 'Refund an order to the original payment method.',
+  inputSchema: {
+    type: 'object',
+    properties: { orderId: { type: 'string' }, amount: { type: 'number', minimum: 0.01 } },
+    required: ['orderId', 'amount'],
   },
+  effect: 'destructive',
+  scopes: ['orders:write'],
+  // Tool-specific policy, run after the global one. Both must allow.
+  authorize: (_tool, input) => (input.amount as number) <= session.refundLimit,
+  describeCall: (input) => `Refund €${(input.amount as number).toFixed(2)} on order ${input.orderId}`,
+  handler: refundOrder,
 });
 ```
 
-Make the confirmation say what will actually happen: a description that
-names the action, and `renderDetails` that shows the amount and the payee
-rather than raw JSON. Authorisation policies, scopes and signed approvals
-for WebMCP are the next sprint of the
-[hardening plan](webmcp-hardening-plan.md).
+- A tool with `scopes` is refused until **every** scope is granted. Nothing
+  is granted by default.
+- An authoriser allows a call only by returning `true` or
+  `{ allowed: true }`. Anything else refuses it, and so does throwing,
+  rejecting, or not answering within 30 seconds. `reason` is cleaned,
+  escaped and shown to the agent, so keep secrets out of it.
+- Authorisers get a frozen copy of the validated input, so they cannot
+  change what runs.
+- `setAgentAuthorizer` returns a disposer, as `setAgentConfirmHook` does.
+
+These checks run in the browser. They stop a prompt-injected agent and give
+the user a clear refusal, but they do not replace the same checks on your
+server.
+
+### What the user is asked
+
+`describeCall(input)` returns one sentence for the confirmation dialog, such
+as "Refund €120.00 on order A-1042". `TkxAgentConfirm` shows it first, warns
+that a destructive action cannot be undone, and moves the raw input into a
+"Technical details" disclosure. The description is cleaned of invisible and
+bidi characters and capped at 300 characters. If `describeCall` throws, the
+dialog falls back to the raw input and the failure is audited.
+
+### Idempotency keys
+
+Every call gets a random key, `ctx.idempotencyKey`. The authoriser, the
+confirm hook, the approval issuer and the handler all see the same key, and
+it is written to the audit trail. Send it to your server so a retried
+request is applied once. A new call from the agent gets a new key, so the
+key stops duplicate requests within one call, not an agent deciding to call
+twice.
+
+### Signed approvals: proof for the server
+
+An approval issuer turns the user's confirmation into a token your server
+can check. The browser never holds the signing key: the issuer asks your
+server to sign, and the server signs only for the user it has
+authenticated.
+
+```ts
+// Browser: after the user approves, ask the server for a token.
+setAgentApprovalIssuer(async ({ tool, input, idempotencyKey }) => {
+  const res = await fetch('/api/agent-approvals', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tool: tool.name, input, idempotencyKey }),
+  });
+  if (!res.ok) throw new Error('approval refused');
+  return (await res.json()).token;
+});
+
+// The handler sends the token and the key with the real request.
+handler: async (input, ctx) => {
+  const res = await fetch('/api/refunds', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {
+      'Content-Type': 'application/json',
+      'Idempotency-Key': ctx.idempotencyKey,
+      'X-Agent-Approval': ctx.approvalToken ?? '',
+    },
+    body: JSON.stringify(input),
+  });
+  return { summary: res.ok ? 'Refund issued.' : 'The refund was refused.' };
+},
+```
+
+```ts
+// Server (Node 18+, edge, Deno): sign for the signed-in user…
+import { createApprovalSigner, createApprovalVerifier } from 'tekivex-ui/agent';
+
+const signer = createApprovalSigner({ key: process.env.APPROVAL_KEY! });
+app.post('/api/agent-approvals', requireSession, async (req, res) => {
+  const { tool, input, idempotencyKey } = req.body;
+  const token = await signer.sign({ toolCallId: idempotencyKey, toolName: tool, input, approver: req.user.id });
+  res.json({ token });
+});
+
+// …and verify before acting. Every check here is the server's own.
+const verifier = createApprovalVerifier({
+  keys: process.env.APPROVAL_KEY!,
+  nonceStore: sharedNonceStore, // e.g. Redis, when several processes verify
+});
+app.post('/api/refunds', requireSession, async (req, res) => {
+  const key = req.get('Idempotency-Key');
+  const v = await verifier.verify(req.get('X-Agent-Approval') ?? '', {
+    id: key, toolName: 'orders.refund', input: req.body,
+  });
+  if (!v.ok || v.claims.sub !== req.user.id) return res.status(403).end(); // forged, replayed, other input or user
+  if (!(await canRefund(req.user, req.body.orderId, req.body.amount))) return res.status(403).end();
+  if (await refunds.seen(key)) return res.status(409).end();             // duplicate
+  await refunds.issue(req.body.orderId, req.body.amount, { idempotencyKey: key });
+  res.status(201).end();
+});
+```
+
+The token binds the tool name, a hash of the exact input, the idempotency
+key, the approver and a short expiry, and can be used once. A body changed
+after approval fails with `wrong-input`, and a replay fails with `replayed`.
+If the issuer throws, returns nothing, or does not answer within 30
+seconds, the call is refused with `approval_failed` before the handler
+runs. Only confirmed calls get a token. `tests/webmcp-authz.test.tsx` runs
+this whole flow against the real signer and verifier.
 
 ## Calling tools yourself
 
@@ -252,7 +397,8 @@ import { callAgentTool } from 'tekivex-ui/webmcp';
 const out = await callAgentTool('checkout.fill', { email: 'a@b.co' });
 // { ok: true, result: { summary: 'Filled 1 field(s); all valid.', data: { errors: [] } } }
 // or { ok: false, error: 'invalid_input' | 'rate_limited' | 'not_found' | 'confirmation_required'
-//                     | 'confirmation_denied' | 'confirmation_expired' | 'handler_failed', message }
+//                     | 'confirmation_denied' | 'confirmation_expired' | 'forbidden'
+//                     | 'approval_failed' | 'handler_failed', message }
 ```
 
 `not_found` includes ranked suggestions, mirroring the MCP server's behaviour:
@@ -284,8 +430,11 @@ The library's own tests run in CI on every change:
   of the source audit: undeclared and unreadable form values, nested unknown
   keys, each size limit, cycles, mutated and malformed schemas, tampered,
   late and concurrent confirmations, and several confirmation UIs.
+- `tests/webmcp-authz.test.tsx` covers authorisers, effect classes, scopes,
+  call descriptions, idempotency keys, and signed approvals verified by the
+  real `createApprovalVerifier`, including tampered bodies and replays.
 
-Both use a mocked `navigator.modelContext`. Nothing yet runs against a real
+All three use a mocked `navigator.modelContext`. Nothing yet runs against a real
 browser's WebMCP implementation; that is Sprint 3 of the
 [hardening plan](webmcp-hardening-plan.md).
 

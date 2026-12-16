@@ -26,15 +26,22 @@ Make the existing surface dependable. Nothing new for agents to call.
 
 ## Sprint 2: authorisation
 
-Separate "the user agreed" from "the app allows it".
+Separate "the user agreed" from "the app allows it". Status: in review.
 
-- An `authorize(tool, input, context)` policy hook that runs before confirmation, refuses with `forbidden`, and is never bypassed by a confirmation.
-- Effect classes on every tool: `read`, `write`, `destructive`. `destructive` always needs confirmation, and `read` tools may not be confirmation-gated.
-- Permission scopes per tool, checked against the scopes granted to the current user and session.
-- Confirmation details per transaction: tools may supply `describeCall(input)`, so the dialog shows "Pay €120.00 to ACME Ltd", not raw JSON.
-- Idempotency keys that the handler receives, so a server can refuse duplicates.
-- Optional signed approvals, reusing `createApprovalSigner` from `tekivex-ui/agent`, so a server can check that a call was approved for exactly these arguments.
-- A worked example: server-side checks after approval (authentication, amount, destination, idempotency).
+| # | Item | Done as |
+|---|---|---|
+| B1 | An authorisation policy that runs before confirmation, refuses with `forbidden`, and cannot be bypassed by a confirmation | `setAgentAuthorizer()` (global) and `authorize` (per tool); only `true` / `{ allowed: true }` allows; throwing, rejecting or a 30 s silence refuses |
+| B2 | Effect classes on every tool | `effect: 'read' \| 'write' \| 'destructive'`, default `write`. `destructive` always needs confirmation; `requiresConfirmation: false` on it is refused. Read tools need no confirmation unless they ask for it |
+| B3 | Permission scopes per tool | `scopes` on the tool, `setAgentGrantedScopes()` for the session; nothing is granted by default |
+| B4 | Confirmation details per call | `describeCall(input)`; `TkxAgentConfirm` shows it first, warns on destructive tools, keeps the raw input under "Technical details" |
+| B5 | Idempotency keys | `ctx.idempotencyKey`, random per call, the same in the authoriser, confirm hook, issuer, handler and audit trail |
+| B6 | Signed approvals | `setAgentApprovalIssuer()`: after approval the server signs with `createApprovalSigner`, the handler forwards `ctx.approvalToken`, the server verifies with `createApprovalVerifier` |
+| B7 | Worked server-side example | `docs/WEBMCP.md`, "Signed approvals: proof for the server"; the same flow runs in `tests/webmcp-authz.test.tsx` |
+
+Found while doing this sprint, for Sprint 4: the audit trail stores only a
+hash of each entry's details, so an exported trail cannot show which scope
+was missing or which idempotency key a call had. The export sink needs the
+details themselves, redacted.
 
 ## Sprint 3: browser interoperability
 

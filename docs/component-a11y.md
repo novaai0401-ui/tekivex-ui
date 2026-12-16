@@ -81,9 +81,9 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxFlowChart` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxFontProvider` | `tekivex-ui` | 1 (0) | — | — | — | 0/0 ✅ | — |
 | `TkxFooter` | `tekivex-ui` | 2 (1) | — | — | — | — | — |
-| `TkxForm` | `tekivex-ui` | 4 (1) | ✅ | — | — | 5/5 ✅ | — |
+| `TkxForm` | `tekivex-ui` | 5 (1) | ✅ | — | — | 5/5 ✅ | — |
 | `TkxFormBuilder` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
-| `TkxFormField` | `tekivex-ui` | 4 (1) | — | — | — | — | — |
+| `TkxFormField` | `tekivex-ui` | 5 (1) | — | — | — | — | — |
 | `TkxFormulaBar` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
 | `TkxFunnelChart` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxGantt` | `tekivex-ui` | 1 (1) | — | — | — | — | — |
@@ -210,7 +210,7 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxAIConfidenceBar` | `tekivex-ui/experimental` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxAIThinking` | `tekivex-ui/experimental` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxQuantumForm` | `tekivex-ui/experimental` | **0** | — | — | — | — | — |
-| `TkxAgentConfirm` | `tekivex-ui/webmcp` | 2 (0) | — | — | — | — | — |
+| `TkxAgentConfirm` | `tekivex-ui/webmcp` | 3 (0) | — | — | — | — | — |
 
 ## Open axe findings
 

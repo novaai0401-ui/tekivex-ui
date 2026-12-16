@@ -28,8 +28,8 @@
     "dist/tekivex-ui.css": {"gzip":1536},
     "dist/themes.cjs": {"gzip":4352},
     "dist/themes.js": {"gzip":4352},
-    "dist/webmcp.cjs": {"gzip":20992},
-    "dist/webmcp.js": {"gzip":20992}
+    "dist/webmcp.cjs": {"gzip":22528},
+    "dist/webmcp.js": {"gzip":22528}
   },
   "scenarios": {
     "import-only-root": {"imports":{"tekivex-ui":[]},"gzip":256},

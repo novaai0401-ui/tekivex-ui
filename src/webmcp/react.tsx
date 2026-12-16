@@ -18,18 +18,21 @@ import {
   getAgentToolManifest,
   onAgentToolsChange,
   type AgentToolDefinition,
+  type AgentToolEffect,
   type AgentToolManifest,
   type AgentToolManifestEntry,
   type AgentToolSchemaProperty,
+  type ConfirmRequestOptions,
 } from './registry';
 
 // ── useAgentTool ─────────────────────────────────────────────────────────────
 
 /**
  * Register a tool while the component is mounted. The latest `handler` is
- * always used (stored in a ref), so callers do not need to memoise it; the
- * tool is re-registered only when its *shape* (name, description, schema,
- * confirmation flag) changes.
+ * always used (stored in a ref), as are the latest `authorize` and
+ * `describeCall`, so callers do not need to memoise them; the tool is
+ * re-registered only when its *shape* (name, description, schema,
+ * confirmation, effect, scopes, limits) changes.
  */
 export function useAgentTool<TInput extends Record<string, unknown>>(
   def: AgentToolDefinition<TInput>,
@@ -37,13 +40,22 @@ export function useAgentTool<TInput extends Record<string, unknown>>(
 ): void {
   const handlerRef = useRef(def.handler);
   handlerRef.current = def.handler;
+  const authorizeRef = useRef(def.authorize);
+  authorizeRef.current = def.authorize;
+  const describeRef = useRef(def.describeCall);
+  describeRef.current = def.describeCall;
   const shapeKey = JSON.stringify([
     def.name,
     def.description,
     def.inputSchema,
-    def.requiresConfirmation ?? false,
+    def.requiresConfirmation ?? null,
     def.rateLimit ?? null,
     def.tags ?? [],
+    def.effect ?? null,
+    def.scopes ?? [],
+    def.limits ?? null,
+    typeof def.authorize === 'function',
+    typeof def.describeCall === 'function',
   ]);
 
   useEffect(() => {
@@ -51,6 +63,10 @@ export function useAgentTool<TInput extends Record<string, unknown>>(
     const unregister = registerAgentTool<TInput>({
       ...def,
       handler: (input, ctx) => handlerRef.current(input, ctx),
+      ...(def.authorize
+        ? { authorize: (tool, input, ctx) => (authorizeRef.current ? authorizeRef.current(tool, input, ctx) : false) }
+        : {}),
+      ...(def.describeCall ? { describeCall: (input) => describeRef.current?.(input) ?? '' } : {}),
     });
     return unregister;
     // `def` is intentionally represented by shapeKey — the handler is read
@@ -98,6 +114,19 @@ export interface FormAgentToolOptions {
   onSubmit?: (values: Record<string, unknown>) => void | string | Promise<void | string>;
   /** Submit is side-effecting, so it asks for confirmation by default. */
   confirmSubmit?: boolean;
+  /**
+   * Effect class of the submit tool. Default `'write'`. Use `'destructive'`
+   * for a form whose submission cannot be undone (payment, deletion): it
+   * then always asks for confirmation, whatever `confirmSubmit` says.
+   */
+  submitEffect?: Exclude<AgentToolEffect, 'read'>;
+  /** Scopes required by the `fill` and `submit` tools (see `setAgentGrantedScopes`). */
+  scopes?: readonly string[];
+  /**
+   * One plain sentence for the submit confirmation, built from the current
+   * form values, e.g. `(v) => 'Send ' + v.amount + ' EUR to ' + v.payee`.
+   */
+  describeSubmit?: (values: Readonly<Record<string, unknown>>) => string;
   enabled?: boolean;
 }
 
@@ -128,11 +157,23 @@ function fieldSchema(f: AgentFormField): AgentToolSchemaProperty {
  * `readable: false` is reported as filled or empty, never by value.
  */
 export function useFormAgentTool(form: FormInstance, opts: FormAgentToolOptions): void {
-  const { namespace, purpose, fields, onSubmit, confirmSubmit = true, enabled = true } = opts;
+  const {
+    namespace,
+    purpose,
+    fields,
+    onSubmit,
+    confirmSubmit = true,
+    submitEffect = 'write',
+    scopes,
+    describeSubmit,
+    enabled = true,
+  } = opts;
   const formRef = useRef(form);
   formRef.current = form;
   const onSubmitRef = useRef(onSubmit);
   onSubmitRef.current = onSubmit;
+  const describeSubmitRef = useRef(describeSubmit);
+  describeSubmitRef.current = describeSubmit;
 
   const properties: Record<string, AgentToolSchemaProperty> = {};
   for (const f of fields) if (f.writable !== false) properties[f.name] = fieldSchema(f);
@@ -146,6 +187,7 @@ export function useFormAgentTool(form: FormInstance, opts: FormAgentToolOptions)
       name: `${namespace}.describe`,
       description: `${purpose} Read-only: returns the form's current field values and any validation errors. Call this before filling to see what is already entered.`,
       inputSchema: { type: 'object', properties: {} },
+      effect: 'read',
       tags: ['read-only', 'form'],
       handler: () => {
         const f = formRef.current;
@@ -177,6 +219,8 @@ export function useFormAgentTool(form: FormInstance, opts: FormAgentToolOptions)
       name: `${namespace}.fill`,
       description: `${purpose} Sets one or more fields. Partial updates are fine; omitted fields keep their current value. Does not submit.`,
       inputSchema: { type: 'object', properties },
+      effect: 'write',
+      ...(scopes ? { scopes } : {}),
       tags: ['form'],
       handler: async (input) => {
         const f = formRef.current;
@@ -206,7 +250,21 @@ export function useFormAgentTool(form: FormInstance, opts: FormAgentToolOptions)
       name: `${namespace}.submit`,
       description: `${purpose} Validates every field and submits the form. Side-effecting — ask the user before calling unless they explicitly requested submission.`,
       inputSchema: { type: 'object', properties: {} },
-      requiresConfirmation: confirmSubmit,
+      // A destructive submit always confirms; the registry refuses
+      // requiresConfirmation: false on it, so leave the flag out.
+      ...(submitEffect === 'destructive' ? {} : { requiresConfirmation: confirmSubmit }),
+      effect: submitEffect,
+      ...(scopes ? { scopes } : {}),
+      ...(describeSubmit
+        ? {
+            describeCall: () => {
+              const all = formRef.current.getFieldsValue();
+              const visible: Record<string, unknown> = {};
+              for (const name of fieldNames) visible[name] = all[name];
+              return describeSubmitRef.current?.(Object.freeze(visible)) ?? '';
+            },
+          }
+        : {}),
       tags: ['form', 'side-effect'],
       handler: async () => {
         const f = formRef.current;
@@ -243,8 +301,16 @@ export function useAgentToolManifest(): AgentToolManifest {
 export interface TkxAgentConfirmProps {
   /** Dialog title. Default: "An AI agent wants to act on this page". */
   title?: string;
-  /** Render the body. Default lists the tool name, description and input. */
-  renderDetails?: (tool: AgentToolManifestEntry, input: Record<string, unknown>) => ReactNode;
+  /**
+   * Render the body. Default: the call's description (from `describeCall`)
+   * when there is one, a warning for destructive tools, the tool name and
+   * description, and the input.
+   */
+  renderDetails?: (
+    tool: AgentToolManifestEntry,
+    input: Record<string, unknown>,
+    details: { description?: string; idempotencyKey: string },
+  ) => ReactNode;
   approveLabel?: string;
   denyLabel?: string;
 }
@@ -252,6 +318,7 @@ export interface TkxAgentConfirmProps {
 interface PendingConfirm {
   tool: AgentToolManifestEntry;
   input: Readonly<Record<string, unknown>>;
+  options: ConfirmRequestOptions;
   resolve: (approved: boolean) => void;
 }
 
@@ -281,10 +348,10 @@ export function TkxAgentConfirm({
     const dispose = setAgentConfirmHook(
       (tool, input, options) =>
         new Promise<boolean>((resolve) => {
-          const item: PendingConfirm = { tool, input, resolve };
+          const item: PendingConfirm = { tool, input, options, resolve };
           // The registry has already refused an expired request; withdraw it
           // so the user is not asked about something that will not run.
-          options?.signal.addEventListener('abort', () => {
+          options.signal.addEventListener('abort', () => {
             queue.current = queue.current.filter((p) => p !== item);
             resolve(false);
             setPending((cur) => (cur === item ? queue.current.shift() ?? null : cur));
@@ -328,29 +395,58 @@ export function TkxAgentConfirm({
     >
       {pending &&
         (renderDetails ? (
-          renderDetails(pending.tool, pending.input)
+          renderDetails(pending.tool, pending.input, {
+            ...(pending.options.description ? { description: pending.options.description } : {}),
+            idempotencyKey: pending.options.idempotencyKey,
+          })
         ) : (
-          <div style={{ display: 'grid', gap: 10, fontSize: 14, lineHeight: 1.5 }}>
-            <div>
-              <strong>Action:</strong> <code>{pending.tool.name}</code>
-            </div>
-            <div>{pending.tool.description}</div>
-            {Object.keys(pending.input).length > 0 && (
-              <pre
-                style={{
-                  margin: 0,
-                  padding: 10,
-                  fontSize: 12,
-                  overflowX: 'auto',
-                  borderRadius: 6,
-                  background: 'rgba(127,127,127,0.12)',
-                }}
-              >
-                {JSON.stringify(pending.input, null, 2)}
-              </pre>
-            )}
-          </div>
+          <ConfirmDetails pending={pending} />
         ))}
     </TkxModal>
+  );
+}
+
+const preStyle = {
+  margin: 0,
+  padding: 10,
+  fontSize: 12,
+  overflowX: 'auto',
+  borderRadius: 6,
+  background: 'rgba(127,127,127,0.12)',
+} as const;
+
+function ConfirmDetails({ pending }: { pending: PendingConfirm }) {
+  const { tool, input, options } = pending;
+  const hasInput = Object.keys(input).length > 0;
+  const json = hasInput ? <pre style={preStyle}>{JSON.stringify(input, null, 2)}</pre> : null;
+  return (
+    <div style={{ display: 'grid', gap: 10, fontSize: 14, lineHeight: 1.5 }}>
+      {options.description && (
+        <p style={{ margin: 0, fontSize: 16, fontWeight: 600 }} data-testid="tkx-agent-call-description">
+          {options.description}
+        </p>
+      )}
+      {tool.effect === 'destructive' && (
+        <p style={{ margin: 0, fontWeight: 600 }} data-testid="tkx-agent-destructive">
+          This action cannot be undone.
+        </p>
+      )}
+      <div>
+        <strong>Action:</strong> <code>{tool.name}</code>
+      </div>
+      <div>{tool.description}</div>
+      {/* With a plain-language description, the raw input is a detail the
+          user can still open; without one it is the only record of what
+          will run, so it stays visible. */}
+      {json &&
+        (options.description ? (
+          <details>
+            <summary>Technical details</summary>
+            {json}
+          </details>
+        ) : (
+          json
+        ))}
+    </div>
   );
 }
