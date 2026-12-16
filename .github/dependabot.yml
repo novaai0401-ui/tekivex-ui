@@ -1,0 +1,90 @@
+# Dependabot version updates. Security updates (PRs for open alerts) are
+# switched on separately: Settings → Code security → Dependabot security updates.
+#
+# Updates are grouped so each area gets about one PR a week instead of one
+# per package. A new release waits a few days (cooldown) before Dependabot
+# proposes it, so a compromised or broken release is usually pulled first.
+version: 2
+updates:
+  # The library. It has no runtime dependencies: only dev tooling is here.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: chore(deps)
+    open-pull-requests-limit: 5
+    groups:
+      dev-tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  # The docs and landing sites, which are deployed.
+  - package-ecosystem: npm
+    directories:
+      - /docs-site
+      - /landing
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: chore(deps-sites)
+    open-pull-requests-limit: 5
+    groups:
+      sites:
+        update-types: [minor, patch]
+
+  # Companion packages published from packages/.
+  - package-ecosystem: npm
+    directories:
+      - /packages/*
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: chore(deps-packages)
+    open-pull-requests-limit: 5
+    groups:
+      packages:
+        update-types: [minor, patch]
+
+  # Bundler smoke-test apps (CI installs them fresh; no lockfiles committed).
+  - package-ecosystem: npm
+    directories:
+      - /examples/bundler-tests/esbuild
+      - /examples/bundler-tests/next
+      - /examples/bundler-tests/parcel
+      - /examples/bundler-tests/rollup
+      - /examples/bundler-tests/vite
+      - /examples/bundler-tests/webpack
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: chore(deps-examples)
+    open-pull-requests-limit: 3
+    groups:
+      bundler-tests:
+        patterns: ['*']
+
+  # Actions used by the workflows in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
