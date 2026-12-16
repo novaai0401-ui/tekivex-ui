@@ -82,7 +82,7 @@ Releases are published from CI with npm
 
 **Honest guidance:**
 
-- **Stay within the major** (`"tekivex-ui": "^5.1.0"`): minor and patch releases don't break the stable API. 6.0 requires React 19 — see below.
+- **Stay within the major** (`"tekivex-ui": "^5.2.0"`): minor and patch releases don't break the stable API. 6.0 requires React 19 — see below.
 - **Read [TROUBLESHOOTING.md](./TROUBLESHOOTING.md)** before integrating — covers known Next.js / RSC / SSR / hydration issues
 - **Audit the SBOM** at [`www.tekivex.com/ui/security/sbom.json`](https://www.tekivex.com/ui/security/sbom.json) — lists the peer dependencies and zero runtime deps, checked against `package.json` in CI; each GitHub release adds an SBOM with the tarball's hashes and every file, checkable with `node scripts/verify-sbom.mjs sbom.cdx.json --registry tekivex-ui@<version>`
 - **Verify the package** with `npm view tekivex-ui` before installing if you're concerned about typosquats (the legitimate name is exactly `tekivex-ui`)
@@ -97,6 +97,7 @@ releases.
 
 **What's new in 5.x** (full list in the [CHANGELOG](./CHANGELOG.md)):
 
+- **5.2** — WebMCP (`tekivex-ui/webmcp`) hardening: app-side authorisation (`setAgentAuthorizer`), permission scopes, read/write/destructive effect classes, signed approval tokens, input size limits, and form tools that expose only declared fields. Some changes are stricter by default; see the CHANGELOG.
 - **5.1** — 6.0's React 19 requirement announced, with a one-time development warning on React 18; the headless form hook is now `useFormFields` (`useFormState` still works, deprecated); every demo page is free of serious and critical axe violations; each GitHub release carries an SBOM checked against the npm tarball.
 - **5.0** — safer agent-runtime defaults (tool input validated against its schema, remote images blocked by default, broader PII redaction, MCP and retrieval results guarded) and an allow-list `sanitizeHref`. See [docs/migrations/v4-to-v5.md](./docs/migrations/v4-to-v5.md).
 
@@ -761,7 +762,7 @@ Full roadmap with version targets, owners, and definition-of-done at
 
 **Next:**
 
-- **5.2** — React 19 features with a React 18 fallback: form `action` support (`useActionState` / `useFormStatus`), `useOptimistic` in the agent and realtime components, and in-place `<title>` / `<meta>`.
+- **5.3** — React 19 features with a React 18 fallback: form `action` support (`useActionState` / `useFormStatus`), `useOptimistic` in the agent and realtime components, and in-place `<title>` / `<meta>`.
 - **6.0** (planned March 2027) — requires React 19: components take `ref` as a prop (codemod provided), React 18 code paths removed. See [docs/migrations/v5-to-v6.md](./docs/migrations/v5-to-v6.md).
 
 [Read the full plan, what we WILL NOT do, and how to propose changes →
