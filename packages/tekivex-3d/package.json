@@ -32,7 +32,7 @@
     "react": "^19.2.5",
     "three": "^0.169.0",
     "tekivex-ui": "^3.1.0",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "keywords": [
     "tekivex",
