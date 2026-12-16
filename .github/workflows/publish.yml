@@ -12,6 +12,13 @@
 #           provenance, then create the vX.Y.Z tag and GitHub release (notes
 #           from the CHANGELOG section, CycloneDX SBOM attached).
 #
+# The tag always points at the release commit: the master commit that set the
+# version (the release PR's merge), even when a later push's run does the
+# publishing, e.g. after a failed run. npm's provenance names the commit the
+# run started from, so a later commit may publish only if it changes nothing
+# that can reach the package; otherwise release-check.mjs stops the run and
+# says to re-run the release commit's own run.
+#
 # Pre-releases (5.1.0-rc.1) publish under the "next" dist-tag, so they never
 # become the default install. A version below npm's "latest" is refused.
 #
@@ -52,6 +59,8 @@ jobs:
       release: ${{ steps.check.outputs.release }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # release-check.mjs walks back to the release commit
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -69,6 +78,8 @@ jobs:
       id-token: write   # npm Trusted Publishing + provenance
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # release-check.mjs walks back to the release commit
 
       - uses: actions/setup-node@v4
         with:
@@ -174,18 +185,21 @@ jobs:
           SBOM_REGISTRY_TRIES: '40'
         run: node scripts/verify-sbom.mjs sbom.cdx.json --registry "$SPEC"
 
-      # Created with GITHUB_TOKEN, so it starts no other workflow.
+      # Created with GITHUB_TOKEN, so it starts no other workflow. The tag goes
+      # on the release commit, not on GITHUB_SHA, which is a later commit when
+      # a later push's run publishes.
       - name: Create tag and GitHub release
         if: steps.check.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.check.outputs.tag }}
+          RELEASE_SHA: ${{ steps.check.outputs.release_sha }}
           PRERELEASE: ${{ steps.check.outputs.prerelease }}
         run: |
           flags=()
           [ "$PRERELEASE" = true ] && flags+=(--prerelease)
           gh release create "$TAG" sbom.cdx.json \
-            --target "$GITHUB_SHA" \
+            --target "$RELEASE_SHA" \
             --title "$TAG" \
             --notes-file release-notes.md \
             "${flags[@]}"
@@ -195,9 +209,11 @@ jobs:
         env:
           VERSION: ${{ steps.check.outputs.version }}
           TAG: ${{ steps.check.outputs.tag }}
+          RELEASE_SHA: ${{ steps.check.outputs.release_sha }}
         run: |
           {
             echo "### tekivex-ui@$VERSION"
             echo "- npm: https://www.npmjs.com/package/tekivex-ui/v/$VERSION"
             echo "- GitHub release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+            echo "- Release commit: $RELEASE_SHA (this run: $GITHUB_SHA)"
           } >> "$GITHUB_STEP_SUMMARY"
