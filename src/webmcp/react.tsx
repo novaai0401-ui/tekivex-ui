@@ -74,6 +74,15 @@ export interface AgentFormField {
   maxLength?: number;
   minimum?: number;
   maximum?: number;
+  /**
+   * Whether `<ns>.describe` returns this field's value. Default true. Set it
+   * to false for anything the agent and its model provider should not read
+   * (passwords, card numbers, internal IDs): `describe` then reports only
+   * whether the field is filled.
+   */
+  readable?: boolean;
+  /** Whether `<ns>.fill` may set this field. Default true. */
+  writable?: boolean;
 }
 
 export interface FormAgentToolOptions {
@@ -113,6 +122,10 @@ function fieldSchema(f: AgentFormField): AgentToolSchemaProperty {
  *   `<ns>.submit`   — validate, then run `onSubmit` (confirmation-gated)
  *
  * The form's own `rules` still run — the agent cannot bypass validation.
+ *
+ * Only the fields listed in `fields` are visible to the agent. Values of
+ * other fields in the same form are never returned, and a field marked
+ * `readable: false` is reported as filled or empty, never by value.
  */
 export function useFormAgentTool(form: FormInstance, opts: FormAgentToolOptions): void {
   const { namespace, purpose, fields, onSubmit, confirmSubmit = true, enabled = true } = opts;
@@ -122,9 +135,11 @@ export function useFormAgentTool(form: FormInstance, opts: FormAgentToolOptions)
   onSubmitRef.current = onSubmit;
 
   const properties: Record<string, AgentToolSchemaProperty> = {};
-  for (const f of fields) properties[f.name] = fieldSchema(f);
+  for (const f of fields) if (f.writable !== false) properties[f.name] = fieldSchema(f);
   const requiredNames = fields.filter((f) => f.required).map((f) => f.name);
   const fieldNames = fields.map((f) => f.name);
+  const readableNames = fields.filter((f) => f.readable !== false).map((f) => f.name);
+  const hiddenNames = fields.filter((f) => f.readable === false).map((f) => f.name);
 
   useAgentTool(
     {
@@ -134,15 +149,23 @@ export function useFormAgentTool(form: FormInstance, opts: FormAgentToolOptions)
       tags: ['read-only', 'form'],
       handler: () => {
         const f = formRef.current;
-        const values = f.getFieldsValue();
+        // Read only the declared fields. getFieldsValue() returns the whole
+        // form, which may hold values the app never exposed to the agent.
+        const all = f.getFieldsValue();
+        const isSet = (v: unknown) => v !== undefined && v !== null && v !== '';
+        const values: Record<string, unknown> = {};
+        for (const name of readableNames) if (isSet(all[name])) values[name] = all[name];
+        const hidden: Record<string, 'filled' | 'empty'> = {};
+        for (const name of hiddenNames) hidden[name] = isSet(all[name]) ? 'filled' : 'empty';
         const errors: Record<string, string> = {};
         for (const name of fieldNames) {
           const e = f.getFieldError(name);
           if (e) errors[name] = e;
         }
+        const filled = fieldNames.filter((n) => isSet(all[n])).length;
         return {
-          summary: `${Object.keys(values).length} field(s) have values; ${Object.keys(errors).length} error(s).`,
-          data: { values, errors, required: requiredNames },
+          summary: `${filled} of ${fieldNames.length} field(s) have values; ${Object.keys(errors).length} error(s).`,
+          data: { values, ...(hiddenNames.length ? { hidden } : {}), errors, required: requiredNames },
         };
       },
     },
@@ -175,7 +198,7 @@ export function useFormAgentTool(form: FormInstance, opts: FormAgentToolOptions)
         };
       },
     },
-    enabled,
+    enabled && Object.keys(properties).length > 0,
   );
 
   useAgentTool(
@@ -228,7 +251,7 @@ export interface TkxAgentConfirmProps {
 
 interface PendingConfirm {
   tool: AgentToolManifestEntry;
-  input: Record<string, unknown>;
+  input: Readonly<Record<string, unknown>>;
   resolve: (approved: boolean) => void;
 }
 
@@ -255,16 +278,24 @@ export function TkxAgentConfirm({
   }, []);
 
   useEffect(() => {
-    setAgentConfirmHook(
-      (tool, input) =>
+    const dispose = setAgentConfirmHook(
+      (tool, input, options) =>
         new Promise<boolean>((resolve) => {
           const item: PendingConfirm = { tool, input, resolve };
+          // The registry has already refused an expired request; withdraw it
+          // so the user is not asked about something that will not run.
+          options?.signal.addEventListener('abort', () => {
+            queue.current = queue.current.filter((p) => p !== item);
+            resolve(false);
+            setPending((cur) => (cur === item ? queue.current.shift() ?? null : cur));
+          });
           queue.current.push(item);
           setPending((cur) => cur ?? queue.current.shift() ?? null);
         }),
     );
     return () => {
-      setAgentConfirmHook(null);
+      // Removes our hook only: another TkxAgentConfirm mounted later keeps its own.
+      dispose();
       // Anything still waiting — shown or queued — is denied. Never leave an
       // agent hanging on a promise nobody can answer.
       pendingRef.current?.resolve(false);

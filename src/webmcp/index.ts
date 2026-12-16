@@ -18,11 +18,13 @@ export {
   getAgentToolManifest,
   onAgentToolsChange,
   setAgentConfirmHook,
+  setAgentConfirmTimeout,
   isWebMcpSupported,
   listAgentTools,
   resetAgentTools,
   AGENT_MANIFEST_MIME,
   AGENT_MANIFEST_GLOBAL,
+  DEFAULT_AGENT_TOOL_LIMITS,
 } from './registry';
 export type {
   AgentToolDefinition,
@@ -35,6 +37,8 @@ export type {
   AgentToolCallOutcome,
   AgentToolErrorCode,
   ConfirmHook,
+  ConfirmRequestOptions,
+  AgentToolLimits,
 } from './registry';
 export { useAgentTool, useFormAgentTool, useAgentToolManifest, TkxAgentConfirm } from './react';
 export type { AgentFormField, FormAgentToolOptions, TkxAgentConfirmProps } from './react';

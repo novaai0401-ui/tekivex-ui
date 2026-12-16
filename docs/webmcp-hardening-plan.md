@@ -1,0 +1,54 @@
+# WebMCP hardening plan
+
+Status of `tekivex-ui/webmcp` against the source audit of v5.1.0, and the
+order in which it is being fixed. WebMCP is not to be described as an
+enterprise-ready or production-hardened agent layer until Sprints 1 and 2
+are complete.
+
+Each sprint is one pull request, with its own regression tests, and CI must
+be green before the next one starts.
+
+## Sprint 1: security and correctness (this PR)
+
+Make the existing surface dependable. Nothing new for agents to call.
+
+| # | Problem | Fix | Test |
+|---|---|---|---|
+| A1 | `<ns>.describe` returned every value in the form (`getFieldsValue()`), not only the declared fields. Undeclared fields such as passwords or internal IDs reached the agent and its model provider. | Return only declared fields. New `AgentFormField.readable: false` reports whether a field is filled without returning its value. New `writable: false` keeps a field out of `fill`. | Undeclared and unreadable values never appear in `describe` output. |
+| A2 | Nested objects accepted unknown keys whatever the schema said: `payment.adminOverride` passed. | `additionalProperties` applies at every level and defaults to `false`. | Nested unknown key rejected; `additionalProperties: true` allows it. |
+| A3 | No size limits. Huge arrays, deep nesting and long strings were walked before validation, and input nested deeper than 8 levels was dropped silently instead of rejected. | Bounded pre-check before any other work: input bytes, depth, array items, object properties, string length, cycles. Per-tool `limits` overrides. New `minItems` / `maxItems`. | Each limit rejects with `invalid_input` before the handler or sanitiser runs. |
+| A4 | The registry kept the caller's schema object: mutating it after registration changed validation. | Validate, deep-clone and deep-freeze the schema at registration. | Mutating the original schema changes nothing. |
+| A5 | A malformed schema (bad `pattern`, unknown `type`, `required` naming an undeclared property) threw while an agent was calling the tool, outside the registry's error handling. | Check schemas at registration and throw a clear error to the developer. Validation errors during a call become `invalid_input`, never an unhandled rejection. | Each malformed schema throws at registration. |
+| A6 | The confirm hook received the same input object the handler ran with, so a hook could change what ran after approval. | The hook gets a deep-frozen copy; the handler runs with what was shown. | Mutation attempt in the hook has no effect. |
+| A7 | A confirmation could wait forever, so an approval might come long after the agent asked. | Confirmations expire (default 2 minutes, `setAgentConfirmTimeout`) with the new `confirmation_expired` code. The hook gets an `AbortSignal`, and `TkxAgentConfirm` withdraws the expired request. | Expired request is refused and leaves the dialog. |
+| A8 | With two `TkxAgentConfirm` mounted, unmounting either cleared the hook for both. | `setAgentConfirmHook` returns a disposer that clears only its own hook. | Unmounting the older dialog keeps the newer one working. |
+| A9 | Docs did not say that confirmation is consent, not authorisation. | `docs/WEBMCP.md` "Confirmation is not authorisation" section with a server-side example; threat-model entry. | — |
+
+## Sprint 2: authorisation
+
+Separate "the user agreed" from "the app allows it".
+
+- An `authorize(tool, input, context)` policy hook that runs before confirmation, refuses with `forbidden`, and is never bypassed by a confirmation.
+- Effect classes on every tool: `read`, `write`, `destructive`. `destructive` always needs confirmation, and `read` tools may not be confirmation-gated.
+- Permission scopes per tool, checked against the scopes granted to the current user and session.
+- Confirmation details per transaction: tools may supply `describeCall(input)`, so the dialog shows "Pay €120.00 to ACME Ltd", not raw JSON.
+- Idempotency keys that the handler receives, so a server can refuse duplicates.
+- Optional signed approvals, reusing `createApprovalSigner` from `tekivex-ui/agent`, so a server can check that a call was approved for exactly these arguments.
+- A worked example: server-side checks after approval (authentication, amount, destination, idempotency).
+
+## Sprint 3: browser interoperability
+
+- Track the current `navigator.modelContext` draft. Adapt the bridge, and test it in Chromium with the WebMCP flag where CI can enable it.
+- Lifecycle: re-publish after `navigator.modelContext` appears late; unregister on page hide.
+- React Strict Mode, concurrent rendering, and Next.js SSR and hydration tests for the hooks.
+- Real-browser keyboard and screen-reader tests for `TkxAgentConfirm`.
+- A compatibility table in `docs/WEBMCP.md`, generated from the test results.
+
+## Sprint 4: governance and developer tools
+
+- Audit export and retention: a pluggable sink for the hash-chained audit trail, which today keeps the last 500 events in memory only.
+- Central policy: one policy object for scopes, effects and limits, loadable from configuration.
+- Tracing: a call id that follows a call from the agent request through confirmation to the handler result.
+- An inspector and simulator in the agent dev-tools panel: list the tools, call one with sample input, and see each step of validation, policy, confirmation and the handler.
+- Tool documentation generated from the manifest.
+- An external penetration test before WebMCP is promoted as enterprise-ready.

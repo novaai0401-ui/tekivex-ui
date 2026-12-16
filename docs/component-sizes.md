@@ -26,9 +26,9 @@ second copy of the engine.
 
 | Component | Import from | Added | Alone |
 |---|---|---:|---:|
+| `TkxAgentConfirm` | `tekivex-ui/webmcp` | 14.9 KB | 15.6 KB |
 | `TkxQuantumForm` | `tekivex-ui/experimental` | 14.6 KB | 15.2 KB |
 | `TkxThemeBuilder` | `tekivex-ui/quantum` | 14.0 KB | 14.6 KB |
-| `TkxAgentConfirm` | `tekivex-ui/webmcp` | 13.1 KB | 14.0 KB |
 | `TkxDataGrid` | `tekivex-ui` | 12.6 KB | 22.6 KB |
 | `TkxAIChatBubble` | `tekivex-ui/experimental` | 10.7 KB | 11.5 KB |
 | `TkxAIThinking` | `tekivex-ui/experimental` | 9.8 KB | 10.6 KB |

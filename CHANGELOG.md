@@ -17,6 +17,20 @@ tekivex-ui 6.0, planned for March 2027, will require React 19 and drop React 18.
 
 ### Security
 
+- **WebMCP hardening, part 1** (`tekivex-ui/webmcp`), from a source audit of v5.1.0. The plan for the rest is in [docs/webmcp-hardening-plan.md](docs/webmcp-hardening-plan.md). Threat model T19.
+  - **Form data exposure.** `useFormAgentTool`'s `<ns>.describe` returned every value in the form, including fields that were never declared to the agent (passwords, internal IDs). It now returns only declared fields. New field options: `readable: false` (reported as `filled` or `empty`, never by value) and `writable: false` (not settable by `<ns>.fill`).
+  - **Nested unknown keys.** Objects nested inside the input accepted any key, so `payment.adminOverride` passed a schema that only declared `payment.amount`. Unknown keys are now rejected at every level unless that object sets `additionalProperties: true`.
+  - **Size limits.** Input is measured before it is sanitised or validated: bytes (64 KiB), nesting depth (8), array items (1 000), object properties (200) and string length (16 384). Override per tool with `limits`; defaults are exported as `DEFAULT_AGENT_TOOL_LIMITS`. Cycles and non-JSON values are refused. Input nested too deeply used to be dropped silently; it is now rejected. New schema keywords `minItems` and `maxItems`.
+  - **Schemas are checked, cloned and frozen at registration.** Mutating a schema object after registering it used to change validation. A malformed schema (a `pattern` that does not compile, an unknown `type`, a `required` name that is not declared, `minimum` above `maximum`) now throws at registration instead of failing while an agent calls the tool.
+  - **Confirmation.** The confirm hook gets a deep-frozen copy of the input, so it cannot change what runs after approval, and only a literal `true` approves. Unanswered confirmations expire after 2 minutes (`setAgentConfirmTimeout`) with the new error code `confirmation_expired`; the hook gets an `AbortSignal`, and `TkxAgentConfirm` withdraws the expired request.
+  - **Several confirmation UIs.** Unmounting one `TkxAgentConfirm` removed the hook for all of them, so confirmation-gated tools were refused while another dialog was still mounted. `setAgentConfirmHook` now returns a disposer that removes only its own hook.
+  - `docs/WEBMCP.md` explains that confirmation is the user's consent, not authorisation, with a server-side example.
+  - *Behaviour changes:*
+    - nested objects that relied on accepting unknown keys need `additionalProperties: true`;
+    - `<ns>.describe` no longer returns undeclared fields, and its summary now counts only declared fields;
+    - a confirm hook returning a truthy value other than `true` no longer approves;
+    - exhaustive `switch` statements over `AgentToolErrorCode` need a `confirmation_expired` case.
+
 - **The SBOM now describes the package, and is checked against it.** The hosted `security/sbom.json` listed 348 components: this repository's dev tooling (vitest, eslint, jsdom, an old `react@16.3.2` pulled in by tooling…), because it was generated from the dev install. That contradicted the "zero runtime dependencies" claim it was linked to as proof, and its purl pointed at the old repository.
   - `scripts/generate-sbom.mjs` (no new dependencies) now writes a CycloneDX 1.5 SBOM from the package itself: name, version, licence, runtime dependencies resolved from the lockfile (none today) and the four peer dependencies with their ranges and optional flags.
   - With `--pack`, `--tarball <tgz>` or `--registry <spec>` it describes a real tarball: SHA-512, SHA-256, npm integrity, and every packed file with its SHA-256.
