@@ -180,6 +180,14 @@ export function TkxSelect({
   const [dropdownRect, setDropdownRect] = useState<DropdownRect | null>(null);
   const [typeahead, setTypeahead] = useState('');
   const typeaheadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Clear a pending typeahead reset on unmount, so it can't set state on an
+  // unmounted component (or fire after a test environment is torn down).
+  useEffect(
+    () => () => {
+      if (typeaheadTimer.current) clearTimeout(typeaheadTimer.current);
+    },
+    [],
+  );
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const controlRef = useRef<HTMLDivElement>(null);
