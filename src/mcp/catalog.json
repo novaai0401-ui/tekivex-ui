@@ -1,6 +1,6 @@
 {
   "generatedFrom": "src/components/*.tsx via the TypeScript compiler API",
-  "libraryVersion": "5.1.0",
+  "libraryVersion": "5.2.0",
   "componentCount": 161,
   "components": [
     {

@@ -50,6 +50,7 @@ jobs:
           case "$actual" in ${{ matrix.react-version }}.*) ;; *) echo "expected React ${{ matrix.react-version }}"; exit 1;; esac
       - run: npm run test:coverage
       - name: Upload coverage
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: coverage-react-${{ matrix.react-version }}
@@ -91,6 +92,7 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx playwright test -c playwright.browser.config.ts --project=${{ matrix.browser }} --trace off
       - name: Upload report
+        continue-on-error: true
         if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -115,6 +117,7 @@ jobs:
       - name: Compatibility table matches these results
         run: node scripts/webmcp-compat.mjs --check
       - name: Upload report
+        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -197,6 +200,7 @@ jobs:
       - name: Verify the hosted SBOM against package.json
         run: node scripts/verify-sbom.mjs
       - name: Upload SBOM
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: sbom-cyclonedx

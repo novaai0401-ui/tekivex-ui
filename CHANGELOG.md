@@ -7,8 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### CI
-- Workflow artifacts now expire sooner, so CI stays under the repository's artifact storage quota. Running out of quota made the Build job fail when it uploaded `dist`. Coverage, browser reports and the WebMCP report are kept 7 days, the CycloneDX SBOM 14 days, and `dist` 1 day: only the SBOM job of the same run downloads it. The `coverage-html` report was kept 30 days.
+## [5.2.0] — 2026-12-16
 
 ### Added
 - **WebMCP governance and developer tools** (`tekivex-ui/webmcp`). Sprint 4 of [docs/webmcp-hardening-plan.md](docs/webmcp-hardening-plan.md).
@@ -20,24 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - [docs/webmcp-pentest-scope.md](docs/webmcp-pentest-scope.md) scopes the external penetration test. The test itself has not been done.
   - Audit records from `callAgentTool` now all carry the call's `idempotencyKey`; rate-limited and invalid-input records lacked it.
 
-### Fixed
-- **`TkxSelect`** cleared its typeahead reset timer only on the next keypress, so a select unmounted within 800 ms of typing set state after unmounting. The timer is now cleared on unmount.
-
-### Documentation
-- **README (the npm package page) brought up to date.**
-  - Fixed five example imports that did not exist: `useBreakpoint` from `tekivex-ui/headless`, and the locale tables (`zhCN`, `arSA`, `jaJP`, `ptBR`) from the root entry. The locale tables are in `tekivex-ui/i18n`.
-  - Removed claims left from 3.x: "pre-1.0", "pin 3.18.0 until v4.0", "local releases have no provenance", the v3.6–v3.15 table and a roadmap of past dates. Added a 5.x summary and the 6.0 plan.
-  - Corrected the numbers: 180 components (was 116 or 115 in different places), test count and coverage, entry sizes, all 44 locales in the table (it listed 28), and the TypeScript version.
-  - Replaced "≥ 7:1 contrast for all text" with what is tested: 4.5:1 for the built-in themes and 7:1 for the high-contrast themes.
-  - Pointed the issue, star and clone links at `github.com/novaai0401-ui/tekivex-ui`. The test-count badge is now the CI status badge.
-- **New CI check:** `npm run check:readme` (`scripts/check-readme-imports.mjs`) fails when a name that the README examples import from `tekivex-ui` is not exported by that entry's built type declarations.
-
-## [5.1.0] — 2026-12-15
-
-### Announcement: 6.0 will require React 19
-tekivex-ui 6.0, planned for March 2027, will require React 19 and drop React 18. 5.x keeps supporting React 18 and 19, and gets security fixes for 6 months after 6.0 ships. What changes and how to prepare: [docs/migrations/v5-to-v6.md](docs/migrations/v5-to-v6.md).
-
 ### Security
+WebMCP (`tekivex-ui/webmcp`) hardening from a source audit of 5.1.0. Some of these fixes change behaviour, listed under each entry. They ship in a minor release as security fixes, an exception to VERSIONING.md's rule that behaviour changes wait for a major, because the old behaviour exposed undeclared form data and accepted unvalidated input. Each change has an opt-out where one is safe.
 
 - **WebMCP hardening, part 3: browser interoperability** (`tekivex-ui/webmcp`). Sprint 3 of [docs/webmcp-hardening-plan.md](docs/webmcp-hardening-plan.md).
   - The bridge now reaches real browsers. The WebMCP draft moved tool registration from `navigator.modelContext` to `document.modelContext` (what Chromium 158 ships behind `--enable-features=WebMCP`) and then to `window.toolManager`; the bridge supports all three, publishes to one, and unregisters with an `AbortSignal`.
@@ -68,6 +51,28 @@ tekivex-ui 6.0, planned for March 2027, will require React 19 and drop React 18.
     - `<ns>.describe` no longer returns undeclared fields, and its summary now counts only declared fields;
     - a confirm hook returning a truthy value other than `true` no longer approves;
     - exhaustive `switch` statements over `AgentToolErrorCode` need a `confirmation_expired` case.
+
+### Fixed
+- **`TkxSelect`** cleared its typeahead reset timer only on the next keypress, so a select unmounted within 800 ms of typing set state after unmounting. The timer is now cleared on unmount.
+
+### CI
+- Workflow artifacts expire sooner, so CI stays under the repository's artifact storage quota; running out made every upload step fail. Coverage, browser reports and the WebMCP report are kept 7 days (`coverage-html` was 30), the CycloneDX SBOM 14 days, and `dist` 1 day, because only the SBOM job of the same run downloads it. A failed upload of a report-only artifact no longer fails its job; the `dist` upload still does.
+
+### Documentation
+- **README (the npm package page) brought up to date.**
+  - Fixed five example imports that did not exist: `useBreakpoint` from `tekivex-ui/headless`, and the locale tables (`zhCN`, `arSA`, `jaJP`, `ptBR`) from the root entry. The locale tables are in `tekivex-ui/i18n`.
+  - Removed claims left from 3.x: "pre-1.0", "pin 3.18.0 until v4.0", "local releases have no provenance", the v3.6–v3.15 table and a roadmap of past dates. Added a 5.x summary and the 6.0 plan.
+  - Corrected the numbers: 180 components (was 116 or 115 in different places), test count and coverage, entry sizes, all 44 locales in the table (it listed 28), and the TypeScript version.
+  - Replaced "≥ 7:1 contrast for all text" with what is tested: 4.5:1 for the built-in themes and 7:1 for the high-contrast themes.
+  - Pointed the issue, star and clone links at `github.com/novaai0401-ui/tekivex-ui`. The test-count badge is now the CI status badge.
+- **New CI check:** `npm run check:readme` (`scripts/check-readme-imports.mjs`) fails when a name that the README examples import from `tekivex-ui` is not exported by that entry's built type declarations.
+
+## [5.1.0] — 2026-12-15
+
+### Announcement: 6.0 will require React 19
+tekivex-ui 6.0, planned for March 2027, will require React 19 and drop React 18. 5.x keeps supporting React 18 and 19, and gets security fixes for 6 months after 6.0 ships. What changes and how to prepare: [docs/migrations/v5-to-v6.md](docs/migrations/v5-to-v6.md).
+
+### Security
 
 - **The SBOM now describes the package, and is checked against it.** The hosted `security/sbom.json` listed 348 components: this repository's dev tooling (vitest, eslint, jsdom, an old `react@16.3.2` pulled in by tooling…), because it was generated from the dev install. That contradicted the "zero runtime dependencies" claim it was linked to as proof, and its purl pointed at the old repository.
   - `scripts/generate-sbom.mjs` (no new dependencies) now writes a CycloneDX 1.5 SBOM from the package itself: name, version, licence, runtime dependencies resolved from the lockfile (none today) and the four peer dependencies with their ranges and optional flags.
