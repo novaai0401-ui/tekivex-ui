@@ -38,7 +38,7 @@ For every publish of `tekivex-ui`, `@tekivex/security-core`, `@tekivex/audit`, o
 
 ## Release
 
-- [ ] Release PR merged: bumps `version` in `package.json` and adds a `## [X.Y.Z] — YYYY-MM-DD` section to `CHANGELOG.md`. No tag to push: on master, `.github/workflows/publish.yml` sees a version npm doesn't have, runs the checks, publishes with provenance (npm Trusted Publishing) and creates the tag and GitHub release. `node scripts/release-check.mjs` shows locally what it will do.
+- [ ] Release PR merged: bumps `version` in `package.json` and adds a `## [X.Y.Z] — YYYY-MM-DD` section to `CHANGELOG.md`. No tag to push: on master, `.github/workflows/publish.yml` sees a version npm doesn't have, runs the checks, publishes with provenance (npm Trusted Publishing) and creates the tag and GitHub release. The tag points at the release commit (the merge that set the version), even when a later push's run publishes. `node scripts/release-check.mjs` shows locally what it will do.
 - [ ] `publish` workflow green on the merge commit
 - [ ] Verify: `npm view tekivex-ui dist-tags`
 - [ ] Smoke install: `npx create-tekivex-app@latest /tmp/smoke && cd /tmp/smoke && npm run build`
@@ -55,5 +55,5 @@ For every publish of `tekivex-ui`, `@tekivex/security-core`, `@tekivex/audit`, o
 ## If anything goes wrong
 
 - **Bad version published** → `npm deprecate tekivex-ui@X.Y.Z "..."`, publish patch, do not unpublish (breaks consumers' lockfiles)
-- **Publish workflow failed** → fix the cause, then re-run the workflow (or run `publish` from the Actions tab on master). It checks npm and the tag first, so a re-run never publishes twice. No tag exists until the publish step has succeeded.
+- **Publish workflow failed** → fix the cause, then re-run the workflow (or run `publish` from the Actions tab on master). It checks npm and the tag first, so a re-run never publishes twice. No tag exists until the publish step has succeeded. Prefer re-running the release commit's own run: a run started from a later commit publishes only if that commit changes nothing that can reach the package (`src/`, `scripts/`, the lockfiles, `packages/`, …), and stops with the list of changed files otherwise.
 - **Secret committed by accident** → rotate immediately (see incident-response.md), force-push only if unreleased
