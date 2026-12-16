@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **`TkxFileUpload`** left each file's upload-progress timer running after the component unmounted, so it kept setting state for up to a second. The timers are now stopped on unmount. In tests, a timer that fired after the test environment was torn down failed the run with `window is not defined`.
 - **Label in Name (WCAG 2.5.3) on six components.** A control's accessible name now contains the text it shows. axe-core 4.14 checks this (`label-content-name-mismatch`) and flagged each of these, because their `aria-label` named only part of what was on screen. **Changed accessible names:** tests or automation that find these controls by name need updating.
   - `TkxFileUpload`: the dropzone has no `aria-label`. Its visible label and hint name it (it was the label alone, with the hint as a description).
   - `TkxStepper`: a clickable step has no `aria-label`. What it shows names it (step number, title, description).
