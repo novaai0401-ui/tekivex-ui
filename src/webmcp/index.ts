@@ -10,7 +10,9 @@
  * Every call passes through SecurityCore: input limits, schema validation,
  * string sanitisation, per-tool rate limiting, scopes and authorisation,
  * confirmation gates for side effects, optional signed approvals, and the
- * SHA-256 hash-chained audit trail.
+ * SHA-256 hash-chained audit trail, exportable through audit sinks. A central
+ * policy can tighten any tool, every call can be traced, and the inspector
+ * and docs generator show what agents see.
  */
 export {
   registerAgentTool,
@@ -29,6 +31,12 @@ export {
   refreshAgentHost,
   listAgentTools,
   resetAgentTools,
+  addAgentAuditSink,
+  createAgentAuditBatcher,
+  setAgentPolicy,
+  getAgentPolicy,
+  validateAgentPolicy,
+  onAgentToolTrace,
   AGENT_MANIFEST_MIME,
   AGENT_MANIFEST_GLOBAL,
   DEFAULT_AGENT_TOOL_LIMITS,
@@ -54,6 +62,18 @@ export type {
   AgentApprovalRequest,
   AgentHostKind,
   CallAgentToolOptions,
+  AgentAuditRecord,
+  AgentAuditSink,
+  AgentAuditBatcher,
+  AgentAuditBatcherOptions,
+  AgentPolicy,
+  AgentPolicyRule,
+  AgentTraceEvent,
+  AgentTraceStep,
 } from './registry';
+export { agentToolsToMarkdown, sampleAgentInput } from './docs';
+export type { AgentToolsMarkdownOptions } from './docs';
+export { TkxAgentToolInspector } from './inspector';
+export type { TkxAgentToolInspectorProps } from './inspector';
 export { useAgentTool, useFormAgentTool, useAgentToolManifest, TkxAgentConfirm } from './react';
 export type { AgentFormField, FormAgentToolOptions, TkxAgentConfirmProps } from './react';

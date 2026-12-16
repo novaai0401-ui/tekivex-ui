@@ -59,9 +59,13 @@ Status: in review.
 
 ## Sprint 4: governance and developer tools
 
-- Audit export and retention: a pluggable sink for the hash-chained audit trail, which today keeps the last 500 events in memory only.
-- Central policy: one policy object for scopes, effects and limits, loadable from configuration.
-- Tracing: a call id that follows a call from the agent request through confirmation to the handler result.
-- An inspector and simulator in the agent dev-tools panel: list the tools, call one with sample input, and see each step of validation, policy, confirmation and the handler.
-- Tool documentation generated from the manifest.
-- An external penetration test before WebMCP is promoted as enterprise-ready.
+Status: in review.
+
+| # | Item | Done as |
+|---|---|---|
+| D1 | Audit export and retention | `addAgentAuditSink()` receives every registry event as `{ seq, time, action, details, propsHash, chainHash }`. Details name the tool, the trace id and what was decided, never input values (the gap noted under Sprint 2). `createAgentAuditBatcher()` batches by size and time, retries refused batches, bounds its buffer and counts drops, and flushes on `pagehide`. Retention is the receiving server's job |
+| D2 | Central policy | `setAgentPolicy()` takes one JSON-compatible object for every tool, matched by name, `"namespace.*"` or `"*"`. It adds scopes, raises effects, forces confirmation, lowers limits and rate limits, and disables tools; it can never loosen one. `validateAgentPolicy()` rejects unknown keys, so a typo fails loudly |
+| D3 | Tracing | `onAgentToolTrace()` reports each step of each call, from `received` to `completed` with the outcome. The trace id is the call's idempotency key, shared by its audit records and approval token. A W3C `traceparent` passed to `callAgentTool` reaches the handler as `ctx.traceparent` |
+| D4 | Inspector and simulator | `TkxAgentToolInspector`: lists tools with effect, scopes and schema, calls one with sample input through every real gate, and shows the steps of every call, an agent's included. It lives in `tekivex-ui/webmcp` rather than inside the agent `DevToolsPanel`, so `tekivex-ui/agent` does not depend on the webmcp entry; the two sit side by side |
+| D5 | Tool documentation from the manifest | `agentToolsToMarkdown()` and `sampleAgentInput()` |
+| D6 | External penetration test | Scoped in [webmcp-pentest-scope.md](webmcp-pentest-scope.md). Not done: it needs an outside firm. WebMCP is not to be described as enterprise-ready until its report is published and its findings are fixed |

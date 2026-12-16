@@ -387,6 +387,56 @@ seconds, the call is refused with `approval_failed` before the handler
 runs. Only confirmed calls get a token. `tests/webmcp-authz.test.tsx` runs
 this whole flow against the real signer and verifier.
 
+## Central policy
+
+Tools are declared by the components that own them, so their gates are
+spread across the code. A central policy puts one set of rules on top of
+all of them, written as JSON so it can come from configuration:
+
+```ts
+import { setAgentPolicy, validateAgentPolicy } from 'tekivex-ui/webmcp';
+
+setAgentPolicy({
+  version: 1,
+  requireConfirmationFor: ['write', 'destructive'],
+  tools: {
+    '*':             { limits: { maxInputBytes: 16384 } },
+    'billing.*':     { scopes: ['billing:write'], rateLimit: { calls: 5, perMs: 60_000 } },
+    'orders.cancel': { effect: 'destructive' },
+    'debug.*':       { disabled: true },
+  },
+});
+
+// Or from a file or an endpoint, checked first:
+const checked = validateAgentPolicy(await (await fetch('/agent-policy.json')).text());
+if (!checked.ok) console.error(checked.errors);
+else setAgentPolicy(checked.policy);
+```
+
+A policy can only make tools stricter than they declare themselves:
+
+| Rule | Effect on matching tools |
+|---|---|
+| `disabled: true` | Not published to the browser, not in the manifest, calls get `not_found` |
+| `scopes` | Added to the tool's own scopes |
+| `effect` | Used when it is higher (`read` < `write` < `destructive`); never lowers it |
+| `requiresConfirmation: true` | Forces confirmation; `false` is rejected by validation |
+| `rateLimit` | Used when it allows fewer calls per millisecond than the tool's own |
+| `limits` | Each limit is used when it is lower than the tool's own |
+| `requireConfirmationFor` (top level) | Tools with any listed effect need confirmation |
+
+Keys of `tools` are an exact tool name, `"namespace.*"` or `"*"`. Every
+matching rule applies, so their order does not matter. Unknown keys are
+errors: a misspelt rule fails loudly instead of being ignored. The policy
+applies to tools registered before and after it is set; tools are
+published again with their new annotations, and rate-limit buckets start
+afresh. `setAgentPolicy(null)` removes it. Setting or clearing a policy is
+recorded in the audit trail.
+
+The policy runs in the page, so it is a guard against mistakes and stale
+tool definitions, not against the page itself: the server still decides
+what a user may do.
+
 ## Calling tools yourself
 
 The same entry point the browser uses:
@@ -398,7 +448,13 @@ const out = await callAgentTool('checkout.fill', { email: 'a@b.co' });
 // { ok: true, result: { summary: 'Filled 1 field(s); all valid.', data: { errors: [] } } }
 // or { ok: false, error: 'invalid_input' | 'rate_limited' | 'not_found' | 'confirmation_required'
 //                     | 'confirmation_denied' | 'confirmation_expired' | 'forbidden'
-//                     | 'approval_failed' | 'handler_failed', message }
+//                     | 'approval_failed' | 'cancelled' | 'handler_failed', message }
+
+// Cancel it, or join it to a trace that started elsewhere:
+await callAgentTool('checkout.fill', input, 'direct', {
+  signal: controller.signal,
+  traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',
+});
 ```
 
 `not_found` includes ranked suggestions, mirroring the MCP server's behaviour:
@@ -415,6 +471,108 @@ onAgentToolsChange((m) => console.log(m));     // subscribe
 getAuditLog({ component: 'webmcp' });          // every registration / call / refusal
 verifyAuditIntegrity();                        // true unless the chain was tampered with
 ```
+
+### Audit export
+
+The in-memory trail keeps the last 500 entries of the whole library and
+disappears with the page. To keep the registry's records, add a sink and
+ship them to your server, where retention is decided:
+
+```ts
+import { addAgentAuditSink, createAgentAuditBatcher } from 'tekivex-ui/webmcp';
+
+const batcher = createAgentAuditBatcher({
+  send: (records) =>
+    fetch('/api/agent-audit', { method: 'POST', body: JSON.stringify(records), keepalive: true }).then((r) => {
+      if (!r.ok) throw new Error(String(r.status)); // kept and retried
+    }),
+  maxBatch: 50,   // send when this many are waiting
+  flushMs: 5000,  // or after this long
+  maxBuffer: 1000 // kept while offline; the oldest are dropped first
+});
+const removeSink = addAgentAuditSink(batcher.sink);
+```
+
+Each record is
+`{ seq, time, action, details, propsHash, chainHash }`. `details` names the
+tool, the call's `idempotencyKey`, and what was decided (missing scopes,
+which authoriser refused, validation errors); it never contains input
+values. `seq` goes up by one per record on the page, so a gap shows records
+were lost, and `batcher.dropped` counts records dropped from a full buffer.
+`propsHash` is `sha256(JSON.stringify(details))` and `chainHash` the entry's
+link in the page's hash chain, so the server can check the details are the
+ones the trail recorded. The batcher sends what is left when the page is
+hidden; use `keepalive` or `navigator.sendBeacon` so that last request
+survives. A sink that throws is ignored and never breaks a call.
+
+### Tracing
+
+Every call can be followed step by step:
+
+```ts
+import { onAgentToolTrace } from 'tekivex-ui/webmcp';
+
+onAgentToolTrace((e) => {
+  // e: { traceId, tool, via, step, elapsedMs, traceparent?, ok?, error? }
+});
+```
+
+Steps, in order: `received`, `validated`, `authorized`,
+`confirm_requested`, `confirmed`, `approval_issued`, `handler_started`,
+`completed`. A refused call goes straight from where it stopped to
+`completed`, which carries `ok` and the error code. `traceId` is the call's
+idempotency key, so a trace, its audit records, the approval token and your
+server's log line for the request all share one id. Pass a W3C
+`traceparent` in `callAgentTool`'s options to join an existing trace; the
+handler gets it as `ctx.traceparent` to forward to the server. Trace events
+carry no input values.
+
+## Developer tools
+
+### Inspector
+
+`TkxAgentToolInspector` lists the registered tools with their effect,
+scopes and schema, calls one with editable sample input, and shows each
+step of every call, including calls made by an agent:
+
+```tsx
+import { TkxAgentToolInspector } from 'tekivex-ui/webmcp';
+
+export function AgentDevTools() {
+  if (!import.meta.env.DEV) return null;
+  return (
+    <aside aria-label="Developer tools">
+      <TkxAgentToolInspector maxCalls={50} />
+    </aside>
+  );
+}
+```
+
+Calls from the inspector are real: they pass every gate (scopes,
+authorisers, confirmation) and run the handler. Mount it in development
+builds only. It sits well next to the `DevToolsPanel` from
+`tekivex-ui/agent`, which shows the agent's own event stream. It is in the
+webmcp entry, but an app that does not import it does not ship it.
+
+### Generated documentation
+
+`agentToolsToMarkdown()` writes a Markdown reference of every registered
+tool: name, title, description, effect, confirmation, scopes, whether its
+output may contain untrusted text, and a table of inputs with types,
+constraints and nested properties. Text from tool definitions is escaped,
+so a description cannot inject markup into the page it is published on.
+
+```ts
+import { agentToolsToMarkdown, getAgentToolManifest } from 'tekivex-ui/webmcp';
+
+const markdown = agentToolsToMarkdown();                     // tools registered now
+const fromFile = agentToolsToMarkdown(savedManifest, { title: 'Checkout tools' });
+```
+
+A good place for it is a test that mounts the app's tool providers and
+compares the result with a committed file, so the reference cannot drift
+from what agents actually see. `sampleAgentInput(schema)` builds a minimal
+valid input for a tool, as the inspector does.
 
 ## Testing your tools
 
@@ -433,6 +591,9 @@ The library's own tests run in CI on every change:
 - `tests/webmcp-authz.test.tsx` covers authorisers, effect classes, scopes,
   call descriptions, idempotency keys, and signed approvals verified by the
   real `createApprovalVerifier`, including tampered bodies and replays.
+- `tests/webmcp-governance.test.tsx` covers audit export and batching,
+  the central policy (validation, and that it never loosens a tool),
+  tracing, the generated docs and the inspector.
 - `tests/webmcp-interop.test.tsx` runs the bridge against mocks of each API
   shape that follow the draft's registration rules, plus the lifecycle,
   cancellation, React Strict Mode, transitions, Suspense, and hydration of

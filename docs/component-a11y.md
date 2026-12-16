@@ -10,8 +10,8 @@ The overall audit status is in [A11Y-AUDIT.md](A11Y-AUDIT.md).
 
 ## Summary
 
-- **184** exported components (1 is an alias: a second name for the same component, sharing its evidence).
-- **177** are rendered by unit tests. Every such render passes the WAI-ARIA 1.2 validator (`npm run aria:check`, a CI gate). **7** are not rendered by any unit test.
+- **185** exported components (1 is an alias: a second name for the same component, sharing its evidence).
+- **178** are rendered by unit tests. Every such render passes the WAI-ARIA 1.2 validator (`npm run aria:check`, a CI gate). **7** are not rendered by any unit test.
 - **80** have a demo page that the axe sweep scans in light and dark (Chromium, WCAG 2.1 A + AA, axe-core 4.13.0). **80** of those have no serious or critical violations; **0** have open findings (below).
 - **20** have real-browser keyboard tests (Chromium, Firefox, WebKit); **61** have keyboard tests in jsdom.
 - **12** are checked in forced-colours mode and **10** against AAA contrast in the high-contrast themes.
@@ -211,6 +211,7 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxAIThinking` | `tekivex-ui/experimental` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxQuantumForm` | `tekivex-ui/experimental` | **0** | — | — | — | — | — |
 | `TkxAgentConfirm` | `tekivex-ui/webmcp` | 4 (0) | — | — | — | — | — |
+| `TkxAgentToolInspector` | `tekivex-ui/webmcp` | 1 (0) | — | — | — | — | — |
 
 ## Open axe findings
 

@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [5.2.0] — 2026-12-16
 
+### Added
+- **WebMCP governance and developer tools** (`tekivex-ui/webmcp`). Sprint 4 of [docs/webmcp-hardening-plan.md](docs/webmcp-hardening-plan.md).
+  - Audit export: `addAgentAuditSink()` sends every registry event, with a sequence number and its hashes in the audit chain, and never with input values. `createAgentAuditBatcher()` ships them in batches, retries, bounds its buffer and flushes when the page is hidden.
+  - Central policy: `setAgentPolicy()` and `validateAgentPolicy()` apply one JSON policy to every tool. It can add scopes, raise effects, force confirmation, lower limits, and disable tools, and it can never loosen a tool.
+  - Tracing: `onAgentToolTrace()` reports each step of each call. The trace id is the call's idempotency key. `callAgentTool` accepts a W3C `traceparent`, which handlers get as `ctx.traceparent`.
+  - `TkxAgentToolInspector`: lists the tools, calls one with sample input through every gate, and shows each step of every call.
+  - `agentToolsToMarkdown()` writes a tool reference from the manifest; `sampleAgentInput()` builds a valid starting input.
+  - [docs/webmcp-pentest-scope.md](docs/webmcp-pentest-scope.md) scopes the external penetration test. The test itself has not been done.
+  - Audit records from `callAgentTool` now all carry the call's `idempotencyKey`; rate-limited and invalid-input records lacked it.
+
 ### Security
 WebMCP (`tekivex-ui/webmcp`) hardening from a source audit of 5.1.0. Some of these fixes change behaviour, listed under each entry. They ship in a minor release as security fixes, an exception to VERSIONING.md's rule that behaviour changes wait for a major, because the old behaviour exposed undeclared form data and accepted unvalidated input. Each change has an opt-out where one is safe.
 

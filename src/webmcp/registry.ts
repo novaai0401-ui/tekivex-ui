@@ -37,7 +37,10 @@
  *     plain-language description, and expires (default 2 minutes)
  *   - an optional approval issuer turns the confirmation into a token the
  *     server can verify; every call carries a unique idempotency key
- *   - every invocation lands in the SHA-256 hash-chained audit trail
+ *   - every invocation lands in the SHA-256 hash-chained audit trail, and in
+ *     any audit sink the app adds for export
+ *   - an optional central policy (`setAgentPolicy`) can only tighten tools
+ *   - every call can be traced step by step (`onAgentToolTrace`)
  *
  * Confirmation is the user's consent, not authorisation: a handler that
  * changes server state must still be checked by the server.
@@ -123,6 +126,7 @@ export interface AgentToolContext {
   /**
    * Random, unique per call. Send it to your server (e.g. as an
    * `Idempotency-Key` header) so a retried request is not applied twice.
+   * It is also the call's trace id in trace events and audit records.
    */
   idempotencyKey: string;
   /** The tool's effect class. */
@@ -138,6 +142,8 @@ export interface AgentToolContext {
    * execution). Hand it to `fetch` so a cancelled call stops its request.
    */
   signal?: AbortSignal;
+  /** The W3C `traceparent` the caller passed, when valid. Forward it to your server. */
+  traceparent?: string;
 }
 
 /** What an authoriser is told about the call it is deciding on. */
@@ -660,7 +666,12 @@ export function validateAgentInput(
 // ── Registry ─────────────────────────────────────────────────────────────────
 
 interface Registered {
+  /** The definition as registered. */
+  base: AgentToolDefinition;
+  /** The definition with the central policy applied: what is enforced. */
   def: AgentToolDefinition;
+  /** Hidden by the policy. */
+  disabled: boolean;
   limits: Required<AgentToolLimits>;
   limiter: RateLimiter;
   calls: number;
@@ -709,7 +720,7 @@ export function getAgentToolManifest(): AgentToolManifest {
   return Object.freeze({
     version: 1 as const,
     generator: 'tekivex-ui/webmcp' as const,
-    tools: Object.freeze([...tools.values()].map((r) => toManifestEntry(r.def))),
+    tools: Object.freeze([...tools.values()].filter((r) => !r.disabled).map((r) => toManifestEntry(r.def))),
   });
 }
 
@@ -759,7 +770,7 @@ function publishSnapshot(): void {
  */
 export function setAgentConfirmHook(hook: ConfirmHook | null): () => void {
   if (hook && confirmHook && confirmHook !== hook) {
-    audit('agent_confirm_hook_replaced', 'webmcp', {});
+    record('agent_confirm_hook_replaced');
   }
   confirmHook = hook;
   return () => {
@@ -784,7 +795,7 @@ export function setAgentConfirmTimeout(ms: number): void {
  * removes this authoriser only if it is still the current one.
  */
 export function setAgentAuthorizer(fn: AgentToolAuthorizer | null): () => void {
-  if (fn && authorizer && authorizer !== fn) audit('agent_authorizer_replaced', 'webmcp', {});
+  if (fn && authorizer && authorizer !== fn) record('agent_authorizer_replaced');
   authorizer = fn;
   return () => {
     if (authorizer === fn) authorizer = null;
@@ -801,7 +812,7 @@ export function setAgentGrantedScopes(scopes: readonly string[]): void {
     throw new Error('[tekivex-ui/webmcp] scopes must be an array of scope strings like "orders:write".');
   }
   grantedScopes = Object.freeze([...new Set(scopes)]);
-  audit('agent_scopes_granted', 'webmcp', { scopes: grantedScopes });
+  record('agent_scopes_granted', { scopes: grantedScopes });
 }
 
 /** The scopes currently granted. */
@@ -817,7 +828,7 @@ export function getAgentGrantedScopes(): readonly string[] {
  * would only be rejected there. Returns a disposer.
  */
 export function setAgentApprovalIssuer(fn: AgentApprovalIssuer | null): () => void {
-  if (fn && approvalIssuer && approvalIssuer !== fn) audit('agent_approval_issuer_replaced', 'webmcp', {});
+  if (fn && approvalIssuer && approvalIssuer !== fn) record('agent_approval_issuer_replaced');
   approvalIssuer = fn;
   return () => {
     if (approvalIssuer === fn) approvalIssuer = null;
@@ -922,6 +933,435 @@ function askConfirmation(
   });
 }
 
+// ── Audit export ─────────────────────────────────────────────────────────────
+
+/**
+ * One registry event, as an audit sink receives it. `details` names the
+ * tool, the call's trace id and what was decided; it never holds input
+ * values. `propsHash` and `chainHash` are the entry's hashes in the in-memory
+ * SHA-256 chain, so a server can check that `details` hash to `propsHash`.
+ */
+export interface AgentAuditRecord {
+  /** Goes up by one for each record on this page. A gap means records were lost. */
+  seq: number;
+  /** ISO 8601. */
+  time: string;
+  action: string;
+  details: Readonly<Record<string, unknown>>;
+  propsHash: string;
+  chainHash: string;
+}
+
+export type AgentAuditSink = (record: AgentAuditRecord) => void;
+
+const auditSinks = new Set<AgentAuditSink>();
+let auditSeq = 0;
+
+/**
+ * Send every registry event to `sink` as well as to the in-memory trail,
+ * which keeps only the last 500 entries of the whole library. A sink that
+ * throws is ignored, so it can never break a call. Returns a remover.
+ * Batch and ship records with {@link createAgentAuditBatcher}.
+ */
+export function addAgentAuditSink(sink: AgentAuditSink): () => void {
+  if (typeof sink !== 'function') throw new Error('[tekivex-ui/webmcp] An audit sink must be a function.');
+  auditSinks.add(sink);
+  return () => {
+    auditSinks.delete(sink);
+  };
+}
+
+function record(action: string, details: Record<string, unknown> = {}): void {
+  const entry = audit(action, 'webmcp', details);
+  auditSeq += 1;
+  if (!auditSinks.size) return;
+  const rec: AgentAuditRecord = Object.freeze({
+    seq: auditSeq,
+    time: new Date(entry?.timestamp ?? Date.now()).toISOString(),
+    action,
+    details: cloneFrozen(details),
+    propsHash: entry?.propsHash ?? '',
+    chainHash: entry?.chainHash ?? '',
+  });
+  for (const sink of auditSinks) {
+    try {
+      sink(rec);
+    } catch {
+      /* a broken sink must not break the call */
+    }
+  }
+}
+
+export interface AgentAuditBatcherOptions {
+  /**
+   * Ships a batch, e.g. `fetch(url, { method: 'POST', body, keepalive: true })`.
+   * Use `keepalive` or `navigator.sendBeacon`: the last batch is sent while
+   * the page is going away. A rejected promise keeps the batch for the next
+   * try.
+   */
+  send: (records: readonly AgentAuditRecord[]) => void | Promise<void>;
+  /** Records per batch. Default 50. */
+  maxBatch?: number;
+  /** Longest a record waits before it is sent. Default 5000 ms. */
+  flushMs?: number;
+  /** Records kept while the server is unreachable; the oldest go first. Default 1000. */
+  maxBuffer?: number;
+}
+
+export interface AgentAuditBatcher {
+  /** Pass to {@link addAgentAuditSink}. */
+  sink: AgentAuditSink;
+  /** Send everything buffered now. */
+  flush(): Promise<void>;
+  /** Records dropped because the buffer was full. */
+  readonly dropped: number;
+  /** Stop timers and listeners, then send what is left. */
+  dispose(): Promise<void>;
+}
+
+function positiveInt(value: number | undefined, fallback: number, name: string): number {
+  if (value === undefined) return fallback;
+  if (!Number.isInteger(value) || value < 1) throw new Error(`[tekivex-ui/webmcp] ${name} must be a positive integer.`);
+  return value;
+}
+
+/**
+ * Buffers audit records and sends them in batches: when a batch is full,
+ * after `flushMs`, and when the page is hidden. Retention belongs on the
+ * server that receives them; the browser only holds `maxBuffer` records.
+ */
+export function createAgentAuditBatcher(options: AgentAuditBatcherOptions): AgentAuditBatcher {
+  if (typeof options?.send !== 'function') throw new Error('[tekivex-ui/webmcp] createAgentAuditBatcher needs a send function.');
+  const maxBatch = positiveInt(options.maxBatch, 50, 'maxBatch');
+  const flushMs = positiveInt(options.flushMs, 5000, 'flushMs');
+  const maxBuffer = positiveInt(options.maxBuffer, 1000, 'maxBuffer');
+  let buffer: AgentAuditRecord[] = [];
+  let dropped = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let inFlight: Promise<void> | null = null;
+  let disposed = false;
+
+  const trim = () => {
+    const over = buffer.length - maxBuffer;
+    if (over > 0) {
+      buffer.splice(0, over);
+      dropped += over;
+    }
+  };
+  const schedule = () => {
+    if (timer === undefined && !disposed && buffer.length) {
+      timer = setTimeout(() => {
+        timer = undefined;
+        void flush();
+      }, flushMs);
+    }
+  };
+  const drain = async () => {
+    while (buffer.length) {
+      const batch = buffer.splice(0, maxBatch);
+      try {
+        await options.send(Object.freeze(batch));
+      } catch {
+        buffer = batch.concat(buffer);
+        trim();
+        return;
+      }
+    }
+  };
+  const flush = (): Promise<void> => {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+    if (!inFlight) {
+      inFlight = drain().finally(() => {
+        inFlight = null;
+        schedule();
+      });
+    }
+    return inFlight;
+  };
+  const onHide = () => {
+    void flush();
+  };
+  const w = (globalThis as { window?: Window }).window;
+  w?.addEventListener?.('pagehide', onHide);
+
+  return {
+    sink: (rec) => {
+      if (disposed) return;
+      buffer.push(rec);
+      trim();
+      if (buffer.length >= maxBatch) void flush();
+      else schedule();
+    },
+    flush,
+    get dropped() {
+      return dropped;
+    },
+    dispose: () => {
+      disposed = true;
+      w?.removeEventListener?.('pagehide', onHide);
+      return flush();
+    },
+  };
+}
+
+// ── Central policy ───────────────────────────────────────────────────────────
+
+/** What a policy can do to the tools a pattern matches. Every field only tightens. */
+export interface AgentPolicyRule {
+  /** Hide the tool: not published, not in the manifest, calls get `not_found`. */
+  disabled?: boolean;
+  /** Added to the scopes the tool declares. */
+  scopes?: readonly string[];
+  /** Raises the tool's effect; a lower one than the tool declares is ignored. */
+  effect?: AgentToolEffect;
+  /** Forces confirmation. `false` is not accepted: a policy cannot remove it. */
+  requiresConfirmation?: true;
+  /** Used when it allows fewer calls per millisecond than the tool's own. */
+  rateLimit?: { calls: number; perMs: number };
+  /** Each limit is used when lower than the tool's own. */
+  limits?: AgentToolLimits;
+}
+
+/**
+ * One object for scopes, effects and limits across every tool, loadable from
+ * configuration as JSON. It can only make tools stricter than their own
+ * definitions: a page bug or a stale config never loosens a gate.
+ */
+export interface AgentPolicy {
+  version: 1;
+  /** Tools with any of these effects need confirmation. */
+  requireConfirmationFor?: readonly AgentToolEffect[];
+  /** Keys are an exact tool name, `"namespace.*"` or `"*"`; every matching rule applies. */
+  tools?: Readonly<Record<string, AgentPolicyRule>>;
+}
+
+let policy: AgentPolicy | null = null;
+const DEFAULT_RATE = Object.freeze({ calls: 30, perMs: 60_000 });
+const PATTERN_RE = /^(\*|[a-z][a-z0-9_.-]{0,62}\.\*)$/;
+const RULE_KEYS = ['disabled', 'scopes', 'effect', 'requiresConfirmation', 'rateLimit', 'limits'];
+const LIMIT_KEYS = Object.keys(DEFAULT_AGENT_TOOL_LIMITS);
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return !!v && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype;
+}
+
+function patternMatches(pattern: string, name: string): boolean {
+  return pattern === '*' || pattern === name || (pattern.endsWith('.*') && name.startsWith(pattern.slice(0, -1)));
+}
+
+/**
+ * Check a policy before using it. Accepts the object or its JSON text.
+ * Unknown keys are errors, so a typo cannot silently drop a rule.
+ */
+export function validateAgentPolicy(
+  value: unknown,
+): { ok: true; policy: AgentPolicy } | { ok: false; errors: string[] } {
+  const errors: string[] = [];
+  let v = value;
+  if (typeof v === 'string') {
+    try {
+      v = JSON.parse(v);
+    } catch {
+      return { ok: false, errors: ['policy: not valid JSON'] };
+    }
+  }
+  if (!isPlainObject(v)) return { ok: false, errors: ['policy: expected an object'] };
+  const positive = (x: unknown) => typeof x === 'number' && Number.isInteger(x) && x >= 1;
+  for (const k of Object.keys(v)) {
+    if (!['version', 'requireConfirmationFor', 'tools'].includes(k)) errors.push(`policy.${k}: unknown key`);
+  }
+  if (v.version !== 1) errors.push('policy.version: must be 1');
+  const rcf = v.requireConfirmationFor;
+  if (rcf !== undefined && (!Array.isArray(rcf) || rcf.some((e) => !EFFECTS.includes(e)))) {
+    errors.push(`policy.requireConfirmationFor: must be a list of ${EFFECTS.join(', ')}`);
+  }
+  if (v.tools !== undefined) {
+    if (!isPlainObject(v.tools)) errors.push('policy.tools: expected an object');
+    else {
+      for (const [pattern, rule] of Object.entries(v.tools)) {
+        const at = `policy.tools["${pattern.slice(0, 70)}"]`;
+        if (!NAME_RE.test(pattern) && !PATTERN_RE.test(pattern)) {
+          errors.push(`${at}: use a tool name, "namespace.*" or "*"`);
+        }
+        if (!isPlainObject(rule)) {
+          errors.push(`${at}: expected an object`);
+          continue;
+        }
+        for (const k of Object.keys(rule)) if (!RULE_KEYS.includes(k)) errors.push(`${at}.${k}: unknown key`);
+        if (rule.disabled !== undefined && typeof rule.disabled !== 'boolean') errors.push(`${at}.disabled: expected boolean`);
+        const s = rule.scopes;
+        if (s !== undefined && (!Array.isArray(s) || s.some((x) => typeof x !== 'string' || !SCOPE_RE.test(x)))) {
+          errors.push(`${at}.scopes: expected scope strings like "orders:write"`);
+        }
+        if (rule.effect !== undefined && !EFFECTS.includes(rule.effect as AgentToolEffect)) {
+          errors.push(`${at}.effect: must be one of ${EFFECTS.join(', ')}`);
+        }
+        if (rule.requiresConfirmation !== undefined && rule.requiresConfirmation !== true) {
+          errors.push(`${at}.requiresConfirmation: only true is allowed; a policy cannot remove confirmation`);
+        }
+        const r = rule.rateLimit;
+        if (
+          r !== undefined &&
+          (!isPlainObject(r) || Object.keys(r).some((k) => k !== 'calls' && k !== 'perMs') || !positive(r.calls) || !positive(r.perMs))
+        ) {
+          errors.push(`${at}.rateLimit: expected { calls, perMs } as positive integers`);
+        }
+        const l = rule.limits;
+        if (l !== undefined) {
+          if (!isPlainObject(l)) errors.push(`${at}.limits: expected an object`);
+          else
+            for (const [k, n] of Object.entries(l)) {
+              if (!LIMIT_KEYS.includes(k)) errors.push(`${at}.limits.${k}: unknown key`);
+              else if (!positive(n)) errors.push(`${at}.limits.${k}: must be a positive integer`);
+            }
+        }
+      }
+    }
+  }
+  if (errors.length) return { ok: false, errors: errors.slice(0, 50) };
+  return { ok: true, policy: cloneFrozen(v) as unknown as AgentPolicy };
+}
+
+/** The tool definition with the policy applied, and whether the policy hides it. */
+function applyPolicy(base: AgentToolDefinition): { def: AgentToolDefinition; disabled: boolean } {
+  if (!policy) return { def: base, disabled: false };
+  let disabled = false;
+  const scopes = new Set(base.scopes ?? []);
+  let effect: AgentToolEffect = base.effect ?? 'write';
+  let confirm = base.requiresConfirmation === true;
+  let rate = base.rateLimit;
+  const limits: AgentToolLimits = { ...(base.limits ?? {}) };
+  for (const [pattern, rule] of Object.entries(policy.tools ?? {})) {
+    if (!patternMatches(pattern, base.name)) continue;
+    if (rule.disabled) disabled = true;
+    for (const s of rule.scopes ?? []) scopes.add(s);
+    if (rule.effect && EFFECTS.indexOf(rule.effect) > EFFECTS.indexOf(effect)) effect = rule.effect;
+    if (rule.requiresConfirmation) confirm = true;
+    if (rule.rateLimit) {
+      const cur = rate ?? DEFAULT_RATE;
+      const next = rule.rateLimit;
+      // Fewer calls per millisecond wins; on a tie, the smaller burst.
+      const a = next.calls * cur.perMs;
+      const b = cur.calls * next.perMs;
+      if (a < b || (a === b && next.calls < cur.calls)) rate = next;
+    }
+    for (const [k, n] of Object.entries(rule.limits ?? {}) as [keyof AgentToolLimits, number][]) {
+      limits[k] = Math.min(limits[k] ?? DEFAULT_AGENT_TOOL_LIMITS[k], n);
+    }
+  }
+  if (policy.requireConfirmationFor?.includes(effect)) confirm = true;
+  const def: AgentToolDefinition = {
+    ...base,
+    effect,
+    scopes: Object.freeze([...scopes]),
+    // Destructive always means confirmed, even when the tool said otherwise
+    // before the policy raised its effect.
+    requiresConfirmation: confirm || effect === 'destructive',
+    ...(rate ? { rateLimit: rate } : {}),
+    limits,
+  };
+  return { def, disabled };
+}
+
+/** Compile a registration from its base definition and the current policy. */
+function compile(base: AgentToolDefinition): Pick<Registered, 'def' | 'disabled' | 'limits' | 'limiter'> {
+  const { def, disabled } = applyPolicy(base);
+  const limit = def.rateLimit ?? DEFAULT_RATE;
+  return {
+    def,
+    disabled,
+    limits: resolveLimits(def.limits),
+    limiter: createRateLimiter(limit.calls, Math.max(1, Math.floor(limit.perMs / limit.calls))),
+  };
+}
+
+/**
+ * Install a central policy (object or JSON text), or clear it with null. It
+ * is validated first and throws on any error, then applied to every tool,
+ * registered now or later, and tools are published again with their new
+ * effects and annotations. Rate-limit buckets start afresh.
+ */
+export function setAgentPolicy(next: AgentPolicy | string | null): void {
+  if (next === null) {
+    policy = null;
+    record('agent_policy_cleared');
+  } else {
+    const checked = validateAgentPolicy(next);
+    if (!checked.ok) throw new Error(`[tekivex-ui/webmcp] Invalid agent policy: ${checked.errors.join('; ')}`);
+    policy = checked.policy;
+    record('agent_policy_set', { rules: Object.keys(policy.tools ?? {}).length });
+  }
+  for (const reg of tools.values()) {
+    Object.assign(reg, compile(reg.base));
+    unpublish(reg);
+    if (!reg.disabled) publish(reg);
+  }
+  publishSnapshot();
+}
+
+/** The policy in force, or null. */
+export function getAgentPolicy(): AgentPolicy | null {
+  return policy;
+}
+
+// ── Tracing ──────────────────────────────────────────────────────────────────
+
+export type AgentTraceStep =
+  | 'received'
+  | 'validated'
+  | 'authorized'
+  | 'confirm_requested'
+  | 'confirmed'
+  | 'approval_issued'
+  | 'handler_started'
+  | 'completed';
+
+/**
+ * One step of one call. Every call starts with `received` and ends with
+ * `completed`, which carries the outcome; the steps between show how far it
+ * got. `traceId` is also the call's idempotency key and appears in its audit
+ * records, so a trace, an audit record and a server log line can be joined.
+ */
+export interface AgentTraceEvent {
+  traceId: string;
+  tool: string;
+  via: AgentToolContext['via'];
+  step: AgentTraceStep;
+  /** Milliseconds since `received`. */
+  elapsedMs: number;
+  /** The W3C trace context the caller passed, when valid. */
+  traceparent?: string;
+  /** On `completed` only. */
+  ok?: boolean;
+  /** On `completed`, when `ok` is false. */
+  error?: AgentToolErrorCode;
+}
+
+const traceListeners = new Set<(event: AgentTraceEvent) => void>();
+const TRACEPARENT_RE = /^00-(?!0{32})[0-9a-f]{32}-(?!0{16})[0-9a-f]{16}-[0-9a-f]{2}$/;
+
+/**
+ * Follow every call step by step: for dev tools, metrics, or spans in your
+ * tracing system. Listeners see tool names, timings and outcome codes, never
+ * input values. A listener that throws is ignored. Returns unsubscribe.
+ */
+export function onAgentToolTrace(listener: (event: AgentTraceEvent) => void): () => void {
+  traceListeners.add(listener);
+  return () => {
+    traceListeners.delete(listener);
+  };
+}
+
+function nowMs(): number {
+  const p = (globalThis as { performance?: Performance }).performance;
+  return p && typeof p.now === 'function' ? p.now() : Date.now();
+}
+
+// ── Calling a tool ───────────────────────────────────────────────────────────
+
 export interface CallAgentToolOptions {
   /**
    * Cancels the call. Before the handler starts, the call is refused with
@@ -929,6 +1369,12 @@ export interface CallAgentToolOptions {
    * handler sees it as `ctx.signal`.
    */
   signal?: AbortSignal;
+  /**
+   * A W3C `traceparent` header value, to join this call to a trace that
+   * started elsewhere. Passed to trace events and to the handler as
+   * `ctx.traceparent`. An invalid value is ignored.
+   */
+  traceparent?: string;
 }
 
 const CANCELLED: AgentToolCallOutcome = Object.freeze({
@@ -944,16 +1390,60 @@ export async function callAgentTool(
   via: AgentToolContext['via'] = 'direct',
   options: CallAgentToolOptions = {},
 ): Promise<AgentToolCallOutcome> {
-  const { signal } = options;
+  const traceId = newIdempotencyKey();
+  const traceparent =
+    typeof options.traceparent === 'string' && TRACEPARENT_RE.test(options.traceparent) ? options.traceparent : undefined;
+  const started = nowMs();
+  const trace = (step: AgentTraceStep, extra?: { ok: boolean; error?: AgentToolErrorCode }) => {
+    if (!traceListeners.size) return;
+    const event: AgentTraceEvent = Object.freeze({
+      traceId,
+      tool: String(name).slice(0, 64),
+      via,
+      step,
+      elapsedMs: Math.round((nowMs() - started) * 1000) / 1000,
+      ...(traceparent ? { traceparent } : {}),
+      ...extra,
+    });
+    for (const l of traceListeners) {
+      try {
+        l(event);
+      } catch {
+        /* a broken listener must not break the call */
+      }
+    }
+  };
+  trace('received');
+  const outcome = await runCall(name, rawInput, via, options.signal, traceId, traceparent, trace);
+  trace('completed', outcome.ok ? { ok: true } : { ok: false, error: outcome.error });
+  return outcome;
+}
+
+async function runCall(
+  name: string,
+  rawInput: unknown,
+  via: AgentToolContext['via'],
+  signal: AbortSignal | undefined,
+  idempotencyKey: string,
+  traceparent: string | undefined,
+  trace: (step: AgentTraceStep) => void,
+): Promise<AgentToolCallOutcome> {
+  // Every audit record of this call carries its trace id.
+  const log = (action: string, extra: Record<string, unknown> = {}) =>
+    record(action, { tool: name, via, idempotencyKey, ...(traceparent ? { traceparent } : {}), ...extra });
   const cancelled = (step: string): AgentToolCallOutcome => {
-    audit('agent_tool_cancelled', 'webmcp', { tool: name, via, step });
+    log('agent_tool_cancelled', { step });
     return CANCELLED;
   };
   if (signal?.aborted) return cancelled('before_start');
   const reg = tools.get(name);
-  if (!reg) {
+  if (!reg || reg.disabled) {
+    if (reg) log('agent_tool_disabled');
     const tail = name.split('.').pop() ?? '';
-    const suggestions = [...tools.keys()].filter((k) => tail && k.includes(tail)).slice(0, 3);
+    const suggestions = [...tools.values()]
+      .filter((r) => !r.disabled && tail && r.def.name.includes(tail))
+      .map((r) => r.def.name)
+      .slice(0, 3);
     return {
       ok: false,
       error: 'not_found',
@@ -961,7 +1451,7 @@ export async function callAgentTool(
     };
   }
   if (!reg.limiter.check()) {
-    audit('agent_tool_rate_limited', 'webmcp', { tool: name, via });
+    log('agent_tool_rate_limited');
     return { ok: false, error: 'rate_limited', message: 'Too many calls to this tool; retry later.' };
   }
   let validated: ReturnType<typeof validateAgentInput>;
@@ -973,18 +1463,18 @@ export async function callAgentTool(
     validated = { ok: false, errors: ['input: could not be validated'] };
   }
   if (!validated.ok) {
-    audit('agent_tool_invalid_input', 'webmcp', { tool: name, via, errors: validated.errors });
+    log('agent_tool_invalid_input', { errors: validated.errors });
     return { ok: false, error: 'invalid_input', message: validated.errors.join('; ') };
   }
+  trace('validated');
   const entry = toManifestEntry(reg.def);
-  const idempotencyKey = newIdempotencyKey();
   // Policy callbacks and the confirm hook each get their own frozen copy, so
   // none of them can change what the next one, or the handler, sees.
 
   // 1. Scopes: every scope the tool declares must be granted.
   const missing = entry.scopes.filter((x) => !grantedScopes.includes(x));
   if (missing.length) {
-    audit('agent_tool_forbidden', 'webmcp', { tool: name, via, idempotencyKey, missingScopes: missing });
+    log('agent_tool_forbidden', { missingScopes: missing });
     return { ok: false, error: 'forbidden', message: `Missing permission: ${missing.join(', ')}.` };
   }
 
@@ -998,10 +1488,11 @@ export async function callAgentTool(
     const refused = await runAuthorizer(fn, entry, cloneFrozen(validated.value), authContext);
     if (signal?.aborted) return cancelled('authorize');
     if (refused) {
-      audit('agent_tool_forbidden', 'webmcp', { tool: name, via, idempotencyKey, by: source });
+      log('agent_tool_forbidden', { by: source });
       return { ok: false, error: 'forbidden', message: refused };
     }
   }
+  trace('authorized');
 
   // 3. Confirmation: the user's consent, asked only for allowed calls.
   let description: string | undefined;
@@ -1011,7 +1502,7 @@ export async function callAgentTool(
       try {
         description = cleanText(reg.def.describeCall(cloneFrozen(validated.value)), MAX_DESCRIPTION_LENGTH);
       } catch {
-        audit('agent_tool_describe_failed', 'webmcp', { tool: name, via });
+        log('agent_tool_describe_failed');
       }
     }
     if (!confirmHook) {
@@ -1027,6 +1518,7 @@ export async function callAgentTool(
         message: 'This action needs human confirmation and the page has not enabled it.',
       };
     }
+    trace('confirm_requested');
     // The hook sees a frozen copy: it cannot change what the handler runs
     // with after the user has approved what it showed.
     const decision = await askConfirmation(
@@ -1038,7 +1530,7 @@ export async function callAgentTool(
     );
     if (decision === 'cancelled') return cancelled('confirm');
     if (decision === 'expired') {
-      audit('agent_tool_confirmation_expired', 'webmcp', { tool: name, via });
+      log('agent_tool_confirmation_expired');
       return {
         ok: false,
         error: 'confirmation_expired',
@@ -1046,10 +1538,11 @@ export async function callAgentTool(
       };
     }
     if (decision !== 'approved') {
-      audit('agent_tool_denied', 'webmcp', { tool: name, via, idempotencyKey });
+      log('agent_tool_denied');
       return { ok: false, error: 'confirmation_denied', message: 'The user declined this action.' };
     }
-    audit('agent_tool_approved', 'webmcp', { tool: name, via, idempotencyKey });
+    log('agent_tool_approved');
+    trace('confirmed');
 
     // 4. Proof of approval for the server, when the app asks for one.
     if (approvalIssuer) {
@@ -1063,7 +1556,7 @@ export async function callAgentTool(
       const r = await withTimeout(() => issuer(request), POLICY_TIMEOUT_MS);
       if (signal?.aborted) return cancelled('approval');
       if (!('value' in r) || typeof r.value !== 'string' || r.value.length === 0) {
-        audit('agent_tool_approval_failed', 'webmcp', { tool: name, via, idempotencyKey });
+        log('agent_tool_approval_failed');
         return {
           ok: false,
           error: 'approval_failed',
@@ -1071,6 +1564,7 @@ export async function callAgentTool(
         };
       }
       approvalToken = r.value;
+      trace('approval_issued');
     }
   }
   if (signal?.aborted) return cancelled('before_handler');
@@ -1082,20 +1576,19 @@ export async function callAgentTool(
     effect: entry.effect,
     ...(approvalToken ? { approvalToken } : {}),
     ...(signal ? { signal } : {}),
+    ...(traceparent ? { traceparent } : {}),
   };
+  trace('handler_started');
   try {
     const result = await reg.def.handler(validated.value, ctx);
-    audit('agent_tool_called', 'webmcp', {
-      tool: name,
-      via,
+    log('agent_tool_called', {
       callId: ctx.callId,
-      idempotencyKey,
       effect: entry.effect,
       inputKeys: Object.keys(validated.value),
     });
     return { ok: true, result };
   } catch (err) {
-    audit('agent_tool_failed', 'webmcp', { tool: name, via, callId: ctx.callId });
+    log('agent_tool_failed', { callId: ctx.callId });
     return {
       ok: false,
       error: 'handler_failed',
@@ -1311,30 +1804,25 @@ export function registerAgentTool<TInput extends Record<string, unknown>>(
   // Keep a frozen copy: changing the caller's schema object after
   // registration must not change what is validated or published.
   const inputSchema = cloneFrozen(def.inputSchema);
-  const limits = resolveLimits(def.limits);
-  const limit = def.rateLimit ?? { calls: 30, perMs: 60_000 };
-  const reg: Registered = {
-    def: {
-      ...(def as unknown as AgentToolDefinition),
-      inputSchema,
-      ...(def.scopes ? { scopes: Object.freeze([...def.scopes]) } : {}),
-    },
-    limits,
-    limiter: createRateLimiter(limit.calls, Math.max(1, Math.floor(limit.perMs / limit.calls))),
-    calls: 0,
-    host: null,
+  resolveLimits(def.limits); // throws on bad limits before anything changes
+  const base: AgentToolDefinition = {
+    ...(def as unknown as AgentToolDefinition),
+    inputSchema,
+    ...(def.scopes ? { scopes: Object.freeze([...def.scopes]) } : {}),
   };
+  const reg: Registered = { base, ...compile(base), calls: 0, host: null };
   const previous = tools.get(def.name);
   tools.set(def.name, reg);
   // The browser refuses a second tool with the same name, so the old
   // registration must go before the new one is published.
   unpublish(previous);
   installLifecycle();
-  publish(reg);
-  audit('agent_tool_registered', 'webmcp', {
+  if (!reg.disabled) publish(reg);
+  record('agent_tool_registered', {
     tool: def.name,
-    requiresConfirmation: needsConfirmation(def as unknown as AgentToolDefinition),
-    effect: def.effect ?? 'write',
+    requiresConfirmation: needsConfirmation(reg.def),
+    effect: reg.def.effect ?? 'write',
+    ...(reg.disabled ? { disabled: true } : {}),
   });
   publishSnapshot();
 
@@ -1343,7 +1831,7 @@ export function registerAgentTool<TInput extends Record<string, unknown>>(
     if (current !== reg) return; // already replaced — leave the newer one alone
     tools.delete(def.name);
     unpublish(reg);
-    audit('agent_tool_unregistered', 'webmcp', { tool: def.name });
+    record('agent_tool_unregistered', { tool: def.name });
     publishSnapshot();
   };
 }
@@ -1367,6 +1855,7 @@ export function getAgentHostKind(): AgentHostKind | null {
 export function refreshAgentHost(): AgentHostKind | null {
   const found = detectHost();
   for (const reg of tools.values()) {
+    if (reg.disabled) continue;
     if (reg.host && found && reg.host.kind !== found.kind) unpublish(reg);
     if (!reg.host) publish(reg);
   }
@@ -1380,7 +1869,8 @@ export function listAgentTools(): readonly string[] {
 
 /**
  * Test/devtools helper: drop every tool, the confirm hook, the authoriser,
- * the approval issuer, granted scopes and the DOM manifest.
+ * the approval issuer, granted scopes, the policy and the DOM manifest.
+ * Audit sinks and trace listeners stay: remove them with their disposers.
  */
 export function resetAgentTools(): void {
   for (const reg of [...tools.values()]) unpublish(reg);
@@ -1390,6 +1880,7 @@ export function resetAgentTools(): void {
   authorizer = null;
   approvalIssuer = null;
   grantedScopes = Object.freeze([]);
+  policy = null;
   publishSnapshot();
 }
 
