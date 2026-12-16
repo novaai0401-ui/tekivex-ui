@@ -198,7 +198,8 @@
       "TkxQuantumForm": {"alone":15550,"added":14949}
     },
     "tekivex-ui/webmcp": {
-      "TkxAgentConfirm": {"alone":16623,"added":15855}
+      "TkxAgentConfirm": {"alone":16778,"added":16011},
+      "TkxAgentToolInspector": {"alone":19153,"added":18577}
     }
   }
 }

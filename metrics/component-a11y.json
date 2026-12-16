@@ -185,7 +185,8 @@
     {"name":"TkxAIConfidenceBar","entry":"tekivex-ui/experimental","unitTestFiles":1,"keyboardUnitFiles":0,"demo":null,"axe":null,"browserKeyboardTests":0,"forcedColors":false,"aaa":false,"screenReader":{"pass":5,"caveat":0,"fail":0,"untested":0,"na":0},"apg":{"findings":0,"fixed":0}},
     {"name":"TkxAIThinking","entry":"tekivex-ui/experimental","unitTestFiles":1,"keyboardUnitFiles":0,"demo":null,"axe":null,"browserKeyboardTests":0,"forcedColors":false,"aaa":false,"screenReader":{"pass":5,"caveat":0,"fail":0,"untested":0,"na":0},"apg":{"findings":0,"fixed":0}},
     {"name":"TkxQuantumForm","entry":"tekivex-ui/experimental","unitTestFiles":0,"keyboardUnitFiles":0,"demo":null,"axe":null,"browserKeyboardTests":0,"forcedColors":false,"aaa":false,"screenReader":null,"apg":{"findings":0,"fixed":0}},
-    {"name":"TkxAgentConfirm","entry":"tekivex-ui/webmcp","unitTestFiles":4,"keyboardUnitFiles":0,"demo":null,"axe":null,"browserKeyboardTests":0,"forcedColors":false,"aaa":false,"screenReader":null,"apg":{"findings":0,"fixed":0}}
+    {"name":"TkxAgentConfirm","entry":"tekivex-ui/webmcp","unitTestFiles":4,"keyboardUnitFiles":0,"demo":null,"axe":null,"browserKeyboardTests":0,"forcedColors":false,"aaa":false,"screenReader":null,"apg":{"findings":0,"fixed":0}},
+    {"name":"TkxAgentToolInspector","entry":"tekivex-ui/webmcp","unitTestFiles":1,"keyboardUnitFiles":0,"demo":null,"axe":null,"browserKeyboardTests":0,"forcedColors":false,"aaa":false,"screenReader":null,"apg":{"findings":0,"fixed":0}}
   ],
   "open": [],
   "unmatchedScreenReader": ["TkxDataGridInfinite","TkxToast"],

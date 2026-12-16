@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **WebMCP governance and developer tools** (`tekivex-ui/webmcp`). Sprint 4 of [docs/webmcp-hardening-plan.md](docs/webmcp-hardening-plan.md).
+  - Audit export: `addAgentAuditSink()` sends every registry event, with a sequence number and its hashes in the audit chain, and never with input values. `createAgentAuditBatcher()` ships them in batches, retries, bounds its buffer and flushes when the page is hidden.
+  - Central policy: `setAgentPolicy()` and `validateAgentPolicy()` apply one JSON policy to every tool. It can add scopes, raise effects, force confirmation, lower limits, and disable tools, and it can never loosen a tool.
+  - Tracing: `onAgentToolTrace()` reports each step of each call. The trace id is the call's idempotency key. `callAgentTool` accepts a W3C `traceparent`, which handlers get as `ctx.traceparent`.
+  - `TkxAgentToolInspector`: lists the tools, calls one with sample input through every gate, and shows each step of every call.
+  - `agentToolsToMarkdown()` writes a tool reference from the manifest; `sampleAgentInput()` builds a valid starting input.
+  - [docs/webmcp-pentest-scope.md](docs/webmcp-pentest-scope.md) scopes the external penetration test. The test itself has not been done.
+  - Audit records from `callAgentTool` now all carry the call's `idempotencyKey`; rate-limited and invalid-input records lacked it.
+
 ### Fixed
 - **`TkxSelect`** cleared its typeahead reset timer only on the next keypress, so a select unmounted within 800 ms of typing set state after unmounting. The timer is now cleared on unmount.
 

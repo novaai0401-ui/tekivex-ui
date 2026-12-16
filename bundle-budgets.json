@@ -28,8 +28,8 @@
     "dist/tekivex-ui.css": {"gzip":1536},
     "dist/themes.cjs": {"gzip":4352},
     "dist/themes.js": {"gzip":4352},
-    "dist/webmcp.cjs": {"gzip":23552},
-    "dist/webmcp.js": {"gzip":23552}
+    "dist/webmcp.cjs": {"gzip":27648},
+    "dist/webmcp.js": {"gzip":27648}
   },
   "scenarios": {
     "import-only-root": {"imports":{"tekivex-ui":[]},"gzip":256},
@@ -43,6 +43,8 @@
     "agent-vue-no-react": {"imports":{"tekivex-ui/agent/runtime":["createUseAgentVue","createAgentStore","createUseAgentSolid"]},"gzip":7680},
     "agent-chat-ui": {"imports":{"tekivex-ui/agent":["useAgent","TkxAgentMessage"]},"gzip":8704},
     "agent-approval": {"imports":{"tekivex-ui/agent":["createApprovalQueue","TkxAgentApproval"]},"gzip":1792},
-    "agent-interaction-all": {"imports":{"tekivex-ui/agent":["createApprovalQueue","createUndoStack","withUndo","TkxAgentApproval","TkxAgentPermissions","TkxAgentTimeline","TkxAgentSources","TkxAgentArtifact","TkxAgentDiff","TkxAgentStatus","TkxAgentHandoff","TkxAgentError","TkxAgentUndo"]},"gzip":9216}
+    "agent-interaction-all": {"imports":{"tekivex-ui/agent":["createApprovalQueue","createUndoStack","withUndo","TkxAgentApproval","TkxAgentPermissions","TkxAgentTimeline","TkxAgentSources","TkxAgentArtifact","TkxAgentDiff","TkxAgentStatus","TkxAgentHandoff","TkxAgentError","TkxAgentUndo"]},"gzip":9216},
+    "webmcp-registry": {"imports":{"tekivex-ui/webmcp":["registerAgentTool","callAgentTool"]},"gzip":9728},
+    "webmcp-inspector": {"imports":{"tekivex-ui/webmcp":["TkxAgentToolInspector"]},"gzip":19968}
   }
 }
