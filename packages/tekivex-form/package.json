@@ -26,7 +26,7 @@
     "react": ">=18.0.0"
   },
   "devDependencies": {
-    "tekivex-ui": "^3.0.3",
+    "tekivex-ui": "^4.7.1",
     "@types/react": "^19.2.14",
     "react": "^19.2.5",
     "typescript": "^5.9.3"
