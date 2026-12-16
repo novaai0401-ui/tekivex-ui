@@ -50,7 +50,7 @@ Notes:
   `npm run dev:demo`, so it will not find its server unless the demo port is
   changed — pre-existing issue, not touched here.)
 - Browsers: `npx playwright install` is the normal path. The repo's
-  `@playwright/test` 1.59.1 wants chromium 1217 / firefox 1511 / webkit 2272;
+  `@playwright/test` 1.66 wants chromium 1259 / firefox 1586 / webkit 2405;
   if other Playwright-built revisions are present you can point at them with
   `TKX_PW_CHROMIUM`, `TKX_PW_FIREFOX`, `TKX_PW_WEBKIT` (absolute executable
   paths). The results below were produced with chromium-headless-shell 1248

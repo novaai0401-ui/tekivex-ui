@@ -22,14 +22,14 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "tekivex-ui": ">=3.0.0",
-    "react": ">=18.0.0"
+    "react": ">=18.0.0",
+    "tekivex-ui": ">=3.0.0"
   },
   "devDependencies": {
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
     "tekivex-ui": "^3.0.3",
-    "@types/react": "^19.2.14",
-    "react": "^19.2.5",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "keywords": [
     "tekivex",
