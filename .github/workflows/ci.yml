@@ -170,6 +170,7 @@ jobs:
         with:
           name: dist
           path: dist/
+          # Only the SBOM job of this run downloads it.
           retention-days: 1
 
   sbom:
@@ -204,4 +205,4 @@ jobs:
         with:
           name: sbom-cyclonedx
           path: sbom.cdx.json
-          retention-days: 7
+          retention-days: 14

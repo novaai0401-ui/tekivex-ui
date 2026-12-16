@@ -56,7 +56,7 @@ WebMCP (`tekivex-ui/webmcp`) hardening from a source audit of 5.1.0. Some of the
 - **`TkxSelect`** cleared its typeahead reset timer only on the next keypress, so a select unmounted within 800 ms of typing set state after unmounting. The timer is now cleared on unmount.
 
 ### CI
-- Workflow artifacts are kept for 7 days (1 day for the `dist` handoff to the SBOM job) instead of 90, and a failed upload of a report-only artifact (coverage, Playwright reports, the CI SBOM) no longer fails the job. CI had gone red because the repository's artifact storage quota was full.
+- Workflow artifacts expire sooner, so CI stays under the repository's artifact storage quota; running out made every upload step fail. Coverage, browser reports and the WebMCP report are kept 7 days (`coverage-html` was 30), the CycloneDX SBOM 14 days, and `dist` 1 day, because only the SBOM job of the same run downloads it. A failed upload of a report-only artifact no longer fails its job; the `dist` upload still does.
 
 ### Documentation
 - **README (the npm package page) brought up to date.**
