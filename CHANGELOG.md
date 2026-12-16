@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **`TkxSelect`** cleared its typeahead reset timer only on the next keypress, so a select unmounted within 800 ms of typing set state after unmounting. The timer is now cleared on unmount.
+
 ## [5.1.0] — 2026-12-15
 
 ### Announcement: 6.0 will require React 19
