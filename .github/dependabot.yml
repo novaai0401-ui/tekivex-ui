@@ -2,7 +2,8 @@
 # switched on separately: Settings → Code security → Dependabot security updates.
 #
 # Updates are grouped so each area gets about one PR a week instead of one
-# per package. A new release waits a few days (cooldown) before Dependabot
+# per package; major updates get their own group per area, so a week of
+# majors is one PR to verify rather than one per package. A new release waits a few days (cooldown) before Dependabot
 # proposes it, so a compromised or broken release is usually pulled first.
 version: 2
 updates:
@@ -21,6 +22,14 @@ updates:
       dev-tooling:
         dependency-type: development
         update-types: [minor, patch]
+      dev-tooling-major:
+        dependency-type: development
+        update-types: [major]
+    ignore:
+      # jsdom 31 breaks Blob reads under Vitest ("Vitest cannot read the bytes
+      # of a jsdom Blob") and a fake-timer test. Retry on the next major.
+      - dependency-name: jsdom
+        versions: ['31.x']
 
   # The docs and landing sites, which are deployed.
   - package-ecosystem: npm
@@ -38,6 +47,8 @@ updates:
     groups:
       sites:
         update-types: [minor, patch]
+      sites-major:
+        update-types: [major]
 
   # Companion packages published from packages/.
   - package-ecosystem: npm
@@ -54,6 +65,12 @@ updates:
     groups:
       packages:
         update-types: [minor, patch]
+      packages-major:
+        update-types: [major]
+    ignore:
+      # tekivex-ui is these packages' peer (>=3); the dev copy is only for
+      # type-checking and is bumped by hand alongside the peer range.
+      - dependency-name: tekivex-ui
 
   # Bundler smoke-test apps (CI installs them fresh; no lockfiles committed).
   - package-ecosystem: npm
@@ -61,9 +78,7 @@ updates:
       - /examples/bundler-tests/esbuild
       - /examples/bundler-tests/next
       - /examples/bundler-tests/parcel
-      - /examples/bundler-tests/rollup
       - /examples/bundler-tests/vite
-      - /examples/bundler-tests/webpack
     schedule:
       interval: monthly
     cooldown:
@@ -74,6 +89,26 @@ updates:
     groups:
       bundler-tests:
         patterns: ['*']
+
+  # Rollup and webpack compile TypeScript through its JS API
+  # (@rollup/plugin-typescript, ts-loader), which TypeScript 7 does not have.
+  - package-ecosystem: npm
+    directories:
+      - /examples/bundler-tests/rollup
+      - /examples/bundler-tests/webpack
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: chore(deps-examples)
+    open-pull-requests-limit: 3
+    groups:
+      bundler-tests-ts-api:
+        patterns: ['*']
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
 
   # Actions used by the workflows in .github/workflows.
   - package-ecosystem: github-actions

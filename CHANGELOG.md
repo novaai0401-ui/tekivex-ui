@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### CI
 - **`.github/dependabot.yml`** added. Weekly grouped update PRs for the library's dev tooling, the docs and landing sites, the `packages/` companions and GitHub Actions; monthly for the bundler-test apps. Each new release waits 3 days before Dependabot proposes it.
 - **Bundler test apps updated** so CI's fresh installs stop pulling in vulnerable versions: esbuild 0.24 → 0.28, webpack-dev-server 5 → 6 (with webpack-cli 7), PostCSS overridden to 8.5 under Next.js 15, and `css-what` overridden to 8.1 under `html-webpack-plugin`. The bundler workflow runs on Node 22 (Node 20 reached end of life in April 2026, and webpack-dev-server 6 needs Node 22.15 or later).
+- **Dependency batch.** Takes in the first round of Dependabot PRs in one change, each area built and tested:
+  - Library dev tooling: ESLint 9 → 10 (`@eslint/js` and `globals` are now direct dev dependencies, and the two rules ESLint 10 added to `recommended`, `no-useless-assignment` and `preserve-caught-error`, stay off for now), Vitest 4 → 5 with `@vitest/coverage-v8` 5, `@testing-library/jest-dom` 6 → 8, `typescript-eslint` 8.76, Playwright 1.66 and other minor and patch updates. jsdom stays on 29: jsdom 31 breaks Vitest's Blob reads and a fake-timer test.
+  - GitHub Actions: `checkout`, `setup-node` and `upload-artifact` → v7, `download-artifact` → v8, `configure-pages` → v6, `upload-pages-artifact` and `deploy-pages` → v5, `wrangler-action` → v4.
+  - `packages/`: TypeScript 5.9 → 7 (each `tsconfig.json` now sets `rootDir`, and `tekivex-pdf` lists `types: ["node"]`, since TypeScript 7 no longer infers either), React 19.3, three.js 0.187, Vitest 5 in `security-core`.
+  - `landing`: recharts 2 → 3 and TypeScript 7 (`baseUrl` removed from `tsconfig.json`).
+  - Bundler-test apps: TypeScript 7, Next.js 16, `@rollup/plugin-commonjs` 29, `rollup-plugin-import-css` 4. The rollup and webpack apps stay on TypeScript 5.9, because their TypeScript plugins use the compiler's JS API, which TypeScript 7 does not have.
+  - `dependabot.yml` now groups major updates per area, and ignores jsdom 31, the `tekivex-ui` dev copy in `packages/`, and TypeScript majors for the rollup and webpack apps.
 - **Lockfile fixes:** `semver` in the root lockfile and `fflate` in `packages/tekivex-3d`, `tekivex-pdf` and `tekivex-templates`, all patch releases. `npm audit` is now clean in every committed lockfile.
 
 ### Security
