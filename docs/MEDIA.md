@@ -204,3 +204,94 @@ Video sources and subtitle tracks must be `http:`, `https:`, `blob:` or
 relative URLs. Posters and preview images also accept raster `data:image/…`
 URLs, but not SVG. Unsafe URLs are dropped. Caption styles only accept plain
 CSS values, because they are written into a `<style>` element.
+
+# `TkxAudioPlayer`
+
+An audio player for music, podcasts and voice notes, built on
+`useMediaPlayer`. It has two layouts: `full` (the default) and `compact`, a
+single row.
+
+```tsx
+import { TkxAudioPlayer } from 'tekivex-ui';
+
+<TkxAudioPlayer
+  playlist={[
+    {
+      src: '/episodes/12.mp3',
+      title: 'Episode 12',
+      artist: 'The Frontend Hour',
+      artwork: '/covers/s2.jpg',
+      chapters: [{ time: 0, label: 'Intro' }, { time: 300, label: 'Interview' }],
+      peaks: episode12Peaks, // precomputed; or set `waveform` to decode the file
+    },
+    { src: '/episodes/13.mp3', title: 'Episode 13', artist: 'The Frontend Hour' },
+  ]}
+  defaultRepeat="all"
+  sleepTimer
+  allowLoopRange
+  equalizer
+  visualizer="bars"
+/>
+```
+
+## Features
+
+| Feature | Props |
+| --- | --- |
+| Layouts | `layout`: `full` or `compact` |
+| Track info | `title`, `artist`, `album`, `artwork`, also shown on the lock screen |
+| Playlists | `playlist`, `playlistIndex` / `defaultPlaylistIndex` / `onPlaylistIndexChange`, `autoAdvance`, `showPlaylist` |
+| Repeat and shuffle | `repeat` / `defaultRepeat` / `onRepeatChange` (`off`, `all`, `one`), `shuffle` / `defaultShuffle` / `onShuffleChange` |
+| Waveform | `peaks` (precomputed), or `waveform` to download and decode the file; `waveformBars`, `waveformHeight` |
+| Chapters | `chapters`: markers on the seek bar and a list that seeks; `showChapters` |
+| Speed | `playbackRates` (default 0.5× to 3×), `playbackRate` / `defaultPlaybackRate` |
+| Skips | `skipBackStep` (15 s), `skipForwardStep` (30 s) |
+| A-B repeat | `allowLoopRange`, or `ref.setLoopRange` |
+| Sleep timer | `sleepTimer`, `sleepTimerOptions` (minutes), `onSleep`; also "end of track" |
+| Equalizer | `equalizer`, `equalizerBands`, `equalizerPresets`, `eqGains` / `defaultEqGains` / `onEqChange` |
+| Visualizer | `visualizer`: `bars` (spectrum) or `wave` (oscilloscope) |
+| Lock screen | `mediaSession`; next and previous track buttons for playlists |
+| Customization | `controlsStart`, `controlsEnd`, `labels` (`DEFAULT_AUDIO_LABELS`) |
+| Imperative API | `ref`: `play`, `pause`, `seek`, `next`, `previous`, `selectTrack`, `setSleepTimer`, `setEqGains`, `getAnalyser`, `getAudioElement`, … |
+
+Previous restarts the current track if it has played for more than 3 seconds,
+like most music players; press it again to go back a track.
+
+## Waveforms
+
+For long recordings, pass `peaks`: an array of any length, which is resampled
+to `waveformBars`. Compute peaks once, on your server or at upload, with
+`computePeaks(channels, bars)`. Setting `waveform` without peaks makes the
+player download the whole file and decode it with `decodeAudioPeaks`. That's
+fine for short clips, but it needs CORS for files on other origins. A stream
+(for example HLS) has no waveform.
+
+## Equalizer and visualizer (Web Audio)
+
+Both are off unless you ask for them. When on, the player routes its audio
+through Web Audio: source → equalizer filters → analyser → speakers.
+
+- **CORS:** the browser outputs silence for cross-origin audio that is not
+  served with CORS headers. The player sets `crossOrigin="anonymous"` when
+  these features are on (unless you set `crossOrigin`), so the file's server
+  must send `Access-Control-Allow-Origin`.
+- The audio context starts on the first play (a user gesture), and the
+  equalizer panel starts it too.
+- The default bands are 60 Hz (low shelf), 230 Hz, 910 Hz, 3.6 kHz and
+  14 kHz (high shelf), from −12 to +12 dB, with presets Flat, Bass boost,
+  Voice and Treble boost. Pass `equalizerBands` and `equalizerPresets` for
+  your own.
+- The visualizer is decorative (hidden from screen readers), and stops for
+  people who ask for reduced motion. Use `ref.getAnalyser()` to draw your own.
+
+## Accessibility
+
+- The player is a region named by the title. The waveform is the seek slider,
+  with spoken values such as "1 minute 23 seconds of 45 minutes".
+- Every control is a labelled button. Speed, sleep timer and presets are menus
+  that work with the arrow keys, and equalizer bands are labelled range inputs
+  ("60 Hz", spoken as "+3 dB").
+- The chapter and track lists are navigation landmarks, and the current item
+  has `aria-current`.
+- Arrow keys on an equalizer slider move that slider, not the player's volume
+  or position.

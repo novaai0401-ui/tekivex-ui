@@ -8,6 +8,7 @@
     "alert": {"light":{},"dark":{}},
     "anchor": {"light":{},"dark":{}},
     "app-bar": {"light":{},"dark":{}},
+    "audio-player": {"light":{},"dark":{}},
     "autocomplete": {"light":{},"dark":{}},
     "avatar": {"light":{},"dark":{}},
     "badge": {"light":{},"dark":{}},

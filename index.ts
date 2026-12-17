@@ -150,6 +150,25 @@ export { TkxClock } from './src/components/TkxClock';
 export type { TkxClockProps } from './src/components/TkxClock';
 
 export { TkxVideoPlayer, DEFAULT_VIDEO_LABELS } from './src/components/TkxVideoPlayer';
+export {
+  TkxAudioPlayer,
+  DEFAULT_AUDIO_LABELS,
+  DEFAULT_EQ_BANDS,
+  DEFAULT_EQ_PRESETS,
+  computePeaks,
+  decodeAudioPeaks,
+  resamplePeaks,
+} from './src/components/TkxAudioPlayer';
+export type {
+  TkxAudioPlayerProps,
+  TkxAudioPlayerHandle,
+  AudioTrack,
+  AudioChapter,
+  AudioRepeatMode,
+  AudioSleepTimer,
+  AudioSlot,
+  AudioPlayerLabels,
+} from './src/components/TkxAudioPlayer';
 export type {
   TkxVideoPlayerProps,
   TkxVideoPlayerHandle,

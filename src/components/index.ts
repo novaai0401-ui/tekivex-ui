@@ -40,6 +40,7 @@ export * from './TkxRating';
 export * from './TkxMenu';
 export * from './TkxClock';
 export * from './TkxVideoPlayer';
+export * from './TkxAudioPlayer';
 export * from './TkxStepper';
 export * from './TkxColorPicker';
 export * from './TkxNumberInput';

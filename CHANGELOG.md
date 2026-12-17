@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`TkxAudioPlayer`** (new; Sprint 3 of `docs/media-plan.md`): an audio player for music, podcasts and voice notes, built on `useMediaPlayer`.
+  - **Layouts:** `full` and `compact`.
+  - **Playlists:** previous, next, repeat (off, all, one), shuffle and a track list.
+  - **Seeking:** a waveform seek bar, from precomputed `peaks` or decoded from the file, plus chapters with a seeking list.
+  - **Playback:** speed up to 3×, 15 s and 30 s skips, A-B repeat and a sleep timer (minutes, or the end of the track).
+  - **Web Audio (only when asked for):** an equalizer (5 bands and presets by default, or your own bands) and a live visualizer.
+  - **Lock screen:** Media Session controls, including next and previous track.
+  - **Control and labels:** an imperative `ref` (`TkxAudioPlayerHandle`), slots and translatable `labels` (`DEFAULT_AUDIO_LABELS`).
+  - **Helpers:** `computePeaks`, `resamplePeaks` and `decodeAudioPeaks` are exported for waveforms.
+  - Docs: `docs/MEDIA.md`, and a demo page whose samples are generated in the browser.
+  - It is 18.4 KB gzip on its own. The `index` entry budget goes from 252.8 KB to 263.0 KB (cjs) and from 246.3 KB to 256.5 KB (esm).
+- **Shared media controls:** `src/components/media/controls.tsx` holds the icons, buttons and keyboard menu used by both players. They are no longer inside `TkxVideoPlayer`.
+
 - **`TkxVideoPlayer` rebuilt on `useMediaPlayer`** (Sprint 2 of `docs/media-plan.md`). Earlier props keep working. New:
   - **Sources and playlists:** a quality menu for labelled sources, HLS and other streams through `engines`, and playlists (`playlist`, controlled `playlistIndex`, `autoAdvance`, `showPlaylist`).
   - **Playback:** scrub-bar previews (`thumbnails`: a sprite sheet or a function), A-B repeat (`allowLoopRange`) and frame stepping.

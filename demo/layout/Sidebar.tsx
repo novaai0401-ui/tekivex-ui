@@ -91,6 +91,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: 'Alert', route: '/components/alert' },
       { label: 'Anchor', route: '/components/anchor' },
       { label: 'App Bar', route: '/components/app-bar' },
+      { label: 'Audio Player', route: '/components/audio-player' },
       { label: 'Autocomplete', route: '/components/autocomplete' },
       { label: 'Avatar', route: '/components/avatar' },
       { label: 'Badge', route: '/components/badge' },
