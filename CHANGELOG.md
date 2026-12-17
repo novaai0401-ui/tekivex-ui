@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`TkxMediaRecorder`** (new; Sprint 4 of `docs/media-plan.md`): records the microphone, the camera or the screen.
+  - **Before recording:** a source switcher, microphone and camera pickers, a live level meter, a live preview, and permission and error states (permission denied, no device, device in use, insecure page, not supported).
+  - **While recording:** a countdown, pause and resume, and a time limit that is announced.
+  - **Screen:** system or tab sound and the microphone are mixed into one track. Stopping the share from the browser's bar keeps the recording.
+  - **Output:** playback of the result, a download link with a cleaned file name, and `onComplete` with the `Blob`. With `timeslice`, `onDataAvailable` gets pieces while recording.
+  - **Control and labels:** an imperative `ref` (`TkxMediaRecorderHandle`), a controls slot, and translatable `labels` (`DEFAULT_RECORDER_LABELS`).
+  - It is 11.7 KB gzip on its own. The `index` entry budget goes from 263.0 KB to 271.0 KB (cjs) and from 256.5 KB to 264.0 KB (esm).
+- **`useMediaRecorder`** (`tekivex-ui/headless`): the hook behind the recorder, with `pickRecorderMimeType`, `recordingExtension` and `isRecorderSupported`. It adds 4.4 KB gzip when imported alone; the `headless` entry budget goes from 42.0 KB to 45.0 KB.
+
 - **`TkxAudioPlayer`** (new; Sprint 3 of `docs/media-plan.md`): an audio player for music, podcasts and voice notes, built on `useMediaPlayer`.
   - **Layouts:** `full` and `compact`.
   - **Playlists:** previous, next, repeat (off, all, one), shuffle and a track list.

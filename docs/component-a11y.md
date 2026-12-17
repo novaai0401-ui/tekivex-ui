@@ -10,9 +10,9 @@ The overall audit status is in [A11Y-AUDIT.md](A11Y-AUDIT.md).
 
 ## Summary
 
-- **186** exported components (1 is an alias: a second name for the same component, sharing its evidence).
-- **179** are rendered by unit tests. Every such render passes the WAI-ARIA 1.2 validator (`npm run aria:check`, a CI gate). **7** are not rendered by any unit test.
-- **81** have a demo page that the axe sweep scans in light and dark (Chromium, WCAG 2.1 A + AA, axe-core 4.13.0). **81** of those have no serious or critical violations; **0** have open findings (below).
+- **187** exported components (1 is an alias: a second name for the same component, sharing its evidence).
+- **180** are rendered by unit tests. Every such render passes the WAI-ARIA 1.2 validator (`npm run aria:check`, a CI gate). **7** are not rendered by any unit test.
+- **82** have a demo page that the axe sweep scans in light and dark (Chromium, WCAG 2.1 A + AA, axe-core 4.13.0). **82** of those have no serious or critical violations; **0** have open findings (below).
 - **20** have real-browser keyboard tests (Chromium, Firefox, WebKit); **63** have keyboard tests in jsdom.
 - **12** are checked in forced-colours mode and **10** against AAA contrast in the high-contrast themes.
 - **66** appear in the manual screen-reader matrix; **22** had findings in the APG audit (all fixed).
@@ -110,6 +110,7 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxLogo` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
 | `TkxMarkdown` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
 | `TkxMasonry` | `tekivex-ui` | 2 (0) | ✅ | — | — | — | — |
+| `TkxMediaRecorder` | `tekivex-ui` | 1 (0) | ✅ | — | — | — | — |
 | `TkxMentions` | `tekivex-ui` | 4 (1) | ✅ | — | — | — | 1/1 |
 | `TkxMenu` | `tekivex-ui` | 3 (3) | ✅ | 3 | FC | 5/5 ✅ | 1/1 |
 | `TkxMessageThread` | `tekivex-ui` | 4 (1) | ✅ | — | — | — | — |

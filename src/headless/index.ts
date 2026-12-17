@@ -154,3 +154,21 @@ export type {
   RHFControllerComponent,
   CreateRHFBindingsConfig,
 } from './rhfBindings';
+// ── Media recorder (microphone, camera, screen) ──────────────────────────────
+export {
+  useMediaRecorder,
+  pickRecorderMimeType,
+  recordingExtension,
+  isRecorderSupported,
+} from './useMediaRecorder';
+export type {
+  UseMediaRecorderOptions,
+  MediaRecorderControls,
+  MediaRecorderState,
+  RecorderSource,
+  RecorderStatus,
+  RecorderError,
+  RecorderErrorCode,
+  RecorderDevice,
+  Recording,
+} from './useMediaRecorder';

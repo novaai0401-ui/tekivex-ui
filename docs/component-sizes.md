@@ -22,7 +22,7 @@ ships the shared engine once per entry. That is why components outside the
 main entry show an **Added** close to their **Alone**: about 9 KB of it is a
 second copy of the engine.
 
-186 components. Median added cost: 1.5 KB. CI fails if a component's alone size grows by more than 5% and 512 B without this file being regenerated (`npm run size:components`).
+187 components. Median added cost: 1.5 KB. CI fails if a component's alone size grows by more than 5% and 512 B without this file being regenerated (`npm run size:components`).
 
 | Component | Import from | Added | Alone |
 |---|---|---:|---:|
@@ -36,6 +36,7 @@ second copy of the engine.
 | `TkxAIChatBubble` | `tekivex-ui/experimental` | 10.7 KB | 11.5 KB |
 | `TkxAIThinking` | `tekivex-ui/experimental` | 9.8 KB | 10.6 KB |
 | `TkxAIConfidenceBar` | `tekivex-ui/experimental` | 9.8 KB | 10.5 KB |
+| `TkxMediaRecorder` | `tekivex-ui` | 9.6 KB | 11.7 KB |
 | `TkxDatePicker` | `tekivex-ui` | 8.6 KB | 10.1 KB |
 | `TkxPeerChat` | `tekivex-ui` | 8.0 KB | 18.0 KB |
 | `TkxMessageThread` | `tekivex-ui` | 8.0 KB | 18.0 KB |

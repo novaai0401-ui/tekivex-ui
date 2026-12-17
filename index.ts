@@ -169,6 +169,19 @@ export type {
   AudioSlot,
   AudioPlayerLabels,
 } from './src/components/TkxAudioPlayer';
+export { TkxMediaRecorder, DEFAULT_RECORDER_LABELS } from './src/components/TkxMediaRecorder';
+export type {
+  TkxMediaRecorderProps,
+  TkxMediaRecorderHandle,
+  MediaRecorderLabels,
+  RecorderSource,
+  RecorderStatus,
+  RecorderError,
+  RecorderErrorCode,
+  Recording,
+  RecorderDevice,
+  MediaRecorderControls,
+} from './src/components/TkxMediaRecorder';
 export type {
   TkxVideoPlayerProps,
   TkxVideoPlayerHandle,

@@ -121,6 +121,7 @@ const OrgChartPage = lazy(() => import('./docs/OrgChartPage').then(m => ({ defau
 const ClockPage = lazy(() => import('./docs/ClockPage').then(m => ({ default: m.ClockPage })));
 const VideoPlayerPage = lazy(() => import('./docs/VideoPlayerPage').then(m => ({ default: m.VideoPlayerPage })));
 const AudioPlayerPage = lazy(() => import('./docs/AudioPlayerPage').then(m => ({ default: m.AudioPlayerPage })));
+const MediaRecorderPage = lazy(() => import('./docs/MediaRecorderPage').then(m => ({ default: m.MediaRecorderPage })));
 const StepperPage = lazy(() => import('./docs/StepperPage').then(m => ({ default: m.StepperPage })));
 const ColorPickerPage = lazy(() => import('./docs/ColorPickerPage').then(m => ({ default: m.ColorPickerPage })));
 const NumberInputPage = lazy(() => import('./docs/NumberInputPage').then(m => ({ default: m.NumberInputPage })));
@@ -248,6 +249,7 @@ const ROUTE_MAP: Record<string, PageComponent> = {
   '/components/clock': ClockPage,
   '/components/video-player': VideoPlayerPage,
   '/components/audio-player': AudioPlayerPage,
+  '/components/media-recorder': MediaRecorderPage,
   '/components/stepper': StepperPage,
   '/components/color-picker': ColorPickerPage,
   '/components/number-input': NumberInputPage,

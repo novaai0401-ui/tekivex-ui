@@ -295,3 +295,105 @@ through Web Audio: source → equalizer filters → analyser → speakers.
   has `aria-current`.
 - Arrow keys on an equalizer slider move that slider, not the player's volume
   or position.
+
+# `TkxMediaRecorder`
+
+Records the microphone, the camera or the screen with the browser's own
+`MediaRecorder`. Nothing is uploaded: the recording stays in the browser until
+your code sends it somewhere.
+
+```tsx
+import { TkxMediaRecorder } from 'tekivex-ui';
+
+<TkxMediaRecorder
+  sources={['audio', 'video', 'screen']}
+  maxDuration={120}
+  countdown={3}
+  onComplete={(recording) => upload(recording.blob)}
+/>
+```
+
+The flow is: turn on the device (the browser asks for permission), check the
+level and the preview, record, pause and resume if needed, stop, then play the
+recording back and download it, record again or discard it. Devices are turned
+off when recording stops, unless `releaseOnStop={false}`.
+
+## Features
+
+| Feature | Props |
+| --- | --- |
+| Sources | `source` / `defaultSource` / `onSourceChange`, and `sources` for a switcher |
+| Sound | `audio` (add the microphone to camera and screen), `systemAudio` (share tab or system sound) |
+| Devices | `audioDeviceId` / `videoDeviceId`, controlled or with `default…`; a picker appears when there is a choice; `devicePicker` |
+| Constraints | `audioConstraints`, `videoConstraints` (echo cancellation, resolution, frame rate…) |
+| Format | `mimeType` (preferred types, first supported wins), `audioBitsPerSecond`, `videoBitsPerSecond` |
+| Timing | `countdown`, `maxDuration` (stops and announces it), `allowPause` |
+| Live | `levelMeter`, `livePreview`, `mirror` (the preview, not the file) |
+| Result | `preview`, `allowDownload`, `fileName`; `onComplete(recording)` with the `Blob`, a `blob:` URL, type, duration and size |
+| Streaming upload | `timeslice` with `onDataAvailable(chunk)` |
+| Events | `onStatusChange`, `onStart`, `onPause`, `onResume`, `onError`, `onDiscard`, `onTimeLimit` |
+| Customization | `labels` (`DEFAULT_RECORDER_LABELS`), `controlsEnd` |
+| Imperative API | `ref`: `requestAccess`, `start`, `pause`, `resume`, `stop`, `discard`, `reset`, `getRecording`, `getStream`, `getAnalyser` |
+
+The recording's `url` is revoked when it is discarded, when the next recording
+replaces it, and when the component unmounts. Keep the `blob` if you need the
+file later.
+
+## Screen recording
+
+The screen comes from `getDisplayMedia`, so the browser shows its own picker.
+When both tab or system sound and the microphone are recorded, they are mixed
+into one track (a recorder keeps only one). Ending the share from the browser's
+own "Stop sharing" bar stops the recording and keeps what was recorded.
+
+## Errors
+
+Errors have a `code`, and each has a message in `labels.errors`:
+
+| Code | When |
+| --- | --- |
+| `permission-denied` | The person, or a browser or system setting, refused access |
+| `not-found` | No microphone or camera |
+| `in-use` | Another app holds the device, or it failed to start |
+| `overconstrained` | No device matches the constraints (for example a device that was unplugged) |
+| `insecure` | The page is not HTTPS (or localhost) |
+| `not-supported` | The browser cannot record this source |
+| `recorder` | The recorder failed while recording |
+
+All but `insecure` and `not-supported` offer a "Try again" button.
+
+## Headless: `useMediaRecorder`
+
+`tekivex-ui/headless` exports the hook the component is built on, for your own
+interface. It takes the same recording options and returns the state
+(`status`, `elapsed`, `level`, `devices`, `stream`, `recording`, `error`, …)
+and the actions above.
+
+```tsx
+import { useMediaRecorder } from 'tekivex-ui/headless';
+
+const rec = useMediaRecorder({ maxDuration: 300, timeslice: 1000, onDataAvailable: sendChunk });
+```
+
+Helpers: `pickRecorderMimeType(types)`, `recordingExtension(mimeType)` and
+`isRecorderSupported(source)`.
+
+## Accessibility
+
+- The recorder is a region, named by `title`.
+- Every action is a labelled button with visible text. The source switcher
+  uses `aria-pressed`, and the device pickers are labelled `<select>`s.
+- The level meter is a `meter` with a name and a value.
+- Starting, pausing, resuming, the countdown and stopping (with the length)
+  are announced in a polite live region. Errors use `role="alert"`.
+- The elapsed time is spoken as words ("1 minute 5 seconds of 2 minutes").
+- The recording dot stops pulsing for people who ask for reduced motion.
+
+## Privacy and security
+
+- Devices are opened only when the person presses a button (or your code calls
+  `requestAccess` or `start`), never on render or mount, and are turned off
+  when recording stops, on `reset`, and on unmount.
+- The download name is cleaned: path separators and characters that are not
+  allowed in file names are replaced.
+- Nothing is sent over the network.
