@@ -26,10 +26,12 @@ updates:
         dependency-type: development
         update-types: [major]
     ignore:
-      # jsdom 31 breaks Blob reads under Vitest ("Vitest cannot read the bytes
-      # of a jsdom Blob") and a fake-timer test. Retry on the next major.
+      # jsdom 30 needs Node 22.22+ (its undici fails to load on Node 20, where
+      # CI runs the tests). jsdom 31 also breaks Blob reads under Vitest ("Vitest
+      # cannot read the bytes of a jsdom Blob") and a fake-timer test. Lift
+      # once CI tests on Node 22 and a later jsdom fixes the Blob reads.
       - dependency-name: jsdom
-        versions: ['31.x']
+        versions: ['30.x', '31.x']
 
   # The docs and landing sites, which are deployed.
   - package-ecosystem: npm
