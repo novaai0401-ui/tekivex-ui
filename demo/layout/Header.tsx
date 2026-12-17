@@ -57,6 +57,8 @@ const ROUTE_TITLES: Record<string, string> = {
   '/components/menu': 'Menu',
   '/components/clock': 'Clock',
   '/components/video-player': 'Video Player',
+  '/components/audio-player': 'Audio Player',
+  '/components/media-recorder': 'Media Recorder',
   '/components/stepper': 'Stepper',
   '/components/color-picker': 'Color Picker',
   '/components/number-input': 'Number Input',

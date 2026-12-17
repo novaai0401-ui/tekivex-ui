@@ -149,8 +149,51 @@ export type { TkxMenuProps } from './src/components/TkxMenu';
 export { TkxClock } from './src/components/TkxClock';
 export type { TkxClockProps } from './src/components/TkxClock';
 
-export { TkxVideoPlayer } from './src/components/TkxVideoPlayer';
-export type { TkxVideoPlayerProps } from './src/components/TkxVideoPlayer';
+export { TkxVideoPlayer, DEFAULT_VIDEO_LABELS } from './src/components/TkxVideoPlayer';
+export {
+  TkxAudioPlayer,
+  DEFAULT_AUDIO_LABELS,
+  DEFAULT_EQ_BANDS,
+  DEFAULT_EQ_PRESETS,
+  computePeaks,
+  decodeAudioPeaks,
+  resamplePeaks,
+} from './src/components/TkxAudioPlayer';
+export type {
+  TkxAudioPlayerProps,
+  TkxAudioPlayerHandle,
+  AudioTrack,
+  AudioChapter,
+  AudioRepeatMode,
+  AudioSleepTimer,
+  AudioSlot,
+  AudioPlayerLabels,
+} from './src/components/TkxAudioPlayer';
+export { TkxMediaRecorder, DEFAULT_RECORDER_LABELS } from './src/components/TkxMediaRecorder';
+export type {
+  TkxMediaRecorderProps,
+  TkxMediaRecorderHandle,
+  MediaRecorderLabels,
+  RecorderSource,
+  RecorderStatus,
+  RecorderError,
+  RecorderErrorCode,
+  Recording,
+  RecorderDevice,
+  MediaRecorderControls,
+} from './src/components/TkxMediaRecorder';
+export type {
+  TkxVideoPlayerProps,
+  TkxVideoPlayerHandle,
+  VideoChapter,
+  VideoSubtitle,
+  VideoThumbnails,
+  VideoThumbnailSprite,
+  VideoPlaylistItem,
+  VideoCaptionStyle,
+  VideoSlot,
+  VideoPlayerLabels,
+} from './src/components/TkxVideoPlayer';
 
 export { TkxStepper } from './src/components/TkxStepper';
 export type { TkxStepperProps } from './src/components/TkxStepper';

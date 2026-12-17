@@ -22,24 +22,26 @@ ships the shared engine once per entry. That is why components outside the
 main entry show an **Added** close to their **Alone**: about 9 KB of it is a
 second copy of the engine.
 
-185 components. Median added cost: 1.5 KB. CI fails if a component's alone size grows by more than 5% and 512 B without this file being regenerated (`npm run size:components`).
+187 components. Median added cost: 1.5 KB. CI fails if a component's alone size grows by more than 5% and 512 B without this file being regenerated (`npm run size:components`).
 
 | Component | Import from | Added | Alone |
 |---|---|---:|---:|
 | `TkxAgentToolInspector` | `tekivex-ui/webmcp` | 18.1 KB | 18.7 KB |
+| `TkxAudioPlayer` | `tekivex-ui` | 16.7 KB | 18.4 KB |
 | `TkxAgentConfirm` | `tekivex-ui/webmcp` | 15.6 KB | 16.4 KB |
+| `TkxVideoPlayer` | `tekivex-ui` | 14.9 KB | 16.5 KB |
 | `TkxQuantumForm` | `tekivex-ui/experimental` | 14.6 KB | 15.2 KB |
 | `TkxThemeBuilder` | `tekivex-ui/quantum` | 14.0 KB | 14.6 KB |
 | `TkxDataGrid` | `tekivex-ui` | 12.6 KB | 22.6 KB |
 | `TkxAIChatBubble` | `tekivex-ui/experimental` | 10.7 KB | 11.5 KB |
 | `TkxAIThinking` | `tekivex-ui/experimental` | 9.8 KB | 10.6 KB |
 | `TkxAIConfidenceBar` | `tekivex-ui/experimental` | 9.8 KB | 10.5 KB |
+| `TkxMediaRecorder` | `tekivex-ui` | 9.6 KB | 11.7 KB |
 | `TkxDatePicker` | `tekivex-ui` | 8.6 KB | 10.1 KB |
 | `TkxPeerChat` | `tekivex-ui` | 8.0 KB | 18.0 KB |
 | `TkxMessageThread` | `tekivex-ui` | 8.0 KB | 18.0 KB |
 | `TkxFlowChart` | `tekivex-ui` | 6.5 KB | 7.5 KB |
 | `TkxDataExplorer` | `tekivex-ui/charts` | 6.1 KB | 6.7 KB |
-| `TkxVideoPlayer` | `tekivex-ui` | 5.9 KB | 7.3 KB |
 | `TkxCheckout` | `tekivex-ui` | 5.7 KB | 7.0 KB |
 | `TkxPlayground` | `tekivex-ui/quantum` | 5.3 KB | 5.9 KB |
 | `TkxSelect` | `tekivex-ui` | 5.3 KB | 15.2 KB |
