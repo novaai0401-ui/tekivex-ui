@@ -456,7 +456,23 @@ export function useMediaPlayer(options: UseMediaPlayerOptions = {}): MediaPlayer
   opts.current = options;
 
   const [media, setMedia] = useState<HTMLMediaElement | null>(null);
-  const ref = useCallback<RefCallback<HTMLMediaElement>>((el) => setMedia(el), []);
+  // A callback ref that changes each render (inline, or merged with another
+  // ref) is called with null and then the same element on every commit.
+  // Storing both re-renders each time, which loops on React 18. So the
+  // element is stored only when it changes, and a detach is confirmed a
+  // microtask later, once React has had the chance to re-attach.
+  const attached = useRef<HTMLMediaElement | null>(null);
+  const stored = useRef<HTMLMediaElement | null>(null);
+  const ref = useCallback<RefCallback<HTMLMediaElement>>((el) => {
+    attached.current = el;
+    if (el) {
+      if (stored.current !== el) { stored.current = el; setMedia(el); }
+      return;
+    }
+    queueMicrotask(() => {
+      if (attached.current === null && stored.current !== null) { stored.current = null; setMedia(null); }
+    });
+  }, []);
 
   const [state, setState] = useState<MediaPlayerState>(() => ({
     ...INITIAL,
