@@ -149,8 +149,19 @@ export type { TkxMenuProps } from './src/components/TkxMenu';
 export { TkxClock } from './src/components/TkxClock';
 export type { TkxClockProps } from './src/components/TkxClock';
 
-export { TkxVideoPlayer } from './src/components/TkxVideoPlayer';
-export type { TkxVideoPlayerProps } from './src/components/TkxVideoPlayer';
+export { TkxVideoPlayer, DEFAULT_VIDEO_LABELS } from './src/components/TkxVideoPlayer';
+export type {
+  TkxVideoPlayerProps,
+  TkxVideoPlayerHandle,
+  VideoChapter,
+  VideoSubtitle,
+  VideoThumbnails,
+  VideoThumbnailSprite,
+  VideoPlaylistItem,
+  VideoCaptionStyle,
+  VideoSlot,
+  VideoPlayerLabels,
+} from './src/components/TkxVideoPlayer';
 
 export { TkxStepper } from './src/components/TkxStepper';
 export type { TkxStepperProps } from './src/components/TkxStepper';

@@ -28,6 +28,7 @@ second copy of the engine.
 |---|---|---:|---:|
 | `TkxAgentToolInspector` | `tekivex-ui/webmcp` | 18.1 KB | 18.7 KB |
 | `TkxAgentConfirm` | `tekivex-ui/webmcp` | 15.6 KB | 16.4 KB |
+| `TkxVideoPlayer` | `tekivex-ui` | 14.9 KB | 16.5 KB |
 | `TkxQuantumForm` | `tekivex-ui/experimental` | 14.6 KB | 15.2 KB |
 | `TkxThemeBuilder` | `tekivex-ui/quantum` | 14.0 KB | 14.6 KB |
 | `TkxDataGrid` | `tekivex-ui` | 12.6 KB | 22.6 KB |
@@ -39,7 +40,6 @@ second copy of the engine.
 | `TkxMessageThread` | `tekivex-ui` | 8.0 KB | 18.0 KB |
 | `TkxFlowChart` | `tekivex-ui` | 6.5 KB | 7.5 KB |
 | `TkxDataExplorer` | `tekivex-ui/charts` | 6.1 KB | 6.7 KB |
-| `TkxVideoPlayer` | `tekivex-ui` | 5.9 KB | 7.3 KB |
 | `TkxCheckout` | `tekivex-ui` | 5.7 KB | 7.0 KB |
 | `TkxPlayground` | `tekivex-ui/quantum` | 5.3 KB | 5.9 KB |
 | `TkxSelect` | `tekivex-ui` | 5.3 KB | 15.2 KB |

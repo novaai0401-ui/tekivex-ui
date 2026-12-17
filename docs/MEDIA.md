@@ -118,3 +118,89 @@ Media URLs pass through `sanitizeMediaUrl`. Only `http:`, `https:`, `blob:`
 and relative URLs are allowed. `javascript:`, `data:`, `file:` and others are
 dropped; if every source is dropped, `state.error.code` is `'blocked-url'`.
 Media Session artwork URLs are filtered the same way.
+
+# `TkxVideoPlayer`
+
+The video player component is built on `useMediaPlayer`, so everything above
+also applies to it. Props from earlier versions keep working.
+
+```tsx
+import { useRef } from 'react';
+import Hls from 'hls.js';
+import { TkxVideoPlayer, type TkxVideoPlayerHandle } from 'tekivex-ui';
+import { createHlsEngine } from 'tekivex-ui/headless';
+
+const engines = [createHlsEngine(Hls)];
+
+function Course() {
+  const player = useRef<TkxVideoPlayerHandle>(null);
+  return (
+    <>
+      <TkxVideoPlayer
+        ref={player}
+        engines={engines}
+        playlist={[
+          {
+            title: 'Introduction',
+            src: [
+              { src: '/intro-720.mp4', label: '720p' },
+              { src: '/intro-1080.mp4', label: '1080p' },
+            ],
+            chapters: [{ time: 0, label: 'Welcome' }, { time: 95, label: 'Agenda' }],
+            subtitles: [{ label: 'English', src: '/intro.en.vtt', lang: 'en', default: true }],
+            thumbnails: { sprite: '/intro-sprite.jpg', width: 160, height: 90, columns: 10, interval: 5 },
+          },
+          { title: 'Live Q&A', src: '/live/master.m3u8' },
+        ]}
+        showPlaylist
+        allowLoopRange
+        allowTheater
+        miniPlayer
+        captionStyle={{ fontSize: '1.4rem', background: 'rgba(0,0,0,0.8)' }}
+      />
+      <button onClick={() => player.current?.seek(95)}>Jump to the agenda</button>
+    </>
+  );
+}
+```
+
+## What's new
+
+| Feature | Props |
+| --- | --- |
+| Quality and source menu | `src` with several labelled items, `defaultSourceIndex`, `onSourceChange` |
+| HLS and other streams | `engines` |
+| Playlists | `playlist`, `playlistIndex` / `defaultPlaylistIndex` / `onPlaylistIndexChange`, `autoAdvance`, `showPlaylist` |
+| Scrub previews | `thumbnails`: a sprite sheet or `(time) => url` |
+| A-B repeat | `allowLoopRange`, or `ref.setLoopRange({ start, end })` |
+| Frame stepping | `,` and `.` keys, `frameRate`, `ref.stepFrame(n)` |
+| Theater mode | `allowTheater`, `theater` / `defaultTheater` / `onTheaterChange` |
+| Mini player | `miniPlayer`: floats in a corner while playing out of view |
+| Caption styling | `captionStyle` (`fontSize`, `fontFamily`, `color`, `background`) |
+| Controlled values | `volume`, `playbackRate` (with `default…` and `on…Change`), `onMutedChange`, `onLoopChange` |
+| Custom controls | `controlsStart`, `controlsEnd`, `overlay`: a node, or `(player) => node` |
+| Translation | `labels`: every visible and spoken string, including error messages |
+| Imperative API | `ref`: `play`, `pause`, `toggle`, `seek`, `seekBy`, `setVolume`, `setMuted`, `setPlaybackRate`, `setLoopRange`, `stepFrame`, `selectSource`, `selectItem`, `next`, `previous`, `toggleFullscreen`, `togglePictureInPicture`, `getState`, `getVideoElement` |
+| Behaviour | `playbackRates`, `seekStep` (10), `volumeStep` (0.1), `keyboard`, `autoHideControls`, `mediaSession`, `preload`, `crossOrigin` |
+| Events | `onSeeked`, `onLoadedMetadata`, `onError` as well as `onPlay`, `onPause`, `onEnded`, `onTimeUpdate` |
+
+## Accessibility
+
+- The player is a region named by its `title`, or "Video player".
+- The seek and volume controls are sliders whose values are spoken, for
+  example "1 minute 23 seconds of 4 minutes 56 seconds".
+- Speed, quality and subtitles are menu buttons. Arrow keys open and move
+  through a menu, Enter or Space picks an item, and Escape closes it and
+  returns focus. Keys pressed in a menu don't trigger player shortcuts.
+- Space and Enter on a focused control press that control. They only play or
+  pause when the player itself has focus.
+- Controls stay visible while they have focus or a menu is open.
+- Loading is announced as a status, and errors as an alert with Retry.
+- Animations are turned off for people who ask for reduced motion.
+
+## Security
+
+Video sources and subtitle tracks must be `http:`, `https:`, `blob:` or
+relative URLs. Posters and preview images also accept raster `data:image/…`
+URLs, but not SVG. Unsafe URLs are dropped. Caption styles only accept plain
+CSS values, because they are written into a `<style>` element.

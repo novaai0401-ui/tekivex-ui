@@ -13,7 +13,7 @@ The overall audit status is in [A11Y-AUDIT.md](A11Y-AUDIT.md).
 - **185** exported components (1 is an alias: a second name for the same component, sharing its evidence).
 - **178** are rendered by unit tests. Every such render passes the WAI-ARIA 1.2 validator (`npm run aria:check`, a CI gate). **7** are not rendered by any unit test.
 - **80** have a demo page that the axe sweep scans in light and dark (Chromium, WCAG 2.1 A + AA, axe-core 4.13.0). **80** of those have no serious or critical violations; **0** have open findings (below).
-- **20** have real-browser keyboard tests (Chromium, Firefox, WebKit); **61** have keyboard tests in jsdom.
+- **20** have real-browser keyboard tests (Chromium, Firefox, WebKit); **62** have keyboard tests in jsdom.
 - **12** are checked in forced-colours mode and **10** against AAA contrast in the high-contrast themes.
 - **66** appear in the manual screen-reader matrix; **22** had findings in the APG audit (all fixed).
 
@@ -176,7 +176,7 @@ AT combinations) · APG audit findings fixed / found.
 | `TkxTransferList` | `tekivex-ui` | 5 (0) | ✅ | — | — | — | — |
 | `TkxTreeView` | `tekivex-ui` | 2 (1) | ✅ | — | — | — | — |
 | `TkxTreemap` | `tekivex-ui` | 1 (0) | — | — | — | — | — |
-| `TkxVideoPlayer` | `tekivex-ui` | 3 (0) | ✅ | — | — | — | — |
+| `TkxVideoPlayer` | `tekivex-ui` | 4 (1) | ✅ | — | — | — | — |
 | `TkxVoterIdInput` | `tekivex-ui` | 1 (0) | — | — | — | 5/5 ✅ | — |
 | `TkxWatermark` | `tekivex-ui` | 2 (0) | ✅ | — | — | — | — |
 | `TkxAreaChart` | `tekivex-ui/charts` | 1 (0) | — | — | — | — | — |
