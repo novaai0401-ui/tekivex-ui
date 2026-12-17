@@ -449,6 +449,18 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return false;
 }
 
+const ACTIVATING_ROLES = /^(button|link|menuitem|menuitemradio|menuitemcheckbox|option|checkbox|radio|switch|tab|treeitem)$/;
+
+/** Space and Enter on a button, link or similar control activate that control, not the player. */
+function isActivationTarget(target: EventTarget | null, key: string): boolean {
+  if (key !== ' ' && key !== 'Enter') return false;
+  const el = target as HTMLElement | null;
+  if (!el || typeof el.tagName !== 'string') return false;
+  if (el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'))) return true;
+  if (el.tagName === 'INPUT') return true;
+  return ACTIVATING_ROLES.test(el.getAttribute('role') ?? '');
+}
+
 // ── Hook ─────────────────────────────────────────────────────────────────────
 
 export function useMediaPlayer(options: UseMediaPlayerOptions = {}): MediaPlayer {
@@ -809,7 +821,7 @@ export function useMediaPlayer(options: UseMediaPlayerOptions = {}): MediaPlayer
 
   const handleKeyDown = useCallback((e: KeyboardEvent | ReactKeyboardEvent): boolean => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return false;
-    if (isTypingTarget(e.target)) return false;
+    if (isTypingTarget(e.target) || isActivationTarget(e.target, e.key)) return false;
     const action = actionFor(e.key);
     if (!action || !media) return false;
     const o = opts.current;

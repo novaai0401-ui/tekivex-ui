@@ -331,6 +331,22 @@ describe('keyboard', () => {
     expect(s.el().play).not.toHaveBeenCalled();
   });
 
+  it('leaves Space and Enter to the button, link or menu item that has focus', () => {
+    const box = s.getByTestId('box');
+    const button = document.createElement('button');
+    const item = document.createElement('div');
+    item.setAttribute('role', 'menuitemradio');
+    box.append(button, item);
+    for (const target of [button, item]) {
+      act(() => { fireEvent.keyDown(target, { key: ' ' }); });
+      act(() => { fireEvent.keyDown(target, { key: 'Enter' }); });
+    }
+    expect(s.el().play).not.toHaveBeenCalled();
+    // Other shortcuts still work from a focused button.
+    act(() => { fireEvent.keyDown(button, { key: 'm' }); });
+    expect(s.el().muted).toBe(true);
+  });
+
   it('can be turned off or remapped', () => {
     cleanup();
     const off = setup({ src: '/a.mp4', keyboard: false });
