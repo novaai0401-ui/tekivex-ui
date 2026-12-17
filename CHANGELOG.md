@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`useMediaPlayer`** (`tekivex-ui/headless`): a headless engine for any `<audio>` or `<video>` element, and the base for the media components planned in `docs/media-plan.md`. It handles playback, seeking, volume, rate, looping and A-B repeat, frame stepping, quality or fallback sources (switching keeps the time and play state), picture-in-picture, fullscreen and the OS media controls (Media Session). It reports autoplay blocks and media errors as codes. Volume, mute, rate and loop can be controlled or uncontrolled. Keyboard shortcuts can be remapped or turned off, and every spoken label can be translated. `getSeekSliderProps` and `getVolumeSliderProps` return complete ARIA sliders whose `aria-valuetext` reads, for example, "1 minute 23 seconds of 4 minutes 56 seconds". Media URLs are limited to http, https, blob and relative (`sanitizeMediaUrl`). Streaming engines plug in, so there is still no runtime dependency: `createHlsEngine(Hls)` wraps hls.js and steps aside where HLS plays natively. Docs: `docs/MEDIA.md`. The hook alone is 6.2 KB gzip; the `headless` entry budget goes from 36.8 KB to 42 KB, and a `headless-media` scenario budget is added.
+
 ### Fixed
 - **`TkxFileUpload`** left each file's upload-progress timer running after the component unmounted, so it kept setting state for up to a second. The timers are now stopped on unmount. In tests, a timer that fired after the test environment was torn down failed the run with `window is not defined`.
 - **Label in Name (WCAG 2.5.3) on six components.** A control's accessible name now contains the text it shows. axe-core 4.14 checks this (`label-content-name-mismatch`) and flagged each of these, because their `aria-label` named only part of what was on screen. **Changed accessible names:** tests or automation that find these controls by name need updating.

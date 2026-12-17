@@ -88,6 +88,42 @@ export { useListSelection } from './useListSelection';
 export { useDebounce } from './useDebounce';
 export { useThrottle } from './useThrottle';
 export { useControllable } from './useControllable';
+
+// ── Media ────────────────────────────────────────────────────────────────────
+// Headless engine behind TkxVideoPlayer / TkxAudioPlayer: state, actions,
+// keyboard model, ARIA slider props, A-B loop, frame step, Media Session and
+// pluggable streaming engines (createHlsEngine wraps hls.js without a dependency).
+export {
+  useMediaPlayer,
+  createHlsEngine,
+  isHlsSource,
+  sanitizeMediaUrl,
+  formatMediaTime,
+  formatMediaTimeSpoken,
+  MEDIA_URL_SCHEMES,
+  DEFAULT_MEDIA_KEYS,
+  DEFAULT_MEDIA_LABELS,
+  DEFAULT_PLAYBACK_RATES,
+} from './useMediaPlayer';
+export type {
+  UseMediaPlayerOptions,
+  MediaPlayer,
+  MediaPlayerState,
+  MediaPlayerError,
+  MediaPlayerErrorCode,
+  MediaPlayerLabels,
+  MediaSourceItem,
+  MediaSourceInput,
+  MediaEngine,
+  MediaSessionInfo,
+  MediaSessionArtwork,
+  MediaTimeRange,
+  MediaShortcut,
+  MediaKeyMap,
+  SliderProps,
+  HlsClassLike,
+  HlsInstanceLike,
+} from './useMediaPlayer';
 export { useMediaQuery } from './useMediaQuery';
 export { useLocalStorage } from './useLocalStorage';
 export { useIntersectionObserver } from './useIntersectionObserver';
