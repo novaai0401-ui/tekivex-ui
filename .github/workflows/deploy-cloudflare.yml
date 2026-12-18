@@ -25,6 +25,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+          cache: npm
+
+      # The site build (scripts/build-unified-site.mjs) first builds the library
+      # from the repo root, so the root dependencies (vite, …) must be installed.
+      - name: Install root dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Build the docs site
         working-directory: docs-site
