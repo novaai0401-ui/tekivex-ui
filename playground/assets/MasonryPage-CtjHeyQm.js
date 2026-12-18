@@ -1,0 +1,22 @@
+import{t as e}from"./TkxMasonry-PD_3vBrL.js";import{t}from"./DemoSection-DTTmJD4M.js";import{t as n}from"./PropTable-DHBGojCQ.js";import{t as r}from"./vendor-react-IC63q14b.js";var i=r();function a({color:e,height:t,label:n,theme:r}){return(0,i.jsx)(`div`,{style:{height:t,backgroundColor:e,borderRadius:10,padding:16,display:`flex`,alignItems:`flex-end`,color:`#fff`,fontSize:13,fontWeight:600,letterSpacing:`0.02em`},children:n})}var o=[{name:`columns`,type:`number | { sm?: number; md?: number; lg?: number }`,default:`3`,description:`Number of columns. Pass an object for responsive breakpoints.`},{name:`gap`,type:`number`,default:`16`,description:`Gap between items in pixels.`},{name:`children`,type:`ReactNode`,description:`Child elements distributed across columns.`,required:!0}];function s({theme:r}){let s=[r.accent,`#c0392b`,`#1e8449`,`#a85d00`,`#8e44ad`,`#0f766e`,`#1d6fa5`,`#b45309`],c={height:`1px`,backgroundColor:r.border,margin:`48px 0`,border:`none`};return(0,i.jsxs)(`div`,{style:{maxWidth:900,margin:`0 auto`,padding:`48px 32px 80px`},children:[(0,i.jsx)(t,{title:`Basic Masonry`,description:`A simple 3-column masonry layout with cards of varying heights.`,theme:r,code:`<TkxMasonry columns={3} gap={16}>
+  <div style={{ height: 180, background: '#1d6fa5' }}>Card 1</div>
+  <div style={{ height: 120, background: '#c0392b' }}>Card 2</div>
+  <div style={{ height: 220, background: '#1e8449' }}>Card 3</div>
+  <div style={{ height: 160, background: '#a85d00' }}>Card 4</div>
+  <div style={{ height: 140, background: '#8e44ad' }}>Card 5</div>
+  <div style={{ height: 200, background: '#0f766e' }}>Card 6</div>
+</TkxMasonry>`,children:(0,i.jsxs)(e,{columns:3,gap:16,children:[(0,i.jsx)(a,{color:s[0],height:180,label:`Card 1`,theme:r}),(0,i.jsx)(a,{color:s[1],height:120,label:`Card 2`,theme:r}),(0,i.jsx)(a,{color:s[2],height:220,label:`Card 3`,theme:r}),(0,i.jsx)(a,{color:s[3],height:160,label:`Card 4`,theme:r}),(0,i.jsx)(a,{color:s[4],height:140,label:`Card 5`,theme:r}),(0,i.jsx)(a,{color:s[5],height:200,label:`Card 6`,theme:r})]})}),(0,i.jsx)(`hr`,{style:c}),(0,i.jsx)(t,{title:`Responsive Columns`,description:`Pass an object to columns for responsive breakpoint control: 1 column on small screens, 2 on medium, 4 on large.`,theme:r,code:`<TkxMasonry columns={{ sm: 1, md: 2, lg: 4 }} gap={12}>
+  <div style={{ height: 160, background: '#1d6fa5' }}>A</div>
+  <div style={{ height: 200, background: '#c0392b' }}>B</div>
+  <div style={{ height: 140, background: '#1e8449' }}>C</div>
+  <div style={{ height: 180, background: '#a85d00' }}>D</div>
+  <div style={{ height: 120, background: '#8e44ad' }}>E</div>
+  <div style={{ height: 240, background: '#0f766e' }}>F</div>
+  <div style={{ height: 160, background: '#b45309' }}>G</div>
+  <div style={{ height: 190, background: '#1d6fa5' }}>H</div>
+</TkxMasonry>`,children:(0,i.jsxs)(e,{columns:{sm:1,md:2,lg:4},gap:12,children:[(0,i.jsx)(a,{color:s[0],height:160,label:`A`,theme:r}),(0,i.jsx)(a,{color:s[1],height:200,label:`B`,theme:r}),(0,i.jsx)(a,{color:s[2],height:140,label:`C`,theme:r}),(0,i.jsx)(a,{color:s[3],height:180,label:`D`,theme:r}),(0,i.jsx)(a,{color:s[4],height:120,label:`E`,theme:r}),(0,i.jsx)(a,{color:s[5],height:240,label:`F`,theme:r}),(0,i.jsx)(a,{color:s[6],height:160,label:`G`,theme:r}),(0,i.jsx)(a,{color:s[7],height:190,label:`H`,theme:r})]})}),(0,i.jsx)(`hr`,{style:c}),(0,i.jsx)(t,{title:`Two Columns with Large Gap`,description:`A 2-column layout with a wider 24px gap for a more spacious feel.`,theme:r,code:`<TkxMasonry columns={2} gap={24}>
+  <div style={{ height: 200, background: '#8e44ad' }}>Panel 1</div>
+  <div style={{ height: 260, background: '#0f766e' }}>Panel 2</div>
+  <div style={{ height: 180, background: '#c0392b' }}>Panel 3</div>
+  <div style={{ height: 220, background: '#a85d00' }}>Panel 4</div>
+</TkxMasonry>`,children:(0,i.jsxs)(e,{columns:2,gap:24,children:[(0,i.jsx)(a,{color:s[4],height:200,label:`Panel 1`,theme:r}),(0,i.jsx)(a,{color:s[5],height:260,label:`Panel 2`,theme:r}),(0,i.jsx)(a,{color:s[1],height:180,label:`Panel 3`,theme:r}),(0,i.jsx)(a,{color:s[3],height:220,label:`Panel 4`,theme:r})]})}),(0,i.jsx)(`hr`,{style:c}),(0,i.jsxs)(`div`,{style:{marginTop:48},children:[(0,i.jsx)(`h3`,{style:{fontSize:15,fontWeight:700,color:r.text,marginBottom:16},children:`TkxMasonry Props`}),(0,i.jsx)(n,{props:o})]})]})}export{s as MasonryPage};

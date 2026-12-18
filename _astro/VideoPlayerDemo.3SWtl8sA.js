@@ -1,0 +1,1 @@
+import{bn as e,nn as t,t as n}from"./Preview.8xvIGMf1.js";var r=e(),i=`https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4`;function a(){return r.jsx(n,{label:`HTML5 video player with controls`,children:r.jsx(t,{src:i,width:320,height:180,title:`Big Buck Bunny sample`})})}export{a as VideoPlayerBasic};

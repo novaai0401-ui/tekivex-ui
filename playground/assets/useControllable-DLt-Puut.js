@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{E as t}from"./vendor-charts-9mcIWCvq.js";var n=e(t(),1);function r({value:e,onChange:t,defaultValue:r}){let i=e!==void 0,[a,o]=(0,n.useState)(r),s=(0,n.useRef)(t);s.current=t;let c=(0,n.useCallback)(e=>{i||o(e),s.current?.(e)},[i]);return[i?e:a,c]}export{r as t};

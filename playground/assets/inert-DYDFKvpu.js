@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{E as t}from"./vendor-charts-9mcIWCvq.js";var n=e(t(),1),r=Number.parseInt(n.version,10)>=19;function i(e){return e?{inert:r?!0:``}:{}}export{i as t};
