@@ -1,0 +1,45 @@
+{
+  "versions": { "tekivex": "5.3.1", "mui": "9.20.0", "ag": "37.0.0", "checked": "December 2026" },
+  "features": [
+    { "feature": "Row grouping", "tekivex": "Yes", "mui": "Premium", "ag": "Enterprise" },
+    { "feature": "Totals and averages per group", "tekivex": "Yes", "mui": "Premium", "ag": "Enterprise" },
+    { "feature": "Tree rows", "tekivex": "Yes", "mui": "Pro", "ag": "Enterprise" },
+    { "feature": "Pinned columns", "tekivex": "Yes", "mui": "Pro", "ag": "Yes" },
+    { "feature": "Load more rows on scroll", "tekivex": "Yes", "mui": "Pro", "ag": "Yes" },
+    { "feature": "Filter several columns at once", "tekivex": "Yes, by text", "mui": "Pro", "ag": "Yes" },
+    { "feature": "All rows without paging", "tekivex": "Yes", "mui": "Pro", "ag": "Yes" },
+    { "feature": "Cell editing", "tekivex": "Yes", "mui": "Yes", "ag": "Yes" },
+    { "feature": "CSV export", "tekivex": "Yes", "mui": "Yes", "ag": "Yes" },
+    { "feature": "Number and date filters", "tekivex": "No", "mui": "Yes", "ag": "Yes" },
+    { "feature": "Sort by several columns", "tekivex": "No", "mui": "Pro", "ag": "Yes" },
+    { "feature": "Drag columns to reorder", "tekivex": "No", "mui": "Pro", "ag": "Yes" },
+    { "feature": "Expandable detail panels", "tekivex": "No", "mui": "Pro", "ag": "Enterprise" },
+    { "feature": "Excel export", "tekivex": "No", "mui": "Premium", "ag": "Enterprise" },
+    { "feature": "Paste from a spreadsheet", "tekivex": "No", "mui": "Premium", "ag": "Enterprise" },
+    { "feature": "Pivoting", "tekivex": "No", "mui": "Premium", "ag": "Enterprise" }
+  ],
+  "alternatives": [
+    { "need": "To stay inside MUI's design system, free", "pick": "Material React Table. It is MIT licensed, built on MUI, and includes row grouping. Its latest release is from March 2025." },
+    { "need": "A free grid with more features, but no grouping", "pick": "AG Grid Community. It has sorting by several columns, column dragging and richer filters." },
+    { "need": "Full control of the markup", "pick": "TanStack Table. It gives you the logic, grouping included, and you build the interface." },
+    { "need": "Excel export, pivoting, paid support or a long track record", "pick": "MUI X or AG Grid Enterprise. We don't match them there." },
+    { "need": "Grouping, totals, tree rows and pinned columns, free and with no extra dependencies", "pick": "TekiVex UI." }
+  ],
+  "mapping": [
+    { "mui": "rows", "tekivex": "data", "note": "" },
+    { "mui": "getRowId", "tekivex": "rowKey", "note": "Required. A field name, or a function that returns a string." },
+    { "mui": "columns[].field", "tekivex": "columns[].key", "note": "" },
+    { "mui": "columns[].headerName", "tekivex": "columns[].header", "note": "Required." },
+    { "mui": "columns[].valueFormatter", "tekivex": "columns[].renderCell", "note": "Receives (value, row). Sorting, filtering and CSV export still use the raw value." },
+    { "mui": "columns[].valueGetter", "tekivex": "None", "note": "Add the computed value to each row before passing data." },
+    { "mui": "columns[].flex", "tekivex": "None", "note": "Use width, or leave it out." },
+    { "mui": "rowGrouping model", "tekivex": "groupBy", "note": "A column key, or a list of keys for nested groups." },
+    { "mui": "aggregation model", "tekivex": "columns[].aggregate", "note": "sum, avg, min, max, count (MUI's size), or your own function. Totals skip renderCell, so use a function to format them." },
+    { "mui": "pinnedColumns", "tekivex": "columns[].pinned", "note": "'left' or 'right', set on the column." },
+    { "mui": "treeData + getTreeDataPath", "tekivex": "childRowsKey", "note": "Rows must be nested, not flat paths. Mark one column with tree: true." },
+    { "mui": "checkboxSelection", "tekivex": "selectable", "note": "You hold the selection: pass selectedRows and onSelectionChange." },
+    { "mui": "processRowUpdate", "tekivex": "onCellEdit", "note": "Mark columns editable. It is called per cell; update your own data in it." },
+    { "mui": "onRowsScrollEnd", "tekivex": "onLoadMore", "note": "Set hasMore while there are more rows." },
+    { "mui": "Sorting and filtering, on by default", "tekivex": "Off by default", "note": "Set sortable and showFilters on the grid, or sortable and filterable per column." }
+  ]
+}
