@@ -6,7 +6,7 @@ We take security seriously. tekivex-ui ships a dedicated security kernel (`@teki
 
 | Version   | Supported                                   |
 | --------- | ------------------------------------------- |
-| 5.x       | ✅ active (latest: 5.2.x)                    |
+| 5.x       | ✅ active (latest: 5.3.x)                    |
 | 4.x       | ✅ security fixes only, until 2027-06-15     |
 | 3.x       | ✅ security fixes only, until 2027-01-10     |
 | ≤ 2.x     | ❌ upgrade required                          |
