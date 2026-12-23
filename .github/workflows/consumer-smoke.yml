@@ -32,3 +32,24 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Install the tarball into a fresh ${{ matrix.app }} app and drive it
         run: node scripts/consumer-smoke.mjs --app ${{ matrix.app }} --react ${{ matrix.react }}
+
+  # The path a new user takes: `npm create tekivex-app`. See
+  # scripts/starter-smoke.mjs.
+  starter:
+    name: Starter app (${{ matrix.template }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [basic, secure]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Scaffold, build and open the ${{ matrix.template }} starter
+        run: node scripts/starter-smoke.mjs --template ${{ matrix.template }}

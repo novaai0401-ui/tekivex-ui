@@ -42,6 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`useMediaPlayer`** (`tekivex-ui/headless`): a headless engine for any `<audio>` or `<video>` element, and the base for the media components planned in `docs/media-plan.md`. It handles playback, seeking, volume, rate, looping and A-B repeat, frame stepping, quality or fallback sources (switching keeps the time and play state), picture-in-picture, fullscreen and the OS media controls (Media Session). It reports autoplay blocks and media errors as codes. Volume, mute, rate and loop can be controlled or uncontrolled. Keyboard shortcuts can be remapped or turned off, and every spoken label can be translated. `getSeekSliderProps` and `getVolumeSliderProps` return complete ARIA sliders whose `aria-valuetext` reads, for example, "1 minute 23 seconds of 4 minutes 56 seconds". Media URLs are limited to http, https, blob and relative (`sanitizeMediaUrl`). Streaming engines plug in, so there is still no runtime dependency: `createHlsEngine(Hls)` wraps hls.js and steps aside where HLS plays natively. Docs: `docs/MEDIA.md`. The hook alone is 6.2 KB gzip; the `headless` entry budget goes from 36.8 KB to 42 KB, and a `headless-media` scenario budget is added.
 
 ### Fixed
+- **`create-tekivex-app` 0.1.3** (published separately): both starter templates build again. They asked for tekivex-ui 2.x and 3.x, and neither passed its own `npm run build`. They now use 5.x.
+  - `basic`: the first screen no longer shows a literal `\u2014`.
+  - `secure`: fixed the type errors, and removed meta-tag headers that browsers ignore (`frame-ancestors`, `X-Content-Type-Options`). The README now says to set those as HTTP headers.
+  - Removed the `lint` script, which had no ESLint to run, and a claim of WCAG AAA.
+  - CI now scaffolds each template, builds it and opens it in a browser (`npm run test:starter`).
 - **`TkxVideoPlayer` fixes from the rebuild:**
   - The poster and subtitle track URLs were not sanitized; only the download link was. All media URLs now pass an allow-list. **Behaviour change:** a `data:image/svg+xml` poster is now dropped, like any SVG data URL in the library; raster `data:` posters still work.
   - The M key used a stale mute value, so it could mute but not unmute.

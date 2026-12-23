@@ -6,9 +6,9 @@ export function App() {
       <TkxCard style={{ maxWidth: 480, padding: 32, textAlign: 'center' }}>
         <h1 style={{ margin: '0 0 12px' }}>Welcome to {{APP_NAME}}</h1>
         <p style={{ margin: '0 0 24px', opacity: 0.75 }}>
-          Built with <strong>tekivex-ui</strong> \u2014 production-grade React components, WCAG AAA, SecurityCore.
+          Built with <strong>tekivex-ui</strong> — React components with no runtime dependencies.
         </p>
-        <TkxButton variant="primary" onClick={() => alert('Hello from tekivex-ui!')}>
+        <TkxButton colorScheme="primary" onClick={() => alert('Hello from tekivex-ui!')}>
           Try me
         </TkxButton>
       </TkxCard>

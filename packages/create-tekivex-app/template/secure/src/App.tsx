@@ -19,26 +19,26 @@ export function App() {
         </header>
 
         <TkxCard style={{ padding: 24 }}>
-          <h3 style={{ marginTop: 0 }}>sanitizeHref</h3>
-          <TkxInput value={url} onChange={(e) => setUrl((e.target as HTMLInputElement).value)} placeholder="paste any URL..." />
+          <h2 style={{ marginTop: 0 }}>sanitizeHref</h2>
+          <TkxInput label="URL" value={url} onChange={(e) => setUrl((e.target as HTMLInputElement).value)} placeholder="paste any URL..." />
           <p style={{ marginTop: 8, fontSize: 13, opacity: 0.7 }}>Result: <code>{String(sanitizeHref(url))}</code></p>
         </TkxCard>
 
         <TkxCard style={{ padding: 24 }}>
-          <h3 style={{ marginTop: 0 }}>sanitizeUnicode</h3>
-          <TkxInput value={unicode} onChange={(e) => setUnicode((e.target as HTMLInputElement).value)} placeholder="try pasting bidi-override chars..." />
+          <h2 style={{ marginTop: 0 }}>sanitizeUnicode</h2>
+          <TkxInput label="Text" value={unicode} onChange={(e) => setUnicode((e.target as HTMLInputElement).value)} placeholder="try pasting bidi-override chars..." />
           <p style={{ marginTop: 8, fontSize: 13, opacity: 0.7 }}>Cleaned: <code>{sanitizeUnicode(unicode)}</code></p>
         </TkxCard>
 
         <TkxCard style={{ padding: 24 }}>
-          <h3 style={{ marginTop: 0 }}>scrubPII</h3>
-          <textarea value={log} onChange={(e) => setLog(e.target.value)} placeholder="call 415-555-0100 or email jane@example.com" style={{ width: '100%', minHeight: 60, padding: 8 }} />
+          <h2 style={{ marginTop: 0 }}>scrubPII</h2>
+          <textarea aria-label="Text to scrub" value={log} onChange={(e) => setLog(e.target.value)} placeholder="call 415-555-0100 or email jane@example.com" style={{ width: '100%', minHeight: 60, padding: 8 }} />
           <p style={{ marginTop: 8, fontSize: 13, opacity: 0.7 }}>Scrubbed: <code>{scrubPII(log)}</code></p>
         </TkxCard>
 
         <TkxCard style={{ padding: 24 }}>
-          <h3 style={{ marginTop: 0 }}>createRateLimiter</h3>
-          <TkxButton variant="primary" onClick={() => setRateMsg(limiter.take('click') ? 'allowed' : 'rate-limited')}>Click me fast</TkxButton>
+          <h2 style={{ marginTop: 0 }}>createRateLimiter</h2>
+          <TkxButton colorScheme="primary" onClick={() => setRateMsg(limiter.check() ? 'allowed' : 'rate-limited')}>Click me fast</TkxButton>
           <p style={{ marginTop: 8, fontSize: 13, opacity: 0.7 }}>{rateMsg}</p>
         </TkxCard>
 

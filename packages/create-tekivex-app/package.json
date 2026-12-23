@@ -1,7 +1,7 @@
 {
   "name": "create-tekivex-app",
-  "version": "0.1.2",
-  "description": "Scaffold a secure React + Vite app with tekivex-ui pre-wired — CSP headers, SecurityCore, dark/light theme, TypeScript, ESLint.",
+  "version": "0.1.3",
+  "description": "Scaffold a secure React + Vite app with tekivex-ui pre-wired — CSP headers, SecurityCore, TypeScript.",
   "type": "module",
   "bin": {
     "create-tekivex-app": "./bin/create-tekivex-app.mjs"
@@ -24,13 +24,13 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/007krcs/tekivex-ui.git"
+    "url": "https://github.com/novaai0401-ui/tekivex-ui.git"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "bugs": {
-    "url": "https://github.com/007krcs/tekivex-ui/issues"
+    "url": "https://github.com/novaai0401-ui/tekivex-ui/issues"
   },
   "homepage": "https://www.tekivex.com/ui/"
 }
