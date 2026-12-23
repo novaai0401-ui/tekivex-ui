@@ -5,7 +5,7 @@
   <link>https://www.tekivex.com/ui/blog</link>
   <description>Deep dives, postmortems, and pattern writeups from building the TekiVex UI library and the tekivex-3d toolkit.</description>
   <language>en-us</language>
-  <lastBuildDate>Mon, 06 Jul 2026 15:18:24 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 18:06:54 GMT</lastBuildDate>
   <atom:link href="https://www.tekivex.com/ui/rss.xml" rel="self" type="application/rss+xml"/>
   <item>
     <title>How a hidden iframe gives us 1-page browser-only PDFs</title>

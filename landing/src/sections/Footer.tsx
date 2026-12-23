@@ -38,8 +38,8 @@ export function Footer() {
             <span className="tk-gradient-text">TekiVex UI</span>
           </div>
           <p style={{ color: 'var(--tk-fg-muted)', fontSize: 13, margin: 0, maxWidth: 280, lineHeight: 1.65 }}>
-            Production-grade React. WCAG 2.1 AA, APG patterns throughout. Real WebGL 3D.
-            116 components across 13 packages. MIT.
+            A free React data grid and component library.
+            MIT licensed.
           </p>
         </div>
 
@@ -57,9 +57,6 @@ export function Footer() {
           title="Examples"
           internal={[
             { label: 'All examples', to: '/examples' },
-            { label: 'Property tour (360°)', to: '/examples/property-tour' },
-            { label: 'AR product preview', to: '/examples/ar-product' },
-            { label: 'Mission control', to: '/examples/mission-control' },
             { label: 'Configurable blog', to: '/examples/blog' },
           ]}
         />
@@ -68,7 +65,6 @@ export function Footer() {
           title="Packages"
           external={[
             { label: 'tekivex-ui', href: 'https://www.npmjs.com/package/tekivex-ui' },
-            { label: 'tekivex-3d', href: 'https://www.npmjs.com/package/tekivex-3d' },
           ]}
         />
 
@@ -80,7 +76,7 @@ export function Footer() {
           ]}
           external={[
             { label: 'License (MIT)', href: 'https://opensource.org/licenses/MIT' },
-            { label: 'Report an issue', href: 'https://github.com/007krcs/tekivex-ui/issues' },
+            { label: 'Report an issue', href: 'https://github.com/novaai0401-ui/tekivex-ui/issues' },
           ]}
         />
       </div>
@@ -97,8 +93,7 @@ export function Footer() {
         }}
       >
         © 2026 TekiVex UI contributors · MIT licensed · Built with{' '}
-        <code style={{ color: 'var(--tk-prose-link)', fontFamily: 'ui-monospace, monospace' }}>tekivex-ui</code> +{' '}
-        <code style={{ color: 'var(--tk-prose-link)', fontFamily: 'ui-monospace, monospace' }}>tekivex-3d</code>
+        <code style={{ color: 'var(--tk-prose-link)', fontFamily: 'ui-monospace, monospace' }}>tekivex-ui</code>
       </div>
     </footer>
   );
