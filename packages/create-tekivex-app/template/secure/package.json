@@ -6,13 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview",
-    "lint": "eslint src --ext ts,tsx"
+    "preview": "vite preview"
   },
   "dependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "tekivex-ui": "^3.0.0",
+    "tekivex-ui": "^5.2.0",
     "tekivex-security-core": "^0.1.0"
   },
   "devDependencies": {

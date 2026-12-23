@@ -28,14 +28,14 @@ npx create-tekivex-app my-app --template secure
 
 Shadcn won developer mindshare because one command scaffolds a working app. This is the same idea, but every template ships with:
 
-- **WCAG 2.1 AAA** — components pass level AAA out of the box
-- **SecurityCore** — XSS, Trojan Source, PII, clickjacking, CSP covered on day one
-- **Zero-runtime CSS** — no Tailwind config, no PostCSS
+- **Accessibility** — components are built and tested against WCAG 2.1 AA
+- **SecurityCore** (`secure` template) — helpers for XSS, Trojan Source, PII and clickjacking, plus a starter CSP
+- **No CSS setup** — no Tailwind config, no PostCSS
 - **TypeScript-first** — strict mode, declaration maps, typed themes
 
 ## Troubleshooting
 
-- Node 18+ required
+- Node 20+ required
 - Windows: run from a fresh shell (PowerShell / cmd). Git Bash also works.
 - If `npm install` fails, retry manually: `cd <app-name> && npm install`
 

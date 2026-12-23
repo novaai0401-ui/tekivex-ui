@@ -2,7 +2,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // create-tekivex-app
 // Scaffolds a secure React + Vite + tekivex-ui app.
-// Usage:   npx create-tekivex-app my-app [--template basic|secure|dashboard]
+// Usage:   npx create-tekivex-app my-app [--template basic|secure]
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { mkdir, readdir, readFile, writeFile, stat } from 'node:fs/promises';
@@ -49,7 +49,7 @@ function printHelp() {
   console.log(`Usage: npx create-tekivex-app <app-name> [options]
 
 Options:
-  --template, -t   Template to scaffold (basic|secure|dashboard). Default: basic
+  --template, -t   Template to scaffold (basic|secure). Default: basic
   --no-install     Skip npm install
   --no-git         Skip git init
   --help, -h       Show this message
@@ -157,7 +157,7 @@ Next steps:
 
 Docs:       ${C.dim}https://www.tekivex.com/ui${C.reset}
 Security:   ${C.dim}https://www.tekivex.com/ui/#/security${C.reset}
-Report bug: ${C.dim}https://github.com/007krcs/tekivex-ui/issues${C.reset}
+Report bug: ${C.dim}https://github.com/novaai0401-ui/tekivex-ui/issues${C.reset}
 `);
 }
 
