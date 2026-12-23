@@ -135,6 +135,10 @@ export function GridHome() {
           showExport
           exportFileName="orders"
         />
+        <p>
+          <a href={withBase('/csv-to-grid/')}>Try it with your own data</a>: paste a CSV, then share the grid or
+          copy its code.
+        </p>
       </section>
 
       <section aria-labelledby="compare-heading">

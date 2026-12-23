@@ -74,6 +74,17 @@ const docPages = extractEntries(join(ROOT, 'src/pages/docs/docs-registry.ts'), [
 // ─────────────────────────────────────────────────────────────────────────
 const routes = [
   {
+    path: '/csv-to-grid',
+    // The page promises that pasted data stays in the browser.
+    thirdPartyScripts: false,
+    title: 'CSV to React data grid: paste, share, copy the code | TekiVex UI',
+    description:
+      'Paste a CSV or spreadsheet rows and get a sortable, grouped React data grid with totals. Share it as a link or copy the code. Free.',
+    h1: 'Turn a CSV into a React data grid',
+    body:
+      'Paste your rows, pick the grouping and totals, then share a link or copy the code. Free, no sign-up, and your data stays in your browser.',
+  },
+  {
     path: '/about',
     title: 'About TekiVex UI — Open-source React components built for production',
     description:
@@ -223,6 +234,14 @@ function makeHtml(route) {
   let html = baseHtml;
   const url = `${ORIGIN}${route.path}`;
   const metaDescription = clampDescription(route.description);
+
+  if (route.thirdPartyScripts === false) {
+    html = html.replace(/<script\b[^>]*\bsrc="https?:\/\/[^>]*><\/script>/g, '');
+    if (/googlesyndication|googletagmanager|<script\b[^>]*\bsrc="(https?:)?\/\//.test(html)) {
+      console.error(`✗ ${route.path} must not load third-party scripts, but one is left in its HTML`);
+      process.exit(1);
+    }
+  }
 
   // Title
   html = html.replace(
