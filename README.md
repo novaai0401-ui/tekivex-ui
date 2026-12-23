@@ -4,7 +4,7 @@
 
 **The React component library that ships with a threat model.**
 
-WCAG 2.1 AAA target (third-party audit on roadmap, not yet completed) · WAI-ARIA 1.2 · **SecurityCore** (XSS · clickjacking · Trojan Source · CSP · PII · magic-byte MIME · Trusted Types) · **180 components** (+ 4 experimental, opt-in) · Zero runtime dependencies in core
+WCAG 2.1 AAA target (third-party audit on roadmap, not yet completed) · WAI-ARIA 1.2 · **SecurityCore** (XSS · clickjacking · Trojan Source · CSP · PII · magic-byte MIME · Trusted Types) · **183 components** (+ 4 experimental, opt-in) · Zero runtime dependencies in core
 
 📄 **[Security Threat Model](./docs/SECURITY-THREAT-MODEL.md)** — the only mainstream React UI library that publishes one. 17 threats with CWE/OWASP references, each mapped to the source file and tests that implement its control (re-reviewed for v5.0).
 
@@ -82,7 +82,7 @@ Releases are published from CI with npm
 
 **Honest guidance:**
 
-- **Stay within the major** (`"tekivex-ui": "^5.2.0"`): minor and patch releases don't break the stable API. 6.0 requires React 19 — see below.
+- **Stay within the major** (`"tekivex-ui": "^5.3.0"`): minor and patch releases don't break the stable API. 6.0 requires React 19 — see below.
 - **Read [TROUBLESHOOTING.md](./TROUBLESHOOTING.md)** before integrating — covers known Next.js / RSC / SSR / hydration issues
 - **Audit the SBOM** at [`www.tekivex.com/ui/security/sbom.json`](https://www.tekivex.com/ui/security/sbom.json) — lists the peer dependencies and zero runtime deps, checked against `package.json` in CI; each GitHub release adds an SBOM with the tarball's hashes and every file, checkable with `node scripts/verify-sbom.mjs sbom.cdx.json --registry tekivex-ui@<version>`
 - **Verify the package** with `npm view tekivex-ui` before installing if you're concerned about typosquats (the legitimate name is exactly `tekivex-ui`)
@@ -97,6 +97,7 @@ releases.
 
 **What's new in 5.x** (full list in the [CHANGELOG](./CHANGELOG.md)):
 
+- **5.3** — `TkxDataGrid` draws only the rows on screen for grouped and tree data too, so 10,000 grouped rows appear in about 0.1 s instead of 1.4 to 2.1 s (measured in Chromium); new `TkxAudioPlayer` and `TkxMediaRecorder`; `TkxVideoPlayer` rebuilt with playlists, streaming adapters and a mini player; headless `useMediaPlayer` and `useMediaRecorder`. Some accessible names changed; see the CHANGELOG.
 - **5.2** — WebMCP (`tekivex-ui/webmcp`) hardening: app-side authorisation (`setAgentAuthorizer`), permission scopes, read/write/destructive effect classes, signed approval tokens, input size limits, form tools that expose only declared fields, cancellation, interoperability with browsers' native WebMCP (`document.modelContext`), plus audit export, a central policy, tracing and the `TkxAgentToolInspector` developer tool. Some changes are stricter by default; see the CHANGELOG.
 - **5.1** — 6.0's React 19 requirement announced, with a one-time development warning on React 18; the headless form hook is now `useFormFields` (`useFormState` still works, deprecated); every demo page is free of serious and critical axe violations; each GitHub release carries an SBOM checked against the npm tarball.
 - **5.0** — safer agent-runtime defaults (tool input validated against its schema, remote images blocked by default, broader PII redaction, MCP and retrieval results guarded) and an allow-list `sanitizeHref`. See [docs/migrations/v4-to-v5.md](./docs/migrations/v4-to-v5.md).
@@ -159,7 +160,7 @@ hash-chained audit trail. Reference: [docs/WEBMCP.md](./docs/WEBMCP.md).
 | Tamper-evident SHA-256 hash-chained audit trail | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Published threat model | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Full-featured DataGrid — **free** | ✅ | 💰 Pro | Partial | Partial | ❌ |
-| 180 components — **free** | ✅ | ✅ | ✅ | ✅ | 30 |
+| 183 components — **free** | ✅ | ✅ | ✅ | ✅ | 30 |
 | Hooks layer (a11y, theme, i18n) | ✅ | ❌ | ❌ | ✅ | ✅ |
 | i18n — 44 locales incl. RTL | ✅ | ✅ | ✅ | Partial | ❌ |
 | Plugin-extensible CSS engine | ✅ | ❌ | ❌ | ❌ | ❌ |
@@ -266,7 +267,7 @@ TekiVex UI ships **tree-shakeable entry points** — import only what you need.
 every component.
 
 ```ts
-// Core components + theme + engine  (~236 kB gzip whole entry; an app using
+// Core components + theme + engine  (~263 kB gzip whole entry; an app using
 // only TkxButton ships ~11 kB — unused components are tree-shaken)
 import { TkxButton, ThemeProvider, useTheme } from 'tekivex-ui';
 
@@ -289,7 +290,7 @@ import { createAgent, createUseAgentVue } from 'tekivex-ui/agent/runtime';
 
 ## Components
 
-Highlights from the core entry, which exports 151 of the 180 components (the rest are in `tekivex-ui/charts`, `/agent`, `/realtime`, `/quantum` and `/webmcp`). The full list, with the tests and accessibility checks behind each one, is [docs/component-a11y.md](docs/component-a11y.md).
+Highlights from the core entry, which exports 153 of the 183 components (the rest are in `tekivex-ui/charts`, `/agent`, `/realtime`, `/quantum` and `/webmcp`). The full list, with the tests and accessibility checks behind each one, is [docs/component-a11y.md](docs/component-a11y.md).
 
 <details>
 <summary><strong>Layout & Navigation</strong></summary>
@@ -386,7 +387,9 @@ Highlights from the core entry, which exports 151 of the 180 components (the res
 
 | Component | Description |
 |---|---|
-| `TkxVideoPlayer` | Full-featured player — chapters, subtitles, PiP, download |
+| `TkxVideoPlayer` | Full-featured player — chapters, subtitles, playlists, quality menu, PiP, mini player, download |
+| `TkxAudioPlayer` | Audio player — playlists, waveform seeking, chapters, equalizer, sleep timer |
+| `TkxMediaRecorder` | Records the microphone, camera or screen, with preview, pause and download |
 | `TkxCarousel` | Touch/swipe carousel with thumbnails |
 | `TkxClock` | Analog / digital / dual clock |
 | `TkxMasonry` | Responsive masonry grid layout |
@@ -745,11 +748,11 @@ npm run security:audit
 ## Testing
 
 ```
-184 test files · 2,983 tests (December 2026)
-Coverage: 76.90% lines · 66.92% functions · 68.63% branches · 73.97% statements
+192 test files · 3,181 tests (December 2026)
+Coverage: 78.45% lines · 68.89% functions · 70.57% branches · 75.24% statements
 ```
 
-177 of the 184 exported components are rendered by unit tests; [docs/component-a11y.md](docs/component-a11y.md) lists which tests cover each one, and is regenerated in CI. The suite also covers the 7 chart types, the headless hooks (incl. useWebSocket / useSSE / useMediaQuery), the TKX CSS engine, the WCAG engine, the security (Shield) engine, the i18n provider, and the Indian KYC validators (Aadhaar Verhoeff, PAN, Voter ID, DL).
+180 of the 187 exported components are rendered by unit tests; [docs/component-a11y.md](docs/component-a11y.md) lists which tests cover each one, and is regenerated in CI. The suite also covers the 7 chart types, the headless hooks (incl. useWebSocket / useSSE / useMediaQuery), the TKX CSS engine, the WCAG engine, the security (Shield) engine, the i18n provider, and the Indian KYC validators (Aadhaar Verhoeff, PAN, Voter ID, DL).
 
 Coverage thresholds are enforced as a CI ratchet in `vitest.config.ts` — the floor never drops between releases. Path to 90/90/85 is documented in [`docs/test-coverage-roadmap.md`](./docs/test-coverage-roadmap.md).
 
@@ -762,7 +765,7 @@ Full roadmap with version targets, owners, and definition-of-done at
 
 **Next:**
 
-- **5.3** — React 19 features with a React 18 fallback: form `action` support (`useActionState` / `useFormStatus`), `useOptimistic` in the agent and realtime components, and in-place `<title>` / `<meta>`.
+- **5.4** — React 19 features with a React 18 fallback: form `action` support (`useActionState` / `useFormStatus`), `useOptimistic` in the agent and realtime components, and in-place `<title>` / `<meta>`.
 - **6.0** (planned March 2027) — requires React 19: components take `ref` as a prop (codemod provided), React 18 code paths removed. See [docs/migrations/v5-to-v6.md](./docs/migrations/v5-to-v6.md).
 
 [Read the full plan, what we WILL NOT do, and how to propose changes →

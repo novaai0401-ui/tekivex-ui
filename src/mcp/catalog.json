@@ -1,7 +1,7 @@
 {
   "generatedFrom": "src/components/*.tsx via the TypeScript compiler API",
-  "libraryVersion": "5.2.0",
-  "componentCount": 161,
+  "libraryVersion": "5.3.0",
+  "componentCount": 163,
   "components": [
     {
       "name": "TkxAadhaarInput",
@@ -77,6 +77,13 @@
       "name": "TkxAppBar",
       "file": "TkxAppBar",
       "propsType": "TkxAppBarProps",
+      "rscSafe": false,
+      "importPath": "tekivex-ui"
+    },
+    {
+      "name": "TkxAudioPlayer",
+      "file": "TkxAudioPlayer",
+      "propsType": "TkxAudioPlayerProps",
       "rscSafe": false,
       "importPath": "tekivex-ui"
     },
@@ -236,7 +243,7 @@
       "name": "TkxCode",
       "file": "TkxCode",
       "propsType": "TkxCodeProps",
-      "description": "TkxCode — zero-dependency syntax-highlighted code block for docs and\r",
+      "description": "TkxCode — zero-dependency syntax-highlighted code block for docs and",
       "rscSafe": false,
       "importPath": "tekivex-ui"
     },
@@ -615,6 +622,13 @@
       "name": "TkxMasonry",
       "file": "TkxMasonry",
       "propsType": "TkxMasonryProps",
+      "rscSafe": false,
+      "importPath": "tekivex-ui"
+    },
+    {
+      "name": "TkxMediaRecorder",
+      "file": "TkxMediaRecorder",
+      "propsType": "TkxMediaRecorderProps",
       "rscSafe": false,
       "importPath": "tekivex-ui"
     },
@@ -1128,6 +1142,163 @@
     }
   ],
   "types": {
+    "AIRole": {
+      "component": "TkxAIChatBubble",
+      "alias": "AIRole"
+    },
+    "TkxAIChatBubbleProps": {
+      "component": "TkxAIChatBubble",
+      "props": [
+        {
+          "name": "content",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Message text (will be sanitized) or arbitrary ReactNode"
+        },
+        {
+          "name": "role",
+          "type": "AIRole",
+          "required": true,
+          "description": "Who sent this message"
+        },
+        {
+          "name": "avatar",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Optional avatar URL or initials"
+        },
+        {
+          "name": "className",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "confidence",
+          "type": "number | undefined",
+          "required": false,
+          "description": "AI confidence 0–100 — renders a mini confidence bar when provided"
+        },
+        {
+          "name": "copyable",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Show copy-to-clipboard button"
+        },
+        {
+          "name": "name",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Optional display name"
+        },
+        {
+          "name": "streaming",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Animate text in character-by-character (streaming effect)"
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties | undefined",
+          "required": false
+        },
+        {
+          "name": "timestamp",
+          "type": "string | undefined",
+          "required": false,
+          "description": "ISO timestamp string"
+        }
+      ]
+    },
+    "TkxAIConfidenceBarProps": {
+      "component": "TkxAIConfidenceBar",
+      "props": [
+        {
+          "name": "animate",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Animate on mount"
+        },
+        {
+          "name": "className",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Optional label for the metric being shown"
+        },
+        {
+          "name": "showLabel",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Show numeric percentage text"
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg' | undefined",
+          "required": false,
+          "description": "Size of the bar"
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties | undefined",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "number | undefined",
+          "required": false,
+          "description": "0–100 confidence value. Missing / non-finite values render as unknown."
+        }
+      ]
+    },
+    "TkxAIThinkingProps": {
+      "component": "TkxAIThinking",
+      "props": [
+        {
+          "name": "active",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Whether actively thinking (false = done)"
+        },
+        {
+          "name": "className",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Text shown while thinking"
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg' | undefined",
+          "required": false,
+          "description": "Size variant"
+        },
+        {
+          "name": "steps",
+          "type": "string[] | undefined",
+          "required": false,
+          "description": "What steps the AI is working through (optional animated list)"
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties | undefined",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "'dots' | 'pulse' | 'wave' | 'orbit' | undefined",
+          "required": false,
+          "description": "Visual style"
+        }
+      ]
+    },
     "AadhaarChangePayload": {
       "component": "TkxAadhaarInput",
       "props": [
@@ -1193,7 +1364,7 @@
           "name": "mask",
           "type": "boolean | undefined",
           "required": false,
-          "description": "Mask the first 8 digits at rest (when the field is not focused). While\r"
+          "description": "Mask the first 8 digits at rest (when the field is not focused). While"
         },
         {
           "name": "name",
@@ -1446,7 +1617,7 @@
           "name": "subDistrict",
           "type": "string | undefined",
           "required": false,
-          "description": "Sub-district display name (taluka / tehsil / mandal / block / circle —\r"
+          "description": "Sub-district display name (taluka / tehsil / mandal / block / circle —"
         },
         {
           "name": "subDistrictCode",
@@ -1463,7 +1634,7 @@
           "name": "code",
           "type": "string",
           "required": true,
-          "description": "Stable code for this division. ISO 3166-1 alpha-2 for countries\r"
+          "description": "Stable code for this division. ISO 3166-1 alpha-2 for countries"
         },
         {
           "name": "name",
@@ -1514,7 +1685,7 @@
           "name": "subDistrictLabel",
           "type": "((countryCode: string, stateCode: string) => string) | undefined",
           "required": false,
-          "description": "Optional: the regional label for the sub-district level in this\r"
+          "description": "Optional: the regional label for the sub-district level in this"
         }
       ]
     },
@@ -1549,7 +1720,7 @@
           "name": "divisionsSource",
           "type": "DivisionsLoader | undefined",
           "required": false,
-          "description": "Optional admin-divisions data source. When supplied, the component\r"
+          "description": "Optional admin-divisions data source. When supplied, the component"
         },
         {
           "name": "label",
@@ -1608,163 +1779,6 @@
         }
       ]
     },
-    "AIRole": {
-      "component": "TkxAIChatBubble",
-      "alias": "AIRole"
-    },
-    "TkxAIChatBubbleProps": {
-      "component": "TkxAIChatBubble",
-      "props": [
-        {
-          "name": "content",
-          "type": "ReactNode",
-          "required": true,
-          "description": "Message text (will be sanitized) or arbitrary ReactNode"
-        },
-        {
-          "name": "role",
-          "type": "AIRole",
-          "required": true,
-          "description": "Who sent this message"
-        },
-        {
-          "name": "avatar",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Optional avatar URL or initials"
-        },
-        {
-          "name": "className",
-          "type": "string | undefined",
-          "required": false
-        },
-        {
-          "name": "confidence",
-          "type": "number | undefined",
-          "required": false,
-          "description": "AI confidence 0–100 — renders a mini confidence bar when provided"
-        },
-        {
-          "name": "copyable",
-          "type": "boolean | undefined",
-          "required": false,
-          "description": "Show copy-to-clipboard button"
-        },
-        {
-          "name": "name",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Optional display name"
-        },
-        {
-          "name": "streaming",
-          "type": "boolean | undefined",
-          "required": false,
-          "description": "Animate text in character-by-character (streaming effect)"
-        },
-        {
-          "name": "style",
-          "type": "CSSProperties | undefined",
-          "required": false
-        },
-        {
-          "name": "timestamp",
-          "type": "string | undefined",
-          "required": false,
-          "description": "ISO timestamp string"
-        }
-      ]
-    },
-    "TkxAIConfidenceBarProps": {
-      "component": "TkxAIConfidenceBar",
-      "props": [
-        {
-          "name": "animate",
-          "type": "boolean | undefined",
-          "required": false,
-          "description": "Animate on mount"
-        },
-        {
-          "name": "className",
-          "type": "string | undefined",
-          "required": false
-        },
-        {
-          "name": "label",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Optional label for the metric being shown"
-        },
-        {
-          "name": "showLabel",
-          "type": "boolean | undefined",
-          "required": false,
-          "description": "Show numeric percentage text"
-        },
-        {
-          "name": "size",
-          "type": "'sm' | 'md' | 'lg' | undefined",
-          "required": false,
-          "description": "Size of the bar"
-        },
-        {
-          "name": "style",
-          "type": "CSSProperties | undefined",
-          "required": false
-        },
-        {
-          "name": "value",
-          "type": "number | undefined",
-          "required": false,
-          "description": "0–100 confidence value. Missing / non-finite values render as unknown."
-        }
-      ]
-    },
-    "TkxAIThinkingProps": {
-      "component": "TkxAIThinking",
-      "props": [
-        {
-          "name": "active",
-          "type": "boolean | undefined",
-          "required": false,
-          "description": "Whether actively thinking (false = done)"
-        },
-        {
-          "name": "className",
-          "type": "string | undefined",
-          "required": false
-        },
-        {
-          "name": "label",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Text shown while thinking"
-        },
-        {
-          "name": "size",
-          "type": "'sm' | 'md' | 'lg' | undefined",
-          "required": false,
-          "description": "Size variant"
-        },
-        {
-          "name": "steps",
-          "type": "string[] | undefined",
-          "required": false,
-          "description": "What steps the AI is working through (optional animated list)"
-        },
-        {
-          "name": "style",
-          "type": "CSSProperties | undefined",
-          "required": false
-        },
-        {
-          "name": "variant",
-          "type": "'dots' | 'pulse' | 'wave' | 'orbit' | undefined",
-          "required": false,
-          "description": "Visual style"
-        }
-      ]
-    },
     "AlertVariant": {
       "component": "TkxAlert",
       "alias": "AlertVariant"
@@ -1799,7 +1813,7 @@
         },
         {
           "name": "style",
-          "type": "import(\"C:/Users/chand/OneDrive/Desktop/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
+          "type": "import(\"/home/user/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
           "required": false
         },
         {
@@ -1876,7 +1890,7 @@
           "name": "leading",
           "type": "ReactNode",
           "required": false,
-          "description": "Slot rendered at the absolute start of the bar, before the logo. Used\r"
+          "description": "Slot rendered at the absolute start of the bar, before the logo. Used"
         },
         {
           "name": "logo",
@@ -1910,8 +1924,8 @@
         }
       ]
     },
-    "AutocompleteOption": {
-      "component": "TkxAutocomplete",
+    "AudioChapter": {
+      "component": "TkxAudioPlayer",
       "props": [
         {
           "name": "label",
@@ -1919,39 +1933,409 @@
           "required": true
         },
         {
-          "name": "value",
-          "type": "string",
+          "name": "time",
+          "type": "number",
+          "required": true,
+          "description": "Start time in seconds."
+        }
+      ]
+    },
+    "AudioTrack": {
+      "component": "TkxAudioPlayer",
+      "props": [
+        {
+          "name": "src",
+          "type": "MediaSourceInput",
           "required": true
         },
         {
-          "name": "description",
+          "name": "album",
           "type": "string | undefined",
           "required": false
         },
         {
-          "name": "disabled",
-          "type": "boolean | undefined",
+          "name": "artist",
+          "type": "string | undefined",
           "required": false
         },
         {
-          "name": "icon",
-          "type": "ReactNode",
+          "name": "artwork",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Cover image URL."
+        },
+        {
+          "name": "chapters",
+          "type": "AudioChapter[] | undefined",
+          "required": false
+        },
+        {
+          "name": "peaks",
+          "type": "readonly number[] | undefined",
+          "required": false,
+          "description": "Precomputed waveform peaks (any length; resampled to the bar count)."
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
           "required": false
         }
       ]
     },
-    "TkxAutocompleteProps": {
-      "component": "TkxAutocomplete",
+    "AudioRepeatMode": {
+      "component": "TkxAudioPlayer",
+      "alias": "AudioRepeatMode"
+    },
+    "AudioSleepTimer": {
+      "component": "TkxAudioPlayer",
+      "alias": "AudioSleepTimer"
+    },
+    "AudioSlot": {
+      "component": "TkxAudioPlayer",
+      "alias": "AudioSlot"
+    },
+    "AudioPlayerLabels": {
+      "component": "TkxAudioPlayer",
       "props": [
         {
-          "name": "label",
+          "name": "chapters",
           "type": "string",
           "required": true
         },
         {
-          "name": "options",
-          "type": "AutocompleteOption[]",
+          "name": "decibels",
+          "type": "(db: number) => string",
+          "required": true,
+          "description": "Spoken value of an equalizer slider, e.g. \"+3 dB\"."
+        },
+        {
+          "name": "download",
+          "type": "string",
           "required": true
+        },
+        {
+          "name": "equalizer",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "equalizerPreset",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "equalizerReset",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "errors",
+          "type": "Record<MediaPlayerErrorCode, string>",
+          "required": true
+        },
+        {
+          "name": "formatTime",
+          "type": "(seconds: number) => string",
+          "required": true,
+          "description": "Spoken time, e.g. \"1 minute 23 seconds\"."
+        },
+        {
+          "name": "live",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "loading",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "loopClear",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "loopEnd",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "loopStart",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "mute",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "muted",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "next",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "normalSpeed",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "pause",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "play",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "player",
+          "type": "string",
+          "required": true,
+          "description": "Name of the player region when there is no title."
+        },
+        {
+          "name": "playlist",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "repeat",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "repeatModes",
+          "type": "Record<AudioRepeatMode, string>",
+          "required": true
+        },
+        {
+          "name": "retry",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "seek",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "shuffle",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "skipBack",
+          "type": "(seconds: number) => string",
+          "required": true
+        },
+        {
+          "name": "skipForward",
+          "type": "(seconds: number) => string",
+          "required": true
+        },
+        {
+          "name": "sleepEndOfTrack",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "sleepMinutes",
+          "type": "(minutes: number) => string",
+          "required": true
+        },
+        {
+          "name": "sleepOff",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "sleepTimer",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "speed",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "timeOf",
+          "type": "(current: string, duration: string) => string",
+          "required": true,
+          "description": "Seek slider value text, e.g. \"1 minute 23 seconds of 4 minutes\"."
+        },
+        {
+          "name": "track",
+          "type": "(index: number) => string",
+          "required": true,
+          "description": "Name of a playlist item that has no title."
+        },
+        {
+          "name": "unmute",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "volume",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "TkxAudioPlayerHandle": {
+      "component": "TkxAudioPlayer",
+      "props": [
+        {
+          "name": "getAnalyser",
+          "type": "() => AnalyserNode | null",
+          "required": true,
+          "description": "The Web Audio analyser, once the equalizer or visualizer has started; for custom visuals."
+        },
+        {
+          "name": "getAudioElement",
+          "type": "() => HTMLAudioElement | null",
+          "required": true,
+          "description": "The underlying `<audio>` element."
+        },
+        {
+          "name": "getState",
+          "type": "() => MediaPlayerState",
+          "required": true
+        },
+        {
+          "name": "next",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "pause",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "play",
+          "type": "() => Promise<boolean>",
+          "required": true
+        },
+        {
+          "name": "previous",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "seek",
+          "type": "(seconds: number) => void",
+          "required": true
+        },
+        {
+          "name": "seekBy",
+          "type": "(seconds: number) => void",
+          "required": true
+        },
+        {
+          "name": "selectSource",
+          "type": "(index: number) => void",
+          "required": true,
+          "description": "Switch source or quality, keeping time and play state."
+        },
+        {
+          "name": "selectTrack",
+          "type": "(index: number) => void",
+          "required": true,
+          "description": "Go to a playlist item."
+        },
+        {
+          "name": "setEqGains",
+          "type": "(gains: readonly number[]) => void",
+          "required": true
+        },
+        {
+          "name": "setLoopRange",
+          "type": "(range: MediaTimeRange | null) => void",
+          "required": true
+        },
+        {
+          "name": "setMuted",
+          "type": "(muted: boolean) => void",
+          "required": true
+        },
+        {
+          "name": "setPlaybackRate",
+          "type": "(rate: number) => void",
+          "required": true
+        },
+        {
+          "name": "setSleepTimer",
+          "type": "(timer: AudioSleepTimer) => void",
+          "required": true
+        },
+        {
+          "name": "setVolume",
+          "type": "(volume: number) => void",
+          "required": true
+        },
+        {
+          "name": "toggle",
+          "type": "() => void",
+          "required": true
+        }
+      ]
+    },
+    "TkxAudioPlayerProps": {
+      "component": "TkxAudioPlayer",
+      "props": [
+        {
+          "name": "album",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "allowDownload",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "allowLoopRange",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "artist",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "artwork",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "autoAdvance",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Play the next track when one ends. Default true."
+        },
+        {
+          "name": "autoPlay",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "chapters",
+          "type": "AudioChapter[] | undefined",
+          "required": false
         },
         {
           "name": "className",
@@ -1959,28 +2343,201 @@
           "required": false
         },
         {
-          "name": "emptyMessage",
-          "type": "string | undefined",
+          "name": "controlsEnd",
+          "type": "AudioSlot",
           "required": false
         },
         {
-          "name": "filterFn",
-          "type": "((option: AutocompleteOption, input: string) => boolean) | undefined",
+          "name": "controlsStart",
+          "type": "AudioSlot",
           "required": false
         },
         {
-          "name": "freeSolo",
+          "name": "crossOrigin",
+          "type": "'anonymous' | 'use-credentials' | undefined",
+          "required": false
+        },
+        {
+          "name": "defaultEqGains",
+          "type": "readonly number[] | undefined",
+          "required": false
+        },
+        {
+          "name": "defaultPlaybackRate",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "defaultPlaylistIndex",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "defaultRepeat",
+          "type": "AudioRepeatMode | undefined",
+          "required": false
+        },
+        {
+          "name": "defaultShuffle",
           "type": "boolean | undefined",
           "required": false
         },
         {
-          "name": "isLoading",
+          "name": "defaultSourceIndex",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "defaultVolume",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "engines",
+          "type": "readonly MediaEngine[] | undefined",
+          "required": false
+        },
+        {
+          "name": "eqGains",
+          "type": "readonly number[] | undefined",
+          "required": false
+        },
+        {
+          "name": "equalizer",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Show an equalizer. Routes audio through Web Audio: cross-origin files need CORS."
+        },
+        {
+          "name": "equalizerBands",
+          "type": "readonly number[] | undefined",
+          "required": false,
+          "description": "Centre frequencies in Hz. Default 60, 230, 910, 3600 and 14000."
+        },
+        {
+          "name": "equalizerPresets",
+          "type": "Readonly<Record<string, readonly number[]>> | undefined",
+          "required": false,
+          "description": "Named gain sets for the bands. Default presets exist for the default bands."
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean | Partial<MediaKeyMap> | undefined",
+          "required": false
+        },
+        {
+          "name": "labels",
+          "type": "Partial<AudioPlayerLabels> | undefined",
+          "required": false
+        },
+        {
+          "name": "layout",
+          "type": "'full' | 'compact' | undefined",
+          "required": false,
+          "description": "`full` (default) or `compact`, a single row."
+        },
+        {
+          "name": "mediaSession",
+          "type": "false | MediaSessionInfo | undefined",
+          "required": false,
+          "description": "OS media controls. Default: built from the title, artist, album and artwork. `false` leaves them alone."
+        },
+        {
+          "name": "muted",
           "type": "boolean | undefined",
           "required": false
         },
         {
-          "name": "placeholder",
-          "type": "string | undefined",
+          "name": "onSleep",
+          "type": "(() => void) | undefined",
+          "required": false,
+          "description": "Called when the sleep timer pauses playback."
+        },
+        {
+          "name": "peaks",
+          "type": "readonly number[] | undefined",
+          "required": false
+        },
+        {
+          "name": "playbackRate",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "playbackRates",
+          "type": "readonly number[] | undefined",
+          "required": false
+        },
+        {
+          "name": "playlist",
+          "type": "AudioTrack[] | undefined",
+          "required": false
+        },
+        {
+          "name": "playlistIndex",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "preload",
+          "type": "'none' | 'metadata' | 'auto' | undefined",
+          "required": false
+        },
+        {
+          "name": "repeat",
+          "type": "AudioRepeatMode | undefined",
+          "required": false
+        },
+        {
+          "name": "showChapters",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "List the chapters below the player (full layout). Default true when there are chapters."
+        },
+        {
+          "name": "showPlaylist",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Show the track list. Default: in the full layout when there is more than one track."
+        },
+        {
+          "name": "shuffle",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "skipBackStep",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Seconds for the skip-back button. Default 15."
+        },
+        {
+          "name": "skipForwardStep",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Seconds for the skip-forward button. Default 30."
+        },
+        {
+          "name": "sleepTimer",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Show the sleep-timer menu."
+        },
+        {
+          "name": "sleepTimerOptions",
+          "type": "readonly number[] | undefined",
+          "required": false,
+          "description": "Minutes offered. Default 5, 15, 30, 45 and 60."
+        },
+        {
+          "name": "src",
+          "type": "MediaSourceInput | undefined",
+          "required": false,
+          "description": "One URL, one source, or alternatives. Ignored when `playlist` is set."
+        },
+        {
+          "name": "startTime",
+          "type": "number | undefined",
           "required": false
         },
         {
@@ -1989,8 +2546,42 @@
           "required": false
         },
         {
-          "name": "value",
+          "name": "title",
           "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "visualizer",
+          "type": "boolean | 'wave' | 'bars' | undefined",
+          "required": false,
+          "description": "A live spectrum (`bars`) or oscilloscope (`wave`). Uses Web Audio like the equalizer. Off with reduced motion."
+        },
+        {
+          "name": "volume",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "waveform",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Draw a waveform as the seek bar. With no `peaks`, the file is downloaded and decoded (needs CORS). Default: on when `peaks` are given."
+        },
+        {
+          "name": "waveformBars",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Number of waveform bars. Default 120."
+        },
+        {
+          "name": "waveformHeight",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Pixels. Default 56."
+        },
+        {
+          "name": "width",
+          "type": "string | number | undefined",
           "required": false
         }
       ]
@@ -2174,13 +2765,13 @@
           "name": "redactPII",
           "type": "boolean | undefined",
           "required": false,
-          "description": "Additionally redact PII (email, cards, SSN, phone, API keys) from string\r"
+          "description": "Additionally redact PII (email, cards, SSN, phone, API keys) from string"
         },
         {
           "name": "sanitize",
           "type": "boolean | undefined",
           "required": false,
-          "description": "Run string values through the security kernel (sanitizeUnicode →\r"
+          "description": "Run string values through the security kernel (sanitizeUnicode →"
         },
         {
           "name": "style",
@@ -2198,6 +2789,91 @@
           "type": "boolean | undefined",
           "required": false,
           "description": "Validate a field when it loses focus, not only on submit. Default `true`."
+        }
+      ]
+    },
+    "AutocompleteOption": {
+      "component": "TkxAutocomplete",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false
+        }
+      ]
+    },
+    "TkxAutocompleteProps": {
+      "component": "TkxAutocomplete",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "options",
+          "type": "AutocompleteOption[]",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "emptyMessage",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "filterFn",
+          "type": "((option: AutocompleteOption, input: string) => boolean) | undefined",
+          "required": false
+        },
+        {
+          "name": "freeSolo",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "isLoading",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties | undefined",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string | undefined",
+          "required": false
         }
       ]
     },
@@ -2463,7 +3139,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -2612,7 +3288,7 @@
         },
         {
           "name": "decoding",
-          "type": "'async' | 'auto' | 'sync' | undefined",
+          "type": "'auto' | 'async' | 'sync' | undefined",
           "required": false
         },
         {
@@ -2682,7 +3358,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -3152,7 +3828,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -3351,7 +4027,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -3900,7 +4576,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -4139,7 +4815,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -4627,7 +5303,7 @@
         },
         {
           "name": "style",
-          "type": "import(\"C:/Users/chand/OneDrive/Desktop/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
+          "type": "import(\"/home/user/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
           "required": false,
           "description": "Optional inline style applied to the host <div>."
         },
@@ -4921,7 +5597,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -5120,7 +5796,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -5557,7 +6233,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -5751,7 +6427,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -5900,13 +6576,13 @@
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "description": "Card title. Rendered inside `titleAs` (an `<h3>` by default).\r"
+          "description": "Card title. Rendered inside `titleAs` (an `<h3>` by default)."
         },
         {
           "name": "titleAs",
           "type": "'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'span' | undefined",
           "required": false,
-          "description": "Element used to wrap `title`. Defaults to `'h3'`. Use a non-heading value\r"
+          "description": "Element used to wrap `title`. Defaults to `'h3'`. Use a non-heading value"
         },
         {
           "name": "translate",
@@ -6468,7 +7144,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -6732,7 +7408,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -6832,7 +7508,7 @@
           "name": "onChange",
           "type": "((checked: boolean, event: React.ChangeEvent<HTMLInputElement>) => void) | undefined",
           "required": false,
-          "description": "Fired when the checked state changes. The new checked state comes first\r"
+          "description": "Fired when the checked state changes. The new checked state comes first"
         },
         {
           "name": "part",
@@ -6993,6 +7669,12 @@
           "name": "vocab",
           "type": "string | undefined",
           "required": false
+        },
+        {
+          "name": "webkitdirectory",
+          "type": "string | boolean | undefined",
+          "required": false,
+          "description": "Non-standard, supported by Chrome and Safari: lets the user pick a"
         },
         {
           "name": "width",
@@ -8518,7 +9200,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -8717,7 +9399,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -8931,7 +9613,7 @@
           "name": "aggregate",
           "type": "'max' | 'min' | 'sum' | 'avg' | 'count' | ((rows: T[]) => string | number) | undefined",
           "required": false,
-          "description": "Aggregation rendered in the group header row when `groupBy` is set on\r"
+          "description": "Aggregation rendered in the group header row when `groupBy` is set on"
         },
         {
           "name": "align",
@@ -8942,13 +9624,13 @@
           "name": "editable",
           "type": "boolean | ((row: T) => boolean) | undefined",
           "required": false,
-          "description": "Enable cell-level editing on this column. Pass a predicate to allow\r"
+          "description": "Enable cell-level editing on this column. Pass a predicate to allow"
         },
         {
           "name": "editor",
           "type": "'number' | 'text' | 'select' | ((args: CellEditorRenderArgs<T>) => ReactNode) | undefined",
           "required": false,
-          "description": "Editor variant. Defaults to `'text'`. `'number'` renders an\r"
+          "description": "Editor variant. Defaults to `'text'`. `'number'` renders an"
         },
         {
           "name": "editorOptions",
@@ -8989,13 +9671,13 @@
           "name": "tree",
           "type": "boolean | undefined",
           "required": false,
-          "description": "When `childRowsKey` is set on the grid, mark exactly one column with\r"
+          "description": "When `childRowsKey` is set on the grid, mark exactly one column with"
         },
         {
           "name": "validateCell",
           "type": "((value: any, row: T) => string | null) | undefined",
           "required": false,
-          "description": "Validate a candidate value on commit. Return an error message string\r"
+          "description": "Validate a candidate value on commit. Return an error message string"
         },
         {
           "name": "width",
@@ -9031,7 +9713,7 @@
           "name": "childRowsKey",
           "type": "string | undefined",
           "required": false,
-          "description": "Enable tree-data / hierarchical rows. Pass the name of the field on\r"
+          "description": "Enable tree-data / hierarchical rows. Pass the name of the field on"
         },
         {
           "name": "compact",
@@ -9040,15 +9722,15 @@
         },
         {
           "name": "defaultExpandedGroups",
-          "type": "string[] | 'none' | 'all' | undefined",
+          "type": "string[] | 'all' | 'none' | undefined",
           "required": false,
-          "description": "Which groups start expanded. `'all'` (default) opens everything,\r"
+          "description": "Which groups start expanded. `'all'` (default) opens everything,"
         },
         {
           "name": "defaultExpandedRows",
-          "type": "'none' | 'all' | (string | number)[] | undefined",
+          "type": "'all' | 'none' | (string | number)[] | undefined",
           "required": false,
-          "description": "Which rows start expanded. `'all'` recursively expands every parent,\r"
+          "description": "Which rows start expanded. `'all'` recursively expands every parent,"
         },
         {
           "name": "emptyMessage",
@@ -9071,7 +9753,7 @@
           "name": "groupBy",
           "type": "string | string[] | undefined",
           "required": false,
-          "description": "Column key (or ordered list of column keys) to group rows by. Group\r"
+          "description": "Column key (or ordered list of column keys) to group rows by. Group"
         },
         {
           "name": "hasMore",
@@ -9111,7 +9793,7 @@
           "name": "onCellEdit",
           "type": "((params: { rowId: string | number; columnKey: string; newValue: any; oldValue: any; row: T; }) => void | Promise<void>) | undefined",
           "required": false,
-          "description": "Fired when a cell edit commits (after passing `validateCell`). May\r"
+          "description": "Fired when a cell edit commits (after passing `validateCell`). May"
         },
         {
           "name": "onCellEditCancel",
@@ -9135,7 +9817,7 @@
           "name": "onGroupToggle",
           "type": "((groupKey: string, expanded: boolean) => void) | undefined",
           "required": false,
-          "description": "Fired when a group header is toggled. `groupKey` is the group's path\r"
+          "description": "Fired when a group header is toggled. `groupKey` is the group's path"
         },
         {
           "name": "onLoadMore",
@@ -9447,7 +10129,7 @@
           "name": "column",
           "type": "number | TkxDescriptionsColumnMap | undefined",
           "required": false,
-          "description": "Number of columns per row, or a responsive map keyed by breakpoint\r"
+          "description": "Number of columns per row, or a responsive map keyed by breakpoint"
         },
         {
           "name": "contentStyle",
@@ -9743,7 +10425,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -9937,7 +10619,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -10144,7 +10826,7 @@
           "name": "ariaLabel",
           "type": "string | undefined",
           "required": false,
-          "description": "Accessible name for the dialog when no `title` is rendered. Falls back to\r"
+          "description": "Accessible name for the dialog when no `title` is rendered. Falls back to"
         },
         {
           "name": "closeOnEsc",
@@ -10383,9 +11065,9 @@
         },
         {
           "name": "children",
-          "type": "ReactElement<TkxFieldChildProps, string | import(\"C:/Users/chand/OneDrive/Desktop/tekivex-ui/node_modules/@types/react/index\").JSXElementConstructor<any>> | ((field: TkxFieldChildProps) => ReactNode) | undefined",
+          "type": "ReactElement<TkxFieldChildProps, string | import(\"/home/user/tekivex-ui/node_modules/@types/react/index\").JSXElementConstructor<any>> | ((field: TkxFieldChildProps) => ReactNode) | undefined",
           "required": false,
-          "description": "The control. A single element gets the field props injected via\r"
+          "description": "The control. A single element gets the field props injected via"
         },
         {
           "name": "className",
@@ -10719,13 +11401,13 @@
           "name": "language",
           "type": "string | undefined",
           "required": false,
-          "description": "BCP 47 language code (e.g. \"en\", \"hi\", \"ta\", \"zh-CN\"). Resolved to its\r"
+          "description": "BCP 47 language code (e.g. \"en\", \"hi\", \"ta\", \"zh-CN\"). Resolved to its"
         },
         {
           "name": "preconnect",
           "type": "boolean | undefined",
           "required": false,
-          "description": "If true, also injects a preconnect to fonts.googleapis.com and\r"
+          "description": "If true, also injects a preconnect to fonts.googleapis.com and"
         },
         {
           "name": "scripts",
@@ -10793,7 +11475,7 @@
           "name": "form",
           "type": "FormInstance<T> | undefined",
           "required": false,
-          "description": "An external FormInstance created via useTkxForm().\r"
+          "description": "An external FormInstance created via useTkxForm()."
         },
         {
           "name": "initialValues",
@@ -10817,7 +11499,7 @@
       "props": [
         {
           "name": "children",
-          "type": "ReactElement<unknown, string | import(\"C:/Users/chand/OneDrive/Desktop/tekivex-ui/node_modules/@types/react/index\").JSXElementConstructor<any>>",
+          "type": "ReactElement<unknown, string | import(\"/home/user/tekivex-ui/node_modules/@types/react/index\").JSXElementConstructor<any>>",
           "required": true
         },
         {
@@ -11294,7 +11976,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -11510,7 +12192,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -11785,7 +12467,7 @@
           "name": "onTaskChange",
           "type": "((id: string, next: { start: string; end: string; }, task: GanttTask) => void) | undefined",
           "required": false,
-          "description": "Fires when a task is rescheduled via keyboard ←/→.\r"
+          "description": "Fires when a task is rescheduled via keyboard ←/→."
         },
         {
           "name": "rowHeight",
@@ -12076,7 +12758,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -12275,7 +12957,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -12766,7 +13448,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -12996,7 +13678,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -13453,7 +14135,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -13712,7 +14394,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -13966,7 +14648,7 @@
           "name": "unicodeSafe",
           "type": "boolean | undefined",
           "required": false,
-          "description": "Strip zero-width and bidi-override Unicode characters on input. Blocks\r"
+          "description": "Strip zero-width and bidi-override Unicode characters on input. Blocks"
         },
         {
           "name": "unselectable",
@@ -13982,6 +14664,12 @@
           "name": "vocab",
           "type": "string | undefined",
           "required": false
+        },
+        {
+          "name": "webkitdirectory",
+          "type": "string | boolean | undefined",
+          "required": false,
+          "description": "Non-standard, supported by Chrome and Safari: lets the user pick a"
         },
         {
           "name": "width",
@@ -14400,7 +15088,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -14634,7 +15322,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -15076,7 +15764,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -15335,7 +16023,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -15581,6 +16269,12 @@
           "required": false
         },
         {
+          "name": "webkitdirectory",
+          "type": "string | boolean | undefined",
+          "required": false,
+          "description": "Non-standard, supported by Chrome and Safari: lets the user pick a"
+        },
+        {
           "name": "width",
           "type": "string | number | undefined",
           "required": false
@@ -15650,7 +16344,7 @@
           "name": "ariaLabel",
           "type": "string | undefined",
           "required": false,
-          "description": "Accessible name used when no visible `label` is supplied. role=\"spinbutton\"\r"
+          "description": "Accessible name used when no visible `label` is supplied. role=\"spinbutton\""
         },
         {
           "name": "clampOnBlur",
@@ -16014,7 +16708,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -16215,7 +16909,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -16645,7 +17339,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -16856,7 +17550,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -17303,7 +17997,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -17510,7 +18204,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -17951,7 +18645,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -18152,7 +18846,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -18587,7 +19281,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -18788,7 +19482,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -19235,7 +19929,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -19441,7 +20135,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -19696,7 +20390,7 @@
           "name": "ariaLabel",
           "type": "string | undefined",
           "required": false,
-          "description": "Accessible name for the progressbar. Defaults to `label` when it is a\r"
+          "description": "Accessible name for the progressbar. Defaults to `label` when it is a"
         },
         {
           "name": "className",
@@ -20064,7 +20758,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -21128,7 +21822,7 @@
         },
         {
           "name": "style",
-          "type": "import(\"C:/Users/chand/OneDrive/Desktop/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
+          "type": "import(\"/home/user/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
           "required": false
         },
         {
@@ -21173,7 +21867,7 @@
         },
         {
           "name": "textAnchor",
-          "type": "'inherit' | 'middle' | 'end' | 'start' | undefined",
+          "type": "'end' | 'start' | 'inherit' | 'middle' | undefined",
           "required": false
         },
         {
@@ -21711,7 +22405,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -21865,7 +22559,7 @@
         },
         {
           "name": "decoding",
-          "type": "'async' | 'auto' | 'sync' | undefined",
+          "type": "'auto' | 'async' | 'sync' | undefined",
           "required": false
         },
         {
@@ -21940,7 +22634,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -22042,7 +22736,7 @@
         },
         {
           "name": "radius",
-          "type": "'sm' | 'md' | 'lg' | 'none' | 'full' | undefined",
+          "type": "'sm' | 'md' | 'lg' | 'full' | 'none' | undefined",
           "required": false
         },
         {
@@ -22935,7 +23629,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -23130,7 +23824,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -23547,7 +24241,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -23748,7 +24442,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -24165,7 +24859,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -24378,7 +25072,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -24813,7 +25507,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -25002,7 +25696,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -25419,7 +26113,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -25608,7 +26302,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -26030,7 +26724,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -26225,7 +26919,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -26262,7 +26956,7 @@
         },
         {
           "name": "justify",
-          "type": "'center' | 'end' | 'start' | 'space-between' | 'space-around' | 'space-evenly' | undefined",
+          "type": "'end' | 'start' | 'center' | 'space-between' | 'space-around' | 'space-evenly' | undefined",
           "required": false
         },
         {
@@ -26648,7 +27342,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -26842,7 +27536,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -27573,6 +28267,399 @@
         }
       ]
     },
+    "MediaRecorderLabels": {
+      "component": "TkxMediaRecorder",
+      "props": [
+        {
+          "name": "allow",
+          "type": "Record<RecorderSource, string>",
+          "required": true,
+          "description": "The button that asks for access, per source."
+        },
+        {
+          "name": "camera",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "cancel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "countdown",
+          "type": "(seconds: number) => string",
+          "required": true
+        },
+        {
+          "name": "defaultDevice",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "device",
+          "type": "(kind: 'audioinput' | 'videoinput', index: number) => string",
+          "required": true,
+          "description": "Name for a device the browser has not labelled yet."
+        },
+        {
+          "name": "discard",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "download",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "errors",
+          "type": "Record<RecorderErrorCode, string>",
+          "required": true
+        },
+        {
+          "name": "hint",
+          "type": "Record<RecorderSource, string>",
+          "required": true,
+          "description": "Hint shown before access is granted."
+        },
+        {
+          "name": "level",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "livePreview",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "microphone",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "pause",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "record",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "recordAgain",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "recorder",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "recordingPreview",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "requesting",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "resume",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "retry",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "sources",
+          "type": "Record<RecorderSource, string>",
+          "required": true
+        },
+        {
+          "name": "statusText",
+          "type": "Record<RecorderStatus, string>",
+          "required": true
+        },
+        {
+          "name": "stop",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "stopped",
+          "type": "(duration: string) => string",
+          "required": true
+        },
+        {
+          "name": "timeLimit",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "timeOf",
+          "type": "(elapsed: string, limit: string) => string",
+          "required": true,
+          "description": "Visible \"time / limit\" is spoken with these."
+        },
+        {
+          "name": "turnOff",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "TkxMediaRecorderHandle": {
+      "component": "TkxMediaRecorder",
+      "props": [
+        {
+          "name": "discard",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "getAnalyser",
+          "type": "() => AnalyserNode | null",
+          "required": true
+        },
+        {
+          "name": "getRecording",
+          "type": "() => Recording | null",
+          "required": true
+        },
+        {
+          "name": "getStream",
+          "type": "() => MediaStream | null",
+          "required": true
+        },
+        {
+          "name": "pause",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "requestAccess",
+          "type": "() => Promise<boolean>",
+          "required": true
+        },
+        {
+          "name": "reset",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "resume",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "() => Promise<boolean>",
+          "required": true
+        },
+        {
+          "name": "stop",
+          "type": "() => void",
+          "required": true
+        }
+      ]
+    },
+    "TkxMediaRecorderProps": {
+      "component": "TkxMediaRecorder",
+      "props": [
+        {
+          "name": "allowDownload",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Offer a download link. Default true."
+        },
+        {
+          "name": "allowPause",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Allow pausing. Default true."
+        },
+        {
+          "name": "audio",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Record the microphone too, for camera and screen. Default true."
+        },
+        {
+          "name": "audioBitsPerSecond",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "audioConstraints",
+          "type": "MediaTrackConstraints | undefined",
+          "required": false
+        },
+        {
+          "name": "audioDeviceId",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "controlsEnd",
+          "type": "RecorderSlot",
+          "required": false,
+          "description": "Extra controls after the built-in ones. A function gets the recorder state and actions."
+        },
+        {
+          "name": "countdown",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Seconds of countdown before recording. Default 0."
+        },
+        {
+          "name": "defaultAudioDeviceId",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "defaultSource",
+          "type": "RecorderSource | undefined",
+          "required": false
+        },
+        {
+          "name": "defaultVideoDeviceId",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "devicePicker",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Show microphone and camera pickers. Default true."
+        },
+        {
+          "name": "fileName",
+          "type": "string | ((recording: Recording) => string) | undefined",
+          "required": false,
+          "description": "Download name, without or with extension. Default `recording-<date>-<time>`."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<MediaRecorderLabels> | undefined",
+          "required": false
+        },
+        {
+          "name": "levelMeter",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Show the input level. Default true."
+        },
+        {
+          "name": "livePreview",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Show the camera or screen while recording. Default true."
+        },
+        {
+          "name": "maxDuration",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Stop after this many seconds. Shows the time left."
+        },
+        {
+          "name": "mimeType",
+          "type": "string | string[] | undefined",
+          "required": false,
+          "description": "Preferred types, in order; the first the browser supports is used."
+        },
+        {
+          "name": "mirror",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Mirror the live camera preview (not the recording). Default true for the camera."
+        },
+        {
+          "name": "preview",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Play the recording back once stopped. Default true."
+        },
+        {
+          "name": "releaseOnStop",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Turn devices off when recording stops. Default true."
+        },
+        {
+          "name": "source",
+          "type": "RecorderSource | undefined",
+          "required": false,
+          "description": "What to record. Controlled with `onSourceChange`."
+        },
+        {
+          "name": "sources",
+          "type": "RecorderSource[] | undefined",
+          "required": false,
+          "description": "Sources the person can switch between. A switcher shows when there is more than one."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties | undefined",
+          "required": false
+        },
+        {
+          "name": "systemAudio",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "For the screen: ask to share tab or system sound. Default true."
+        },
+        {
+          "name": "timeslice",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Deliver data every this many ms through `onDataAvailable`."
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Region name. Default `labels.recorder`."
+        },
+        {
+          "name": "videoBitsPerSecond",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "videoConstraints",
+          "type": "MediaTrackConstraints | undefined",
+          "required": false
+        },
+        {
+          "name": "videoDeviceId",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "width",
+          "type": "import(\"/home/user/tekivex-ui/node_modules/csstype/index\").Property.Width<string | number> | undefined",
+          "required": false
+        }
+      ]
+    },
     "MentionOption": {
       "component": "TkxMentions",
       "props": [
@@ -28045,13 +29132,13 @@
           "name": "onTypingStart",
           "type": "(() => void) | undefined",
           "required": false,
-          "description": "Called when the local user starts typing in the composer. Note: the\r"
+          "description": "Called when the local user starts typing in the composer. Note: the"
         },
         {
           "name": "onTypingStop",
           "type": "(() => void) | undefined",
           "required": false,
-          "description": "Called when the local user has been idle for 3+ seconds since the\r"
+          "description": "Called when the local user has been idle for 3+ seconds since the"
         },
         {
           "name": "placeholder",
@@ -28072,7 +29159,7 @@
           "name": "typingUserIds",
           "type": "string[] | undefined",
           "required": false,
-          "description": "Sender IDs currently typing. The component renders a typing indicator\r"
+          "description": "Sender IDs currently typing. The component renders a typing indicator"
         }
       ]
     },
@@ -28223,6 +29310,87 @@
         }
       ]
     },
+    "TkxOTPProps": {
+      "component": "TkxOTP",
+      "props": [
+        {
+          "name": "autoFocus",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "errorMessage",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "isDisabled",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "isInvalid",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "length",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "mask",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "separator",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "separatorPosition",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg' | undefined",
+          "required": false
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties | undefined",
+          "required": false
+        },
+        {
+          "name": "type",
+          "type": "'number' | 'alphanumeric' | 'alpha' | undefined",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "webOTP",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Enable WebOTP API auto-fill on Android Chrome / Edge. The browser"
+        }
+      ]
+    },
     "OrgNode": {
       "component": "TkxOrgChart",
       "props": [
@@ -28366,87 +29534,6 @@
           "name": "style",
           "type": "CSSProperties | undefined",
           "required": false
-        }
-      ]
-    },
-    "TkxOTPProps": {
-      "component": "TkxOTP",
-      "props": [
-        {
-          "name": "autoFocus",
-          "type": "boolean | undefined",
-          "required": false
-        },
-        {
-          "name": "className",
-          "type": "string | undefined",
-          "required": false
-        },
-        {
-          "name": "errorMessage",
-          "type": "string | undefined",
-          "required": false
-        },
-        {
-          "name": "hint",
-          "type": "string | undefined",
-          "required": false
-        },
-        {
-          "name": "isDisabled",
-          "type": "boolean | undefined",
-          "required": false
-        },
-        {
-          "name": "isInvalid",
-          "type": "boolean | undefined",
-          "required": false
-        },
-        {
-          "name": "length",
-          "type": "number | undefined",
-          "required": false
-        },
-        {
-          "name": "mask",
-          "type": "boolean | undefined",
-          "required": false
-        },
-        {
-          "name": "separator",
-          "type": "ReactNode",
-          "required": false
-        },
-        {
-          "name": "separatorPosition",
-          "type": "number | undefined",
-          "required": false
-        },
-        {
-          "name": "size",
-          "type": "'sm' | 'md' | 'lg' | undefined",
-          "required": false
-        },
-        {
-          "name": "style",
-          "type": "CSSProperties | undefined",
-          "required": false
-        },
-        {
-          "name": "type",
-          "type": "'number' | 'alphanumeric' | 'alpha' | undefined",
-          "required": false
-        },
-        {
-          "name": "value",
-          "type": "string | undefined",
-          "required": false
-        },
-        {
-          "name": "webOTP",
-          "type": "boolean | undefined",
-          "required": false,
-          "description": "Enable WebOTP API auto-fill on Android Chrome / Edge. The browser\r"
         }
       ]
     },
@@ -28796,7 +29883,7 @@
           "name": "forbiddenTokens",
           "type": "string[] | undefined",
           "required": false,
-          "description": "Additional forbidden substrings appended to the default deny list\r"
+          "description": "Additional forbidden substrings appended to the default deny list"
         },
         {
           "name": "height",
@@ -28812,7 +29899,7 @@
           "name": "strictMode",
           "type": "boolean | undefined",
           "required": false,
-          "description": "When true, reject code containing high-risk tokens (fetch, XMLHttpRequest,\r"
+          "description": "When true, reject code containing high-risk tokens (fetch, XMLHttpRequest,"
         }
       ]
     },
@@ -29113,7 +30200,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -29307,7 +30394,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -30036,6 +31123,107 @@
         }
       ]
     },
+    "TkxSEOProps": {
+      "component": "TkxSEO",
+      "props": [
+        {
+          "name": "articleAuthor",
+          "type": "string | undefined",
+          "required": false,
+          "description": "article:author — author name or profile URL."
+        },
+        {
+          "name": "articleModifiedTime",
+          "type": "string | undefined",
+          "required": false,
+          "description": "article:modified_time — ISO 8601 timestamp."
+        },
+        {
+          "name": "articlePublishedTime",
+          "type": "string | undefined",
+          "required": false,
+          "description": "article:published_time — ISO 8601 timestamp."
+        },
+        {
+          "name": "articleSection",
+          "type": "string | undefined",
+          "required": false,
+          "description": "article:section — the high-level section (e.g. \"Engineering\")."
+        },
+        {
+          "name": "articleTags",
+          "type": "string[] | undefined",
+          "required": false,
+          "description": "article:tag — one tag meta is emitted per entry."
+        },
+        {
+          "name": "canonical",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Canonical URL."
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Meta description (used for description, og:description, twitter:description)."
+        },
+        {
+          "name": "image",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Open Graph image URL (1200×630 recommended)."
+        },
+        {
+          "name": "keywords",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Comma-separated keyword list."
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Locale for og:locale (e.g. \"en_US\")."
+        },
+        {
+          "name": "ogType",
+          "type": "'article' | 'website' | 'product' | 'profile' | undefined",
+          "required": false,
+          "description": "og:type — defaults to \"website\"."
+        },
+        {
+          "name": "robots",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Robots directive override. Defaults to index, follow."
+        },
+        {
+          "name": "schema",
+          "type": "object | object[] | undefined",
+          "required": false,
+          "description": "Optional JSON-LD schema. Pass a single object or an array."
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Page title — sets document.title and og:title."
+        },
+        {
+          "name": "twitterCreator",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Twitter creator handle."
+        },
+        {
+          "name": "twitterSite",
+          "type": "string | undefined",
+          "required": false,
+          "description": "Twitter handle (e.g. \"@007krcs\")."
+        }
+      ]
+    },
     "SecurityEventsState": {
       "component": "TkxSecurityDashboard",
       "props": [
@@ -30166,114 +31354,13 @@
         },
         {
           "name": "style",
-          "type": "import(\"C:/Users/chand/OneDrive/Desktop/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
+          "type": "import(\"/home/user/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
           "required": false
         },
         {
           "name": "value",
           "type": "string | undefined",
           "required": false
-        }
-      ]
-    },
-    "TkxSEOProps": {
-      "component": "TkxSEO",
-      "props": [
-        {
-          "name": "articleAuthor",
-          "type": "string | undefined",
-          "required": false,
-          "description": "article:author — author name or profile URL."
-        },
-        {
-          "name": "articleModifiedTime",
-          "type": "string | undefined",
-          "required": false,
-          "description": "article:modified_time — ISO 8601 timestamp."
-        },
-        {
-          "name": "articlePublishedTime",
-          "type": "string | undefined",
-          "required": false,
-          "description": "article:published_time — ISO 8601 timestamp."
-        },
-        {
-          "name": "articleSection",
-          "type": "string | undefined",
-          "required": false,
-          "description": "article:section — the high-level section (e.g. \"Engineering\")."
-        },
-        {
-          "name": "articleTags",
-          "type": "string[] | undefined",
-          "required": false,
-          "description": "article:tag — one tag meta is emitted per entry."
-        },
-        {
-          "name": "canonical",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Canonical URL."
-        },
-        {
-          "name": "description",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Meta description (used for description, og:description, twitter:description)."
-        },
-        {
-          "name": "image",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Open Graph image URL (1200×630 recommended)."
-        },
-        {
-          "name": "keywords",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Comma-separated keyword list."
-        },
-        {
-          "name": "locale",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Locale for og:locale (e.g. \"en_US\")."
-        },
-        {
-          "name": "ogType",
-          "type": "'article' | 'website' | 'product' | 'profile' | undefined",
-          "required": false,
-          "description": "og:type — defaults to \"website\"."
-        },
-        {
-          "name": "robots",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Robots directive override. Defaults to index, follow."
-        },
-        {
-          "name": "schema",
-          "type": "object | object[] | undefined",
-          "required": false,
-          "description": "Optional JSON-LD schema. Pass a single object or an array."
-        },
-        {
-          "name": "title",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Page title — sets document.title and og:title."
-        },
-        {
-          "name": "twitterCreator",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Twitter creator handle."
-        },
-        {
-          "name": "twitterSite",
-          "type": "string | undefined",
-          "required": false,
-          "description": "Twitter handle (e.g. \"@007krcs\")."
         }
       ]
     },
@@ -30840,7 +31927,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -31039,7 +32126,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -31933,7 +33020,7 @@
         },
         {
           "name": "style",
-          "type": "import(\"C:/Users/chand/OneDrive/Desktop/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
+          "type": "import(\"/home/user/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
           "required": false
         },
         {
@@ -31968,14 +33055,14 @@
         },
         {
           "name": "style",
-          "type": "import(\"C:/Users/chand/OneDrive/Desktop/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
+          "type": "import(\"/home/user/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
           "required": false
         },
         {
           "name": "tabCount",
           "type": "number | undefined",
           "required": false,
-          "description": "Optional override for the number of tabs. Normally NOT needed — the\r"
+          "description": "Optional override for the number of tabs. Normally NOT needed — the"
         }
       ]
     },
@@ -32229,7 +33316,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -32418,7 +33505,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -32610,7 +33697,7 @@
         },
         {
           "name": "style",
-          "type": "import(\"C:/Users/chand/OneDrive/Desktop/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
+          "type": "import(\"/home/user/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
           "required": false
         }
       ]
@@ -32635,7 +33722,7 @@
         },
         {
           "name": "style",
-          "type": "import(\"C:/Users/chand/OneDrive/Desktop/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
+          "type": "import(\"/home/user/tekivex-ui/node_modules/@types/react/index\").CSSProperties | undefined",
           "required": false
         }
       ]
@@ -32897,7 +33984,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -33101,7 +34188,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -33598,7 +34685,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -33833,7 +34920,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -34050,7 +35137,7 @@
           "name": "unicodeSafe",
           "type": "boolean | undefined",
           "required": false,
-          "description": "Strip zero-width and bidi-override Unicode on input (homograph /\r"
+          "description": "Strip zero-width and bidi-override Unicode on input (homograph /"
         },
         {
           "name": "unselectable",
@@ -34278,7 +35365,7 @@
           "name": "isolated",
           "type": "boolean | undefined",
           "required": false,
-          "description": "Use a private store scoped to this provider instead of the shared global\r"
+          "description": "Use a private store scoped to this provider instead of the shared global"
         },
         {
           "name": "position",
@@ -34357,7 +35444,7 @@
         },
         {
           "name": "type",
-          "type": "'button' | 'separator' | 'toggle' | undefined",
+          "type": "'toggle' | 'button' | 'separator' | undefined",
           "required": false
         }
       ]
@@ -34411,7 +35498,7 @@
       "props": [
         {
           "name": "children",
-          "type": "ReactElement<unknown, string | import(\"C:/Users/chand/OneDrive/Desktop/tekivex-ui/node_modules/@types/react/index\").JSXElementConstructor<any>>",
+          "type": "ReactElement<unknown, string | import(\"/home/user/tekivex-ui/node_modules/@types/react/index\").JSXElementConstructor<any>>",
           "required": true
         },
         {
@@ -34550,6 +35637,81 @@
         {
           "name": "targetTitle",
           "type": "string | undefined",
+          "required": false
+        }
+      ]
+    },
+    "TreeNode": {
+      "component": "TkxTreeView",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "TreeNode[] | undefined",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false
+        }
+      ]
+    },
+    "TkxTreeViewProps": {
+      "component": "TkxTreeView",
+      "props": [
+        {
+          "name": "data",
+          "type": "TreeNode[]",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "expanded",
+          "type": "string[] | undefined",
+          "required": false
+        },
+        {
+          "name": "multiSelect",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "selected",
+          "type": "string[] | undefined",
+          "required": false
+        },
+        {
+          "name": "showCheckboxes",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "showLines",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties | undefined",
           "required": false
         }
       ]
@@ -34829,7 +35991,7 @@
         },
         {
           "name": "aria-relevant",
-          "type": "'text' | 'additions' | 'additions removals' | 'additions text' | 'all' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
+          "type": "'all' | 'text' | 'additions' | 'additions removals' | 'additions text' | 'removals' | 'removals additions' | 'removals text' | 'text additions' | 'text removals' | undefined",
           "required": false,
           "description": "Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified."
         },
@@ -35039,7 +36201,7 @@
         },
         {
           "name": "inputMode",
-          "type": "'text' | 'email' | 'none' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
+          "type": "'none' | 'text' | 'email' | 'search' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined",
           "required": false,
           "description": "Hints at the type of data that might be entered by the user while editing the element or its contents"
         },
@@ -35229,81 +36391,6 @@
         }
       ]
     },
-    "TreeNode": {
-      "component": "TkxTreeView",
-      "props": [
-        {
-          "name": "id",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "label",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "children",
-          "type": "TreeNode[] | undefined",
-          "required": false
-        },
-        {
-          "name": "disabled",
-          "type": "boolean | undefined",
-          "required": false
-        },
-        {
-          "name": "icon",
-          "type": "ReactNode",
-          "required": false
-        }
-      ]
-    },
-    "TkxTreeViewProps": {
-      "component": "TkxTreeView",
-      "props": [
-        {
-          "name": "data",
-          "type": "TreeNode[]",
-          "required": true
-        },
-        {
-          "name": "className",
-          "type": "string | undefined",
-          "required": false
-        },
-        {
-          "name": "expanded",
-          "type": "string[] | undefined",
-          "required": false
-        },
-        {
-          "name": "multiSelect",
-          "type": "boolean | undefined",
-          "required": false
-        },
-        {
-          "name": "selected",
-          "type": "string[] | undefined",
-          "required": false
-        },
-        {
-          "name": "showCheckboxes",
-          "type": "boolean | undefined",
-          "required": false
-        },
-        {
-          "name": "showLines",
-          "type": "boolean | undefined",
-          "required": false
-        },
-        {
-          "name": "style",
-          "type": "CSSProperties | undefined",
-          "required": false
-        }
-      ]
-    },
     "TypographyType": {
       "component": "TkxTypography",
       "alias": "TypographyType"
@@ -35434,7 +36521,8 @@
         {
           "name": "time",
           "type": "number",
-          "required": true
+          "required": true,
+          "description": "Start time in seconds."
         }
       ]
     },
@@ -35460,17 +36548,399 @@
           "name": "default",
           "type": "boolean | undefined",
           "required": false
+        },
+        {
+          "name": "kind",
+          "type": "'subtitles' | 'captions' | 'descriptions' | undefined",
+          "required": false,
+          "description": "Default `subtitles`. Use `captions` for tracks that also describe sounds."
+        }
+      ]
+    },
+    "VideoThumbnailSprite": {
+      "component": "TkxVideoPlayer",
+      "props": [
+        {
+          "name": "columns",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "interval",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "sprite",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": "Size of one frame in the sheet, in pixels."
+        }
+      ]
+    },
+    "VideoThumbnails": {
+      "component": "TkxVideoPlayer",
+      "alias": "VideoThumbnails"
+    },
+    "VideoPlaylistItem": {
+      "component": "TkxVideoPlayer",
+      "props": [
+        {
+          "name": "src",
+          "type": "MediaSourceInput",
+          "required": true
+        },
+        {
+          "name": "chapters",
+          "type": "VideoChapter[] | undefined",
+          "required": false
+        },
+        {
+          "name": "poster",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "subtitles",
+          "type": "VideoSubtitle[] | undefined",
+          "required": false
+        },
+        {
+          "name": "thumbnails",
+          "type": "VideoThumbnails | undefined",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "required": false
+        }
+      ]
+    },
+    "VideoCaptionStyle": {
+      "component": "TkxVideoPlayer",
+      "props": [
+        {
+          "name": "background",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "color",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "fontFamily",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "fontSize",
+          "type": "string | undefined",
+          "required": false
+        }
+      ]
+    },
+    "VideoSlot": {
+      "component": "TkxVideoPlayer",
+      "alias": "VideoSlot"
+    },
+    "VideoPlayerLabels": {
+      "component": "TkxVideoPlayer",
+      "props": [
+        {
+          "name": "closeMiniPlayer",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "download",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "errors",
+          "type": "Record<MediaPlayerErrorCode, string>",
+          "required": true
+        },
+        {
+          "name": "exitFullscreen",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "exitTheater",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "formatTime",
+          "type": "(seconds: number) => string",
+          "required": true,
+          "description": "Spoken time, e.g. \"1 minute 23 seconds\"."
+        },
+        {
+          "name": "fullscreen",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "item",
+          "type": "(index: number) => string",
+          "required": true,
+          "description": "Name of a playlist item that has no title."
+        },
+        {
+          "name": "live",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "loading",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "loopClear",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "loopEnd",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "loopStart",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "mute",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "muted",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "next",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "normalSpeed",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "pause",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "pictureInPicture",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "play",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "player",
+          "type": "string",
+          "required": true,
+          "description": "Name of the player region when there is no `title`."
+        },
+        {
+          "name": "playlist",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "quality",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "retry",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "seek",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "skipBack",
+          "type": "(seconds: number) => string",
+          "required": true
+        },
+        {
+          "name": "skipForward",
+          "type": "(seconds: number) => string",
+          "required": true
+        },
+        {
+          "name": "speed",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "subtitles",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "subtitlesOff",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "theater",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "timeOf",
+          "type": "(current: string, duration: string) => string",
+          "required": true,
+          "description": "Seek slider value text, e.g. \"1 minute 23 seconds of 4 minutes\"."
+        },
+        {
+          "name": "unmute",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "volume",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "TkxVideoPlayerHandle": {
+      "component": "TkxVideoPlayer",
+      "props": [
+        {
+          "name": "getState",
+          "type": "() => MediaPlayerState",
+          "required": true
+        },
+        {
+          "name": "getVideoElement",
+          "type": "() => HTMLVideoElement | null",
+          "required": true,
+          "description": "The underlying `<video>` element."
+        },
+        {
+          "name": "next",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "pause",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "play",
+          "type": "() => Promise<boolean>",
+          "required": true
+        },
+        {
+          "name": "previous",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "seek",
+          "type": "(seconds: number) => void",
+          "required": true
+        },
+        {
+          "name": "seekBy",
+          "type": "(seconds: number) => void",
+          "required": true
+        },
+        {
+          "name": "selectItem",
+          "type": "(index: number) => void",
+          "required": true,
+          "description": "Go to a playlist item."
+        },
+        {
+          "name": "selectSource",
+          "type": "(index: number) => void",
+          "required": true,
+          "description": "Switch quality or source, keeping time and play state."
+        },
+        {
+          "name": "setLoopRange",
+          "type": "(range: MediaTimeRange | null) => void",
+          "required": true
+        },
+        {
+          "name": "setMuted",
+          "type": "(muted: boolean) => void",
+          "required": true
+        },
+        {
+          "name": "setPlaybackRate",
+          "type": "(rate: number) => void",
+          "required": true
+        },
+        {
+          "name": "setVolume",
+          "type": "(volume: number) => void",
+          "required": true
+        },
+        {
+          "name": "stepFrame",
+          "type": "(frames?: number) => void",
+          "required": true
+        },
+        {
+          "name": "toggle",
+          "type": "() => void",
+          "required": true
+        },
+        {
+          "name": "toggleFullscreen",
+          "type": "() => Promise<void>",
+          "required": true
+        },
+        {
+          "name": "togglePictureInPicture",
+          "type": "() => Promise<void>",
+          "required": true
         }
       ]
     },
     "TkxVideoPlayerProps": {
       "component": "TkxVideoPlayer",
       "props": [
-        {
-          "name": "src",
-          "type": "string | { src: string; type: string; }[]",
-          "required": true
-        },
         {
           "name": "allowDownload",
           "type": "boolean | undefined",
@@ -35482,13 +36952,42 @@
           "required": false
         },
         {
+          "name": "allowLoopRange",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Show the A-B repeat button."
+        },
+        {
           "name": "allowPiP",
           "type": "boolean | undefined",
           "required": false
         },
         {
+          "name": "allowTheater",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Show the theater-mode button."
+        },
+        {
+          "name": "autoAdvance",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Play the next item when one ends. Default true."
+        },
+        {
+          "name": "autoHideControls",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Milliseconds before controls hide while playing. Default 3000."
+        },
+        {
           "name": "autoPlay",
           "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "captionStyle",
+          "type": "VideoCaptionStyle | undefined",
           "required": false
         },
         {
@@ -35507,18 +37006,124 @@
           "required": false
         },
         {
+          "name": "controlsEnd",
+          "type": "VideoSlot",
+          "required": false,
+          "description": "Rendered before the fullscreen button."
+        },
+        {
+          "name": "controlsStart",
+          "type": "VideoSlot",
+          "required": false,
+          "description": "Rendered after the time display in the control bar."
+        },
+        {
+          "name": "crossOrigin",
+          "type": "'anonymous' | 'use-credentials' | undefined",
+          "required": false
+        },
+        {
+          "name": "defaultPlaybackRate",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "defaultPlaylistIndex",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "defaultSourceIndex",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Source to start with, e.g. the index of `720p`."
+        },
+        {
+          "name": "defaultTheater",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "defaultVolume",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "engines",
+          "type": "readonly MediaEngine[] | undefined",
+          "required": false,
+          "description": "Streaming engines such as `createHlsEngine(Hls)`."
+        },
+        {
+          "name": "frameRate",
+          "type": "number | undefined",
+          "required": false,
+          "description": "For frame stepping with `,` and `.`. Default 30."
+        },
+        {
           "name": "height",
           "type": "string | number | undefined",
           "required": false
         },
         {
+          "name": "keyboard",
+          "type": "boolean | Partial<MediaKeyMap> | undefined",
+          "required": false,
+          "description": "`false` turns keyboard shortcuts off; an object remaps them."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<VideoPlayerLabels> | undefined",
+          "required": false
+        },
+        {
           "name": "loop",
           "type": "boolean | undefined",
-          "required": false
+          "required": false,
+          "description": "Initial loop setting."
+        },
+        {
+          "name": "mediaSession",
+          "type": "false | MediaSessionInfo | undefined",
+          "required": false,
+          "description": "OS media controls. Default: built from `title` and `poster`. `false` leaves them alone."
+        },
+        {
+          "name": "miniPlayer",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Keep playing in a small corner player when scrolled out of view."
         },
         {
           "name": "muted",
           "type": "boolean | undefined",
+          "required": false,
+          "description": "Initial mute setting."
+        },
+        {
+          "name": "overlay",
+          "type": "VideoSlot",
+          "required": false,
+          "description": "Rendered over the video, under the controls."
+        },
+        {
+          "name": "playbackRate",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "playbackRates",
+          "type": "readonly number[] | undefined",
+          "required": false
+        },
+        {
+          "name": "playlist",
+          "type": "VideoPlaylistItem[] | undefined",
+          "required": false
+        },
+        {
+          "name": "playlistIndex",
+          "type": "number | undefined",
           "required": false
         },
         {
@@ -35527,14 +37132,38 @@
           "required": false
         },
         {
+          "name": "preload",
+          "type": "'none' | 'metadata' | 'auto' | undefined",
+          "required": false
+        },
+        {
+          "name": "seekStep",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Seconds for the skip buttons and arrow keys. Default 10."
+        },
+        {
+          "name": "showPlaylist",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Show the playlist below the player."
+        },
+        {
           "name": "showTitle",
           "type": "boolean | undefined",
           "required": false
         },
         {
+          "name": "src",
+          "type": "MediaSourceInput | undefined",
+          "required": false,
+          "description": "One URL, one source, or alternatives (formats or qualities, with `label`). Ignored when `playlist` is set."
+        },
+        {
           "name": "startTime",
           "type": "number | undefined",
-          "required": false
+          "required": false,
+          "description": "Seconds to start from (first playlist item only)."
         },
         {
           "name": "style",
@@ -35547,9 +37176,30 @@
           "required": false
         },
         {
+          "name": "theater",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "thumbnails",
+          "type": "VideoThumbnails | undefined",
+          "required": false
+        },
+        {
           "name": "title",
           "type": "string | undefined",
           "required": false
+        },
+        {
+          "name": "volume",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "volumeStep",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Volume change per ↑/↓. Default 0.1."
         },
         {
           "name": "width",
