@@ -59,6 +59,7 @@ const blogPosts = extractBlogPosts(join(ROOT, 'src/pages/blog/posts.ts'));
 
 const staticRoutes = [
   { loc: '/',                       changefreq: 'weekly',  priority: '1.0'  },
+  { loc: '/csv-to-grid',            changefreq: 'monthly', priority: '0.95' },
   { loc: '/about',                  changefreq: 'monthly', priority: '0.8'  },
   { loc: '/contact',                changefreq: 'monthly', priority: '0.6'  },
   { loc: '/privacy',                changefreq: 'yearly',  priority: '0.4'  },

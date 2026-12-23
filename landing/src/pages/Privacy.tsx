@@ -15,7 +15,7 @@ export function Privacy() {
       eyebrow="Legal"
       subtitle="How TekiVex UI handles information about visitors to www.tekivex.com/ui and developers using the open-source packages."
       breadcrumbs={[{ label: 'Privacy' }]}
-      updated="2026-05-02"
+      updated="2026-12-24"
     >
       <p>
         TekiVex UI is an open-source React component library distributed under the MIT license.
@@ -51,6 +51,14 @@ export function Privacy() {
           CDN's own logging.
         </li>
       </ul>
+
+      <h2>The CSV to grid page</h2>
+      <p>
+        Data you paste or open on the CSV to grid page is read by your browser and is not sent to us or
+        anyone else. That page loads no advertising or other third-party scripts. A share link holds the
+        data inside the link itself, in the part after the <code>#</code> that browsers do not send to
+        servers. Anyone you give the link to can read that data.
+      </p>
 
       <h2>Advertising</h2>
       <p>
