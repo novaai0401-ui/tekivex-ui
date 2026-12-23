@@ -2272,6 +2272,127 @@ describe('TkxDataGrid', () => {
     });
   });
 
+  describe('virtual scrolling — grouped and tree rows', () => {
+    const N = 300;
+    const rows = Array.from({ length: N }, (_, i) => ({
+      id: String(i),
+      name: `Row${i}`,
+      team: i < 150 ? 'A' : 'B',
+      amount: i,
+    }));
+    const cols = [
+      { key: 'team', header: 'Team' },
+      { key: 'name', header: 'Name' },
+      { key: 'amount', header: 'Amount', aggregate: 'sum' as const },
+    ];
+    const tree = [{ id: 'root', name: 'Root', amount: 0, children: rows }];
+    const treeCols = [{ key: 'name', header: 'Name', tree: true }, { key: 'amount', header: 'Amount' }];
+
+    const spacerHeight = (c: HTMLElement) =>
+      Array.from(c.querySelectorAll<HTMLElement>('tbody tr[aria-hidden] td')).reduce(
+        (sum, td) => sum + parseFloat(td.style.height),
+        0,
+      );
+    const dataRows = (c: HTMLElement) =>
+      Array.from(c.querySelectorAll<HTMLElement>('tbody tr[role="row"]'));
+
+    function renderGrouped(extra: Record<string, unknown> = {}) {
+      return render(
+        <TkxDataGrid columns={cols} data={rows} rowKey="id" groupBy="team" maxHeight={200} {...extra} />,
+        { wrapper: Wrapper },
+      );
+    }
+
+    it('grouped: windows automatically and reserves the height of every unrendered row', () => {
+      const { container } = renderGrouped();
+      const rendered = dataRows(container);
+      expect(rendered.length).toBeLessThan(40);
+      // 300 rows + 2 group headers, 40px each
+      expect(rendered.length * 40 + spacerHeight(container)).toBe((N + 2) * 40);
+    });
+
+    it('grouped: small lists and grids without maxHeight still render every row', () => {
+      const { container } = renderGrouped({ maxHeight: undefined });
+      expect(dataRows(container)).toHaveLength(N + 2);
+      expect(spacerHeight(container)).toBe(0);
+    });
+
+    it('grouped: Ctrl+End reaches the last row, with absolute aria-rowindex', () => {
+      const { container } = renderGrouped();
+      const first = screen.getAllByRole('rowheader')[0];
+      first.focus();
+      fireEvent.keyDown(first, { key: 'End', ctrlKey: true });
+      const tr = (document.activeElement as HTMLElement).closest('tr')!;
+      expect(tr.textContent).toContain('Row299');
+      expect(tr.getAttribute('aria-rowindex')).toBe(String(N + 2));
+      expect(container.querySelector('[role="grid"]')!.getAttribute('aria-rowcount')).toBe(String(N + 2));
+    });
+
+    it('grouped: aria-controls only references rows in the document', () => {
+      const { container } = renderGrouped();
+      const controls = container.querySelector('[aria-controls]')!.getAttribute('aria-controls')!.split(' ');
+      expect(controls.length).toBeGreaterThan(0);
+      for (const id of controls) expect(document.getElementById(id)).not.toBeNull();
+    });
+
+    it('grouped: shrinking the list while scrolled to the end keeps rows on screen', () => {
+      const { container, rerender } = renderGrouped();
+      const first = screen.getAllByRole('rowheader')[0];
+      first.focus();
+      fireEvent.keyDown(first, { key: 'End', ctrlKey: true });
+      rerender(
+        <TkxDataGrid columns={cols} data={rows.slice(0, 60)} rowKey="id" groupBy="team" maxHeight={200} />,
+      );
+      expect(dataRows(container).length).toBeGreaterThan(0);
+      expect(dataRows(container).length * 40 + spacerHeight(container)).toBe(61 * 40);
+    });
+
+    it('grouped: aggregates are computed once per group, not on every scroll', () => {
+      const agg = vi.fn((r: unknown[]) => r.length);
+      const { container } = renderGrouped({ columns: [cols[0], cols[1], { ...cols[2], aggregate: agg }] });
+      const calls = agg.mock.calls.length;
+      const scroller = container.querySelector('table')!.parentElement!;
+      for (const top of [40, 80, 120]) {
+        scroller.scrollTop = top;
+        fireEvent.scroll(scroller);
+      }
+      expect(agg.mock.calls.length).toBe(calls);
+    });
+
+    it('grouped: the toolbar counts data rows, not group headers', () => {
+      renderGrouped({ showExport: true });
+      expect(screen.getByText(/300 rows/)).toBeInTheDocument();
+    });
+
+    it('min/max survive groups too large to spread as arguments', () => {
+      const big = Array.from({ length: 200_000 }, (_, i) => ({ id: String(i), team: 'A', amount: i }));
+      const { container } = render(
+        <TkxDataGrid
+          columns={[{ key: 'team', header: 'Team' }, { key: 'amount', header: 'Amount', aggregate: 'max' }]}
+          data={big} rowKey="id" groupBy="team" maxHeight={200}
+        />,
+        { wrapper: Wrapper },
+      );
+      expect(container.querySelector('[data-group-agg="amount"]')!.textContent).toBe('199999');
+    });
+
+    it('tree: reserves the full scroll height and Ctrl+End reaches the last row', () => {
+      const { container } = render(
+        <TkxDataGrid
+          columns={treeCols} data={tree as never[]} rowKey="id"
+          childRowsKey="children" defaultExpandedRows="all" maxHeight={200}
+        />,
+        { wrapper: Wrapper },
+      );
+      expect(dataRows(container).length).toBeLessThan(40);
+      expect(dataRows(container).length * 40 + spacerHeight(container)).toBe((N + 1) * 40);
+      const first = screen.getAllByRole('gridcell')[0];
+      first.focus();
+      fireEvent.keyDown(first, { key: 'End', ctrlKey: true });
+      expect((document.activeElement as HTMLElement).closest('tr')!.textContent).toContain('Row299');
+    });
+  });
+
   // ── Edge cases ─────────────────────────────────────────────────────────────
 
   describe('edge cases', () => {

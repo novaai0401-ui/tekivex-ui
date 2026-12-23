@@ -417,8 +417,10 @@ function computeAggregate<T>(
   switch (agg) {
     case 'sum': return nums.reduce((a, b) => a + b, 0);
     case 'avg': return nums.reduce((a, b) => a + b, 0) / nums.length;
-    case 'min': return Math.min(...nums);
-    case 'max': return Math.max(...nums);
+    // reduce, not Math.min(...nums): spreading a very large group overflows the
+    // call stack.
+    case 'min': return nums.reduce((a, b) => (b < a ? b : a));
+    case 'max': return nums.reduce((a, b) => (b > a ? b : a));
     default: return undefined;
   }
 }
@@ -1220,45 +1222,11 @@ export function TkxDataGrid<T = any>({
 
   // When grouping is OFF, pagedData stays a plain T[] (existing semantics).
   // When grouping is ON, the render path consumes `pagedItems` instead and
-  // pagedData collapses to an empty array (kept only for downstream type
-  // compatibility of legacy code paths like virtual scroll).
+  // pagedData collapses to an empty array.
   const pagedItems = useMemo<RowItem[]>(() => {
     if (!isPaginated) return rowItems;
     return rowItems.slice((page - 1) * pageSize, page * pageSize);
   }, [rowItems, isPaginated, page, pageSize]);
-
-  // Group key → DOM ids of that group's detail rows AS ACTUALLY RENDERED on
-  // the current page. A group header's `aria-controls` must only reference ids
-  // present in the document (WAI-ARIA 1.2 idref integrity): collapsed groups
-  // render no detail rows at all, and pagination can split a group across
-  // pages, so this is derived from `pagedItems` rather than from group.rows.
-  // The index is the position in `pagedItems`, which is exactly the `i` the
-  // render loop below uses to build each row's id — so the two can't drift.
-  //
-  // With multi-level grouping a header controls every rendered descendant:
-  // nested sub-group headers (`-grouphdr-i`) and detail rows (`-grouprow-i`).
-  // A stack of open ancestors (one per level) receives each id.
-  const groupRowDomIds = useMemo<Map<string, string[]>>(() => {
-    const map = new Map<string, string[]>();
-    if (!validGroupBy) return map;
-    const stack: Array<{ level: number; ids: string[] }> = [];
-    for (let i = 0; i < pagedItems.length; i++) {
-      const item = pagedItems[i];
-      if (item.type === 'group') {
-        while (stack.length && stack[stack.length - 1].level >= item.level) stack.pop();
-        const headerId = `${gridId}-grouphdr-${i}`;
-        for (const anc of stack) anc.ids.push(headerId);
-        const ids: string[] = [];
-        map.set(item.key, ids);
-        stack.push({ level: item.level, ids });
-      } else {
-        // Detail rows before the first group header on this page belong to a
-        // group whose header is on the previous page — nothing to attach to.
-        for (const anc of stack) anc.ids.push(`${gridId}-grouprow-${i}`);
-      }
-    }
-    return map;
-  }, [pagedItems, validGroupBy, gridId]);
 
   const pagedTreeRows = useMemo<TreeRowEntry[]>(() => {
     if (!isTreeMode) return [];
@@ -1267,9 +1235,7 @@ export function TkxDataGrid<T = any>({
   }, [isTreeMode, visibleTreeRows, isPaginated, page, pageSize]);
 
   const pagedData = useMemo<T[]>(() => {
-    // Used by the virtual-scroll branch (which only fires when grouping
-    // and tree-mode are off — see render path) so it stays the flat T[]
-    // it always was.
+    // Flat mode only; grouping and tree mode window their own lists.
     if (validGroupBy || isTreeMode) return [];
     if (!isPaginated) return filteredData;
     return filteredData.slice((page - 1) * pageSize, page * pageSize);
@@ -1277,10 +1243,17 @@ export function TkxDataGrid<T = any>({
 
   // ── Virtual scroll ─────────────────────────────────────────────────────
   const OVERSCAN = 10;
+  // The logical row list the window slides over: group headers and detail
+  // rows when grouping, visible tree rows in tree mode, else the flat data.
+  const virtualSource: readonly unknown[] = isTreeMode
+    ? pagedTreeRows
+    : validGroupBy
+      ? pagedItems
+      : pagedData;
   const isVirtual =
     virtualScroll !== undefined
       ? virtualScroll
-      : !isPaginated && maxHeight !== undefined && pagedData.length >= 50;
+      : !isPaginated && maxHeight !== undefined && virtualSource.length >= 50;
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -1299,18 +1272,74 @@ export function TkxDataGrid<T = any>({
     return () => ro.disconnect();
   }, [isVirtual]);
 
-  const virtualSource = isTreeMode ? pagedTreeRows : pagedData;
+  // Clamp to the current content: collapsing a group or filtering can shrink
+  // the list far below the last known scroll offset.
+  const windowTop = Math.min(
+    scrollTop,
+    Math.max(0, virtualSource.length * rowHeight - containerHeight),
+  );
   const startIndex = isVirtual
-    ? Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN)
+    ? Math.max(0, Math.floor(windowTop / rowHeight) - OVERSCAN)
     : 0;
   const endIndex = isVirtual
-    ? Math.min(virtualSource.length, Math.ceil((scrollTop + containerHeight) / rowHeight) + OVERSCAN)
+    ? Math.min(virtualSource.length, Math.ceil((windowTop + containerHeight) / rowHeight) + OVERSCAN)
     : virtualSource.length;
   const visibleData = isVirtual ? pagedData.slice(startIndex, endIndex) : pagedData;
   const visibleTreeSlice = isTreeMode
     ? (isVirtual ? pagedTreeRows.slice(startIndex, endIndex) : pagedTreeRows)
     : [];
+  const visibleItems = useMemo<RowItem[]>(
+    () => (validGroupBy ? pagedItems.slice(startIndex, endIndex) : []),
+    [validGroupBy, pagedItems, startIndex, endIndex],
+  );
   const offsetY = startIndex * rowHeight;
+  const virtualRowStyle: CSSProperties = isVirtual
+    ? { height: rowHeight, boxSizing: 'border-box' }
+    : {};
+
+  // Group key → DOM ids of that group's rows AS ACTUALLY RENDERED. A group
+  // header's `aria-controls` must only reference ids present in the document
+  // (WAI-ARIA 1.2 idref integrity): collapsed groups render no detail rows,
+  // pagination can split a group across pages, and virtual scrolling renders
+  // only a window. The index is the absolute position in `pagedItems`, which
+  // is exactly the `i` the render loop uses to build each row's id.
+  //
+  // With multi-level grouping a header controls every rendered descendant:
+  // nested sub-group headers (`-grouphdr-i`) and detail rows (`-grouprow-i`).
+  // A stack of open ancestors (one per level) receives each id.
+  const groupRowDomIds = useMemo<Map<string, string[]>>(() => {
+    const map = new Map<string, string[]>();
+    const stack: Array<{ level: number; ids: string[] }> = [];
+    visibleItems.forEach((item, offset) => {
+      const i = startIndex + offset;
+      if (item.type === 'group') {
+        while (stack.length && stack[stack.length - 1].level >= item.level) stack.pop();
+        const headerId = `${gridId}-grouphdr-${i}`;
+        for (const anc of stack) anc.ids.push(headerId);
+        const ids: string[] = [];
+        map.set(item.key, ids);
+        stack.push({ level: item.level, ids });
+      } else {
+        // Rows before the first rendered header belong to a group whose
+        // header is not in the document — nothing to attach to.
+        for (const anc of stack) anc.ids.push(`${gridId}-grouprow-${i}`);
+      }
+    });
+    return map;
+  }, [visibleItems, startIndex, gridId]);
+
+  // Aggregates walk every row of a group, so compute each one once per
+  // data/column change rather than again on every scroll frame.
+  const groupAggregate = useMemo(() => {
+    const cache = new Map<T[], Map<DataGridColumn<T>, string | number | undefined>>();
+    return (col: DataGridColumn<T>, rows: T[]) => {
+      let byCol = cache.get(rows);
+      if (!byCol) cache.set(rows, (byCol = new Map()));
+      if (!byCol.has(col)) byCol.set(col, computeAggregate(col, rows));
+      return byCol.get(col);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- rowItems and columns are the cache's invalidation keys
+  }, [rowItems, columns]);
 
   // ── Infinite scroll ─────────────────────────────────────────────────────
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -2013,7 +2042,8 @@ export function TkxDataGrid<T = any>({
         label="data grid"
         showExport={showExport}
         onExport={handleExport}
-        totalRows={totalRows}
+        // Data rows, not group headers.
+        totalRows={validGroupBy ? filteredData.length : totalRows}
         selectedCount={selectedRows.length}
         theme={theme}
       />
@@ -2226,6 +2256,13 @@ export function TkxDataGrid<T = any>({
           {/* ── Body ──────────────────────────────────────────────── */}
           {!loading && (
             <tbody>
+              {/* Spacers stand in for the unrendered rows above and below the
+                  virtual window, in flat, grouped and tree mode alike. */}
+              {isVirtual && offsetY > 0 && (
+                <tr aria-hidden="true">
+                  <td colSpan={totalCols} style={{ height: offsetY, padding: 0, border: 'none' }} />
+                </tr>
+              )}
               {(isTreeMode ? visibleTreeRows.length === 0 : pagedItems.length === 0) ? (
                 <tr>
                   <td colSpan={totalCols} className={tkx('text-center py-10')}
@@ -2235,7 +2272,7 @@ export function TkxDataGrid<T = any>({
                 </tr>
               ) : isTreeMode ? (
                 <>
-                  {visibleTreeSlice.map((entry) => {
+                  {visibleTreeSlice.map((entry, offset) => {
                     const { row, depth, hasChildren, isExpanded, siblingCount, siblingIndex, id } = entry;
                     const isSelected = selectedSet.has(id);
                     const isStriped = striped && siblingIndex % 2 === 1;
@@ -2249,6 +2286,7 @@ export function TkxDataGrid<T = any>({
                         data-tree-row=""
                         data-row-id={id}
                         data-tree-depth={depth}
+                        aria-rowindex={startIndex + offset + 1}
                         aria-level={depth + 1}
                         aria-setsize={siblingCount}
                         aria-posinset={siblingIndex + 1}
@@ -2261,6 +2299,7 @@ export function TkxDataGrid<T = any>({
                         tabIndex={onRowClick ? 0 : undefined}
                         className={tkx(onRowClick ? 'cursor-pointer' : '')}
                         style={{
+                          ...virtualRowStyle,
                           backgroundColor: rowBg,
                           transition: reduced ? 'none' : 'background-color 120ms ease',
                         }}
@@ -2440,7 +2479,8 @@ export function TkxDataGrid<T = any>({
                 </>
               ) : validGroupBy ? (
                 <>
-                  {pagedItems.map((item, i) => {
+                  {visibleItems.map((item, offset) => {
+                    const i = startIndex + offset;
                     if (item.type === 'group') {
                       const isExpanded = expanded.has(item.key);
                       const controlledRowIds = groupRowDomIds.get(item.key) ?? [];
@@ -2450,6 +2490,7 @@ export function TkxDataGrid<T = any>({
                           key={`group:${item.key}`}
                           id={`${gridId}-grouphdr-${i}`}
                           role="row"
+                          aria-rowindex={i + 1}
                           aria-level={item.level + 1}
                           data-group-row=""
                           data-group-key={item.key}
@@ -2463,6 +2504,7 @@ export function TkxDataGrid<T = any>({
                             }
                           }}
                           style={{
+                            ...virtualRowStyle,
                             backgroundColor: theme.css.surfaceAlt,
                             cursor: 'pointer',
                             fontWeight: 600,
@@ -2488,7 +2530,7 @@ export function TkxDataGrid<T = any>({
                             // the group row reads as a single band even
                             // across pinned columns.
                             const pinned = !!pinnedOffsets[col.key];
-                            const aggValue = computeAggregate(col, item.rows);
+                            const aggValue = groupAggregate(col, item.rows);
                             const isFirstCol = ci === 0;
                             return (
                               <td
@@ -2590,6 +2632,7 @@ export function TkxDataGrid<T = any>({
                         tabIndex={onRowClick ? 0 : undefined}
                         className={tkx(onRowClick ? 'cursor-pointer' : '')}
                         style={{
+                          ...virtualRowStyle,
                           backgroundColor: rowBg,
                           transition: reduced ? 'none' : 'background-color 120ms ease',
                         }}
@@ -2712,13 +2755,6 @@ export function TkxDataGrid<T = any>({
                 </>
               ) : (
                 <>
-                  {/* Top spacer for virtual scrolling */}
-                  {isVirtual && offsetY > 0 && (
-                    <tr aria-hidden="true">
-                      <td colSpan={totalCols} style={{ height: offsetY, padding: 0, border: 'none' }} />
-                    </tr>
-                  )}
-
                   {visibleData.map((row, i) => {
                     const rowIndex = startIndex + i;
                     const id = getRowId(row, rowKey);
@@ -2744,7 +2780,7 @@ export function TkxDataGrid<T = any>({
                         style={{
                           backgroundColor: rowBg,
                           transition: reduced ? 'none' : 'background-color 120ms ease',
-                          ...(isVirtual ? { height: rowHeight, boxSizing: 'border-box' } : {}),
+                          ...virtualRowStyle,
                         }}
                         onMouseEnter={onRowClick ? e => {
                           (e.currentTarget as HTMLElement).style.backgroundColor =
@@ -2873,15 +2909,13 @@ export function TkxDataGrid<T = any>({
                       </tr>
                     );
                   })}
-
-                  {/* Bottom spacer for virtual scrolling */}
-                  {isVirtual && endIndex < pagedData.length && (
-                    <tr aria-hidden="true">
-                      <td colSpan={totalCols}
-                        style={{ height: (pagedData.length - endIndex) * rowHeight, padding: 0, border: 'none' }} />
-                    </tr>
-                  )}
                 </>
+              )}
+              {isVirtual && endIndex < virtualSource.length && (
+                <tr aria-hidden="true">
+                  <td colSpan={totalCols}
+                    style={{ height: (virtualSource.length - endIndex) * rowHeight, padding: 0, border: 'none' }} />
+                </tr>
               )}
             </tbody>
           )}
