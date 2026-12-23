@@ -47,6 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `secure`: fixed the type errors, and removed meta-tag headers that browsers ignore (`frame-ancestors`, `X-Content-Type-Options`). The README now says to set those as HTTP headers.
   - Removed the `lint` script, which had no ESLint to run, and a claim of WCAG AAA.
   - CI now scaffolds each template, builds it and opens it in a browser (`npm run test:starter`).
+- **`TkxDataGrid` grouped rows now use virtual scrolling.** Before, `groupBy` drew every row: 10,000 rows took 1.4 to 2.1 s to appear in Chromium, and now take about 0.12 s. Like flat rows, this is automatic from 50 rows when `maxHeight` is set. Pass `virtualScroll={false}` to draw every row.
+- **`TkxDataGrid` tree rows can be scrolled to the end with `virtualScroll`.** Only the first window of rows was reachable. Large trees with `maxHeight` now use virtual scrolling automatically.
+- **`TkxDataGrid`:** `min` and `max` aggregates no longer overflow the call stack on very large groups, aggregates are no longer recomputed on every scroll, the toolbar counts data rows rather than group headers, and group headers and tree rows have an `aria-rowindex`.
 - **`TkxVideoPlayer` fixes from the rebuild:**
   - The poster and subtitle track URLs were not sanitized; only the download link was. All media URLs now pass an allow-list. **Behaviour change:** a `data:image/svg+xml` poster is now dropped, like any SVG data URL in the library; raster `data:` posters still work.
   - The M key used a stale mute value, so it could mute but not unmute.
