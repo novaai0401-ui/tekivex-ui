@@ -28,10 +28,10 @@ export function DataGridBasic() {
           sortable
           bordered
           columns={[
-            { key: 'name', label: 'Name', sortable: true },
-            { key: 'email', label: 'Email', sortable: true },
-            { key: 'role', label: 'Role', sortable: true },
-            { key: 'status', label: 'Status' },
+            { key: 'name', header: 'Name', sortable: true },
+            { key: 'email', header: 'Email', sortable: true },
+            { key: 'role', header: 'Role', sortable: true },
+            { key: 'status', header: 'Status' },
           ]}
         />
       </div>
@@ -52,9 +52,9 @@ export function DataGridSelection() {
           onSelectionChange={setSelected}
           bordered
           columns={[
-            { key: 'name', label: 'Name' },
-            { key: 'email', label: 'Email' },
-            { key: 'role', label: 'Role' },
+            { key: 'name', header: 'Name' },
+            { key: 'email', header: 'Email' },
+            { key: 'role', header: 'Role' },
           ]}
         />
       </div>

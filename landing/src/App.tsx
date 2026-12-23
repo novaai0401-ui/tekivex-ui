@@ -31,6 +31,7 @@ import { Home } from './pages/Home';
 // examples ship as separate chunks that share the same vendor-three split.
 const Privacy            = lazy(() => import('./pages/Privacy').then(m => ({ default: m.Privacy })));
 const CsvToGrid          = lazy(() => import('./pages/CsvToGrid').then(m => ({ default: m.CsvToGrid })));
+const MuiGridAlternative          = lazy(() => import('./pages/MuiGridAlternative').then(m => ({ default: m.MuiGridAlternative })));
 const Terms              = lazy(() => import('./pages/Terms').then(m => ({ default: m.Terms })));
 const About              = lazy(() => import('./pages/About').then(m => ({ default: m.About })));
 const Contact            = lazy(() => import('./pages/Contact').then(m => ({ default: m.Contact })));
@@ -80,6 +81,7 @@ export function App() {
           <Routes>
             <Route path="/"               element={<Home />} />
             <Route path="/csv-to-grid"    element={<CsvToGrid />} />
+            <Route path="/mui-data-grid-alternative" element={<MuiGridAlternative />} />
             <Route path="/privacy"        element={<Privacy />} />
             <Route path="/terms"          element={<Terms />} />
             <Route path="/about"          element={<About />} />
