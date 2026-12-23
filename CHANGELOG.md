@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.3.1] — 2026-12-24
+
+Fixes for `TkxDataGrid`. If you use the built-in `avg`, `min` or `max` on data with blank cells, the numbers will change: they were wrong before.
+
 ### Fixed
 - **`TkxDataGrid` averages and minimums ignore blank cells.** `null` and empty strings counted as 0 in the built-in `avg`, `min` and `max`, so one blank cell pulled an average down.
 - **`TkxDataGrid` accessibility:**
