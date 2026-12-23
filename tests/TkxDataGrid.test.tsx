@@ -468,6 +468,42 @@ describe('TkxDataGrid', () => {
       expect(screen.getAllByRole('columnheader').length).toBe(columns.length);
     });
 
+    it('grouped rows sit in a treegrid, because they carry aria-level', () => {
+      render(<TkxDataGrid columns={columns} data={data} rowKey="id" groupBy="name" />, { wrapper: Wrapper });
+      expect(screen.getByRole('treegrid')).toBeInTheDocument();
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+    });
+
+    it('filter row: columns without a filter get a plain cell, not an empty header', () => {
+      const cols: DataGridColumn<Row>[] = [
+        { key: 'name', header: 'Name', filterable: true },
+        { key: 'age', header: 'Age' },
+      ];
+      const { container } = render(
+        <TkxDataGrid columns={cols} data={data} rowKey="id" selectable />,
+        { wrapper: Wrapper },
+      );
+      const filterRow = container.querySelector('tr[aria-label="Column filters"]')!;
+      expect([...filterRow.children].map(c => c.tagName)).toEqual(['TD', 'TH', 'TD']);
+    });
+
+    it('export button: the accessible name starts with the visible text', () => {
+      render(<TkxDataGrid columns={columns} data={data} rowKey="id" showExport />, { wrapper: Wrapper });
+      const button = screen.getByRole('button', { name: /^Export CSV/ });
+      expect(button.textContent).toBe('Export CSV');
+    });
+
+    it('headers follow the column alignment', () => {
+      const cols: DataGridColumn<Row>[] = [
+        { key: 'name', header: 'Name' },
+        { key: 'age', header: 'Age', align: 'right' },
+      ];
+      render(<TkxDataGrid columns={cols} data={data} rowKey="id" />, { wrapper: Wrapper });
+      const [name, age] = screen.getAllByRole('columnheader').map(h => h.firstElementChild as HTMLElement);
+      expect(name.style.justifyContent).toBe('');
+      expect(age.style.justifyContent).toBe('flex-end');
+    });
+
     it('sort headers expose aria-sort reflecting current state', () => {
       const cols: DataGridColumn<Row>[] = [
         { key: 'name', header: 'Name', sortable: true },
@@ -2018,9 +2054,8 @@ describe('TkxDataGrid', () => {
         />,
         { wrapper: Wrapper },
       );
-      // grid role (not treegrid) → groupBy won
-      expect(screen.queryByRole('treegrid')).not.toBeInTheDocument();
-      expect(screen.getByRole('grid')).toBeInTheDocument();
+      // Group headers, not tree rows → groupBy won
+      expect(screen.getAllByRole('rowheader').length).toBe(2);
       // No tree carets present
       expect(getCarets().length).toBe(0);
       // Warning logged
@@ -2325,7 +2360,7 @@ describe('TkxDataGrid', () => {
       const tr = (document.activeElement as HTMLElement).closest('tr')!;
       expect(tr.textContent).toContain('Row299');
       expect(tr.getAttribute('aria-rowindex')).toBe(String(N + 2));
-      expect(container.querySelector('[role="grid"]')!.getAttribute('aria-rowcount')).toBe(String(N + 2));
+      expect(container.querySelector('[role="treegrid"]')!.getAttribute('aria-rowcount')).toBe(String(N + 2));
     });
 
     it('grouped: aria-controls only references rows in the document', () => {
@@ -2545,5 +2580,30 @@ describe('TkxDataGrid — group header aria-controls idref integrity', () => {
     const ids = Array.from(document.querySelectorAll('tr[id]')).map(r => r.id);
     expect(new Set(ids).size).toBe(ids.length);
     expectAllIdrefsResolve();
+  });
+});
+
+// ── Regression: blank cells in aggregates ──────────────────────────────────
+// Number(null) and Number('') are 0, so blanks used to pull averages down and
+// win every `min`.
+describe('TkxDataGrid — aggregates skip blank cells', () => {
+  const blanks = [
+    { id: '1', team: 'A', n: 10 },
+    { id: '2', team: 'A', n: null },
+    { id: '3', team: 'A', n: '' },
+    { id: '4', team: 'A', n: 20 },
+  ];
+  it.each([['avg', '15'], ['min', '10'], ['sum', '30']] as const)('%s', (aggregate, expected) => {
+    render(
+      <TkxDataGrid
+        columns={[{ key: 'team', header: 'Team' }, { key: 'n', header: 'N', aggregate }]}
+        data={blanks}
+        rowKey="id"
+        groupBy="team"
+      />,
+      { wrapper: Wrapper },
+    );
+    const header = screen.getByRole('rowheader').closest('tr')!;
+    expect(header.lastElementChild!.textContent).toBe(expected);
   });
 });
