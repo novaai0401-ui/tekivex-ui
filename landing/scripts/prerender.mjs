@@ -316,12 +316,12 @@ for (const route of routes) {
 {
   const home = {
     path: '/',
-    title: 'TekiVex UI — Production-grade React components, in 360°',
+    title: 'Free React data grid with row grouping, tree rows and pinned columns | TekiVex UI',
     description:
-      'Open-source React component library — 116 accessible components, WCAG 2.1 AAA, a built-in security kernel, and a WebGL 3D toolkit. MIT licensed.',
-    h1: 'TekiVex UI — Production-grade React components, in 360°',
+      'A free, MIT-licensed React data grid with row grouping, totals, tree rows, pinned columns and editing. No paid tier, no runtime dependencies.',
+    h1: 'The React data grid with row grouping, tree rows and pinned columns. Free.',
     body:
-      'TekiVex UI is the React component library at the core of the Tekivex ecosystem — 113 accessible components across 13 npm packages including tekivex-ui, tekivex-3d, and tekivex-pdf. WCAG 2.1 AAA, MIT licensed, zero runtime dependencies.',
+      'MUI X charges for these. TekiVex UI is MIT licensed, has no paid tier and adds no runtime dependencies. Install it with npm install tekivex-ui.',
   };
   writeFileSync(join(DIST, 'index.html'), makeHtml(home), 'utf8');
   count++;

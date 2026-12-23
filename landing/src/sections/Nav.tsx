@@ -1,10 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useImmersive } from '../immersive-context';
 
 export function Nav() {
-  const { open: openImmersive } = useImmersive();
   const { pathname } = useLocation();
-  const onHome = pathname === '/';
 
   return (
     <nav
@@ -48,28 +45,6 @@ export function Nav() {
         <Link to="/blog"     style={navLinkStyle(pathname.startsWith('/blog'))}>Blog</Link>
         <Link to="/about"    style={navLinkStyle(pathname === '/about')}>About</Link>
         <Link to="/contact" style={navLinkStyle(pathname === '/contact')}>Contact</Link>
-        {onHome && (
-          <button
-            type="button"
-            onClick={openImmersive}
-            style={{
-              padding: '6px 14px',
-              background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.08), rgba(124, 58, 237, 0.08))',
-              border: '1px solid rgba(79, 70, 229, 0.3)',
-              borderRadius: 8,
-              color: '#4f46e5',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              fontSize: 14,
-              fontFamily: 'inherit',
-            }}
-          >
-            🌐 360° mode
-          </button>
-        )}
         <a
           href="https://www.npmjs.com/package/tekivex-ui"
           target="_blank"
