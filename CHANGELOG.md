@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **`TkxDataGrid` averages and minimums ignore blank cells.** `null` and empty strings counted as 0 in the built-in `avg`, `min` and `max`, so one blank cell pulled an average down.
+- **`TkxDataGrid` accessibility:**
+  - A grouped grid now has the role `treegrid` (was `grid`), because its rows carry `aria-level`. Tests that find a grouped grid with `getByRole('grid')` need `treegrid`.
+  - The filter row has a plain cell, not an empty header, above columns that have no filter.
+  - The export button's name starts with its visible text: "Export CSV: …" (was "Export … as CSV").
+- **`TkxDataGrid`** column headers follow the column's `align`. They were always left-aligned.
+
 ## [5.3.0] — 2026-12-24
 
 Faster grouped and tree data in `TkxDataGrid`, a new audio player and media recorder, and a rebuilt video player.

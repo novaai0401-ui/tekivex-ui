@@ -410,6 +410,8 @@ function computeAggregate<T>(
   const nums: number[] = [];
   for (const r of rows) {
     const v = (r as Record<string, unknown>)[col.key];
+    // A blank cell is missing, not zero: Number(null) and Number('') are 0.
+    if (v == null || (typeof v === 'string' && v.trim() === '')) continue;
     const n = typeof v === 'number' ? v : Number(v);
     if (Number.isFinite(n)) nums.push(n);
   }
@@ -491,7 +493,7 @@ function GridToolbar({
       {showExport && (
         <button
           onClick={onExport}
-          aria-label={`Export ${label} as CSV`}
+          aria-label={`Export CSV: ${label}`}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -2070,7 +2072,8 @@ export function TkxDataGrid<T = any>({
           // native <thead>/<tbody>/<tr>/<th>/<td> descendants map onto the
           // required rowgroup/row/columnheader/gridcell children (a <table>
           // is not a permitted child of a role="grid" wrapper).
-          role={isTreeMode ? 'treegrid' : 'grid'}
+          // Grouped rows carry aria-level, which only a treegrid's rows support.
+          role={isTreeMode || validGroupBy ? 'treegrid' : 'grid'}
           aria-label={t.dataGrid ?? 'Data grid'}
           aria-rowcount={totalRows}
           aria-colcount={totalCols}
@@ -2159,7 +2162,14 @@ export function TkxDataGrid<T = any>({
                     } : undefined}
                     tabIndex={isSortable ? 0 : undefined}
                   >
-                    <div className={tkx('flex items-center gap-1')} style={{ position: 'relative' }}>
+                    <div
+                      className={tkx('flex items-center gap-1')}
+                      style={{
+                        position: 'relative',
+                        justifyContent:
+                          col.align === 'right' ? 'flex-end' : col.align === 'center' ? 'center' : undefined,
+                      }}
+                    >
                       {col.renderHeader ? col.renderHeader(col) : safeHeader}
                       {isSortable && <SortIcon direction={isSorted ? sortDir : null} />}
 
@@ -2187,8 +2197,8 @@ export function TkxDataGrid<T = any>({
             {(showFilters || hasFilterableColumns) && (
               <tr role="row" aria-label="Column filters">
                 {selectable && (
-                  <th
-                    scope="col"
+                  // Nothing to filter by: a plain cell, not an empty header.
+                  <td
                     style={{
                       backgroundColor: theme.css.surfaceAlt,
                       borderBottom: `1px solid ${theme.css.border}`,
@@ -2203,10 +2213,12 @@ export function TkxDataGrid<T = any>({
                 )}
                 {columns.map(col => {
                   const pinned = pinnedOffsets[col.key];
+                  const canFilter = !!(col.filterable || showFilters);
+                  const FilterCell = canFilter ? 'th' : 'td';
                   return (
-                  <th
+                  <FilterCell
                     key={col.key}
-                    scope="col"
+                    scope={canFilter ? 'col' : undefined}
                     data-pinned={pinned?.side}
                     style={{
                       backgroundColor: theme.css.surfaceAlt,
@@ -2222,7 +2234,7 @@ export function TkxDataGrid<T = any>({
                         : {}),
                     }}
                   >
-                    {(col.filterable || showFilters) && (
+                    {canFilter && (
                       <input
                         type="text"
                         value={filters[col.key] ?? ''}
@@ -2243,7 +2255,7 @@ export function TkxDataGrid<T = any>({
                         }}
                       />
                     )}
-                  </th>
+                  </FilterCell>
                   );
                 })}
               </tr>
