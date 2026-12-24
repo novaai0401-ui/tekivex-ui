@@ -183,7 +183,7 @@ I've added Cloudflare Pages, Netlify, Vercel, and GitHub Pages config files to `
 - `docs-site/vercel.json` — Vercel
 - `.github/workflows/deploy-pages.yml` — GitHub Pages alternative
 
-A `.github/workflows/deploy-cloudflare.yml` will deploy to Cloudflare Pages on every push to `master` once you set the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repo secrets.
+`.github/workflows/deploy-cloudflare.yml` deploys to Cloudflare Pages when you start it from the Actions tab. First create a Pages project named `tekivex-ui` and set the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repo secrets.
 
 ## The TL;DR
 

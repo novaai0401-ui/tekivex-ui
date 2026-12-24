@@ -1,8 +1,8 @@
 name: Deploy docs-site to GitHub Pages
 
-# This workflow is the FALLBACK path. The primary deploy target is
-# Cloudflare Pages (.github/workflows/deploy-cloudflare.yml). GitHub Pages
-# is here so the site has a second hosting option that's:
+# This workflow is the FALLBACK path. The live site is
+# https://www.tekivex.com/ui (see publish-build.yml). GitHub Pages is here so
+# the site has a second hosting option that's:
 #   1. Almost always reachable from corporate networks
 #   2. Free and bound to the repo's lifecycle
 #   3. Set up via repo settings, no external service needed
