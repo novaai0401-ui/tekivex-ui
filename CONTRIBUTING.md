@@ -8,7 +8,7 @@ about ten minutes.
 ## Ten-minute setup
 
 ```bash
-git clone https://github.com/007krcs/tekivex-ui
+git clone https://github.com/novaai0401-ui/tekivex-ui
 cd tekivex-ui
 npm ci                # Node 20+ (see .nvmrc)
 npm run typecheck     # tsc --noEmit

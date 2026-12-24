@@ -196,7 +196,7 @@ export function ARProduct() {
       title="Aurora Lounge Chair"
       eyebrow="Use case · E-commerce + AR"
       description="A real product page where shoppers can place the chair in their actual room before buying — built with tekivex-3d. Falls back gracefully to a draggable 3D viewer when WebXR isn't available."
-      sourceUrl="https://github.com/007krcs/tekivex-ui/blob/master/landing/src/pages/examples/ARProduct.tsx"
+      sourceUrl="https://github.com/novaai0401-ui/tekivex-ui/blob/master/landing/src/pages/examples/ARProduct.tsx"
       surface="light"
     >
       <ARStyles />

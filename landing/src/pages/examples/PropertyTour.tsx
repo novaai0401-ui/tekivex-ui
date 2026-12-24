@@ -215,7 +215,7 @@ export function PropertyTour() {
       title="Garden apartment in Bandra"
       eyebrow="Use case · Real estate"
       description="A complete property listing with an embedded 360° walkthrough — the same shape every real-estate, hotel, or venue site needs. Drag to look around, click a glowing hotspot to teleport between rooms, request a viewing without leaving the page."
-      sourceUrl="https://github.com/007krcs/tekivex-ui/blob/master/landing/src/pages/examples/PropertyTour.tsx"
+      sourceUrl="https://github.com/novaai0401-ui/tekivex-ui/blob/master/landing/src/pages/examples/PropertyTour.tsx"
       surface="light"
     >
       <PropertyStyles />

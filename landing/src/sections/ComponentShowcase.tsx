@@ -217,7 +217,7 @@ function AccordionDemo() {
   return (
     <div style={{ width: '100%' }}>
       <TkxAccordion items={[
-        { id: '1', title: 'What is shipped?', content: '116 components, plus 4 experimental.' },
+        { id: '1', title: 'What is shipped?', content: '183 components, plus 4 experimental.' },
       ]} />
     </div>
   );

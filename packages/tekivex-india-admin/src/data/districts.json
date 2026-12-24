@@ -6,7 +6,7 @@
     "license": "GODL-India v1.0",
     "snapshotDate": "2026-05-30"
   },
-  "_coverage": "v0.1.0-alpha.1 EXEMPLAR ONLY — ships districts for a representative subset of states (MH, KA, TN, DL, WB, AP, UP, GJ, KL, RJ) so the cascade UI is exercisable end-to-end. v0.1.0 (non-alpha) will ship full district coverage from a fresh LGD download. See https://github.com/007krcs/tekivex-ui/issues/ tagged 'india-admin-data'.",
+  "_coverage": "v0.1.0-alpha.1 EXEMPLAR ONLY — ships districts for a representative subset of states (MH, KA, TN, DL, WB, AP, UP, GJ, KL, RJ) so the cascade UI is exercisable end-to-end. v0.1.0 (non-alpha) will ship full district coverage from a fresh LGD download. See https://github.com/novaai0401-ui/tekivex-ui/issues/ tagged 'india-admin-data'.",
   "districtsByState": {
     "IN-MH": [
       { "code": "MH-MUM", "name": "Mumbai" },

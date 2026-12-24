@@ -1,11 +1,11 @@
 /* TEAM */
   Project: TekiVex UI
   Site:    https://www.tekivex.com/ui
-  Source:  https://github.com/007krcs/tekivex-ui
+  Source:  https://github.com/novaai0401-ui/tekivex-ui
 
 /* SITE */
-  Last update: 2026-12-23
-  Standards: HTML5, CSS3, ES2022, WCAG 2.1 AAA
+  Last update: 2026-12-24
+  Standards: HTML5, CSS3, ES2022, WCAG 2.1 AA
   Components: React 19, three.js, recharts
   Components count: 113
   Packages: tekivex-ui, tekivex-3d, tekivex-pdf

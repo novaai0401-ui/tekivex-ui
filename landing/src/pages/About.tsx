@@ -5,7 +5,7 @@ import { usePageMeta } from '../use-page-meta';
 export const meta = {
   title: 'About TekiVex UI — The React component library that ships with a threat model',
   description:
-    'TekiVex UI is a React component library that ships with a published threat model. 116 components, WCAG 2.1 AAA target (third-party audit on roadmap, not completed), zero runtime dependencies in core, tamper-evident SHA-256 audit trail. Read why we built it and how we keep it maintained.',
+    'TekiVex UI is a React component library that ships with a published threat model. 183 components, built to WCAG 2.1 AA (no third-party audit yet), zero runtime dependencies in core, tamper-evident SHA-256 audit trail. Read why we built it and how we keep it maintained.',
 };
 
 export function About() {
@@ -14,7 +14,7 @@ export function About() {
     <PageShell
       title="About TekiVex UI"
       eyebrow="About"
-      subtitle="The React component library that ships with a threat model. 116 components, WCAG 2.1 AAA target (third-party audit on roadmap, not completed), zero runtime dependencies in core."
+      subtitle="The React component library that ships with a threat model. 183 components, built to WCAG 2.1 AA (no third-party audit yet), zero runtime dependencies in core."
       breadcrumbs={[{ label: 'About' }]}
       updated="2026-05-02"
     >
@@ -29,7 +29,7 @@ export function About() {
       </p>
 
       <p>
-        After two years and 114 components, we think the result is worth sharing more widely.
+        After two years and 183 components, we think the result is worth sharing more widely.
         This page covers what's in the library, the principles behind it, and how we plan to
         keep it sustainable.
       </p>
@@ -135,7 +135,7 @@ export function About() {
           Read the <Link to="/blog">engineering blog</Link>
         </li>
         <li>
-          File a <a href="https://github.com/007krcs/tekivex-ui/issues">bug or feature request</a>
+          File a <a href="https://github.com/novaai0401-ui/tekivex-ui/issues">bug or feature request</a>
         </li>
         <li>
           Reach the team via the <Link to="/contact">contact page</Link>

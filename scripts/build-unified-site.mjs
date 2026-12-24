@@ -47,6 +47,7 @@ import {
 } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fixLinks } from './site-links.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -323,11 +324,11 @@ if (!astroSucceeded) {
       </a>
     </div>
 
-    <p class="footnote">If a build step ran into trouble you're seeing this fallback page. The full 360° experience lives at <a href="/" style="color: #00f5d4;">/</a> once the React landing finishes building. <a href="https://github.com/007krcs/tekivex-ui/issues/new" style="color: #00f5d4;">Report an issue</a>.</p>
+    <p class="footnote">If a build step ran into trouble you're seeing this fallback page. The full 360° experience lives at <a href="/" style="color: #00f5d4;">/</a> once the React landing finishes building. <a href="https://github.com/novaai0401-ui/tekivex-ui/issues/new" style="color: #00f5d4;">Report an issue</a>.</p>
 
     <div class="links">
       <a href="https://www.npmjs.com/package/tekivex-ui">npm</a>
-      <a href="https://github.com/007krcs/tekivex-ui/issues">Report an issue</a>
+      <a href="https://github.com/novaai0401-ui/tekivex-ui/issues">Report an issue</a>
       <a href="/playground/">Playground</a>
       <a href="/book/">Catalog</a>
     </div>
@@ -571,6 +572,18 @@ for (const [src, dest] of SEO_SOURCES) {
   mkdirSync(dirname(destPath), { recursive: true });
   cpSync(srcPath, destPath);
   console.log(`  ✓ ${src} → ${dest} (overwrite)`);
+}
+
+// ── 5c. Internal links ───────────────────────────────────────────────────────
+//    Prefix the links Astro leaves without SITE_BASE, and refuse to publish a
+//    site with links to pages that do not exist.
+console.log('\nStep 5c — internal links');
+const links = fixLinks(DIST, SITE_BASE);
+console.log(`  ✓ ${links.fixed} links given the ${SITE_BASE || '/'} prefix`);
+if (links.broken.length > 0) {
+  console.error('✗ Build aborted: links to pages that do not exist:');
+  for (const link of links.broken) console.error(`    ${link}`);
+  process.exit(1);
 }
 
 // ── 6. Mirror to demo/dist so it works regardless of which path Render

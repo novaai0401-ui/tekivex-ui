@@ -50,7 +50,7 @@ const FAQS: { question: string; answer: string }[] = [
   {
     question: 'How do I report a bug or request a feature?',
     answer:
-      'File an issue on the public GitHub issue tracker at github.com/007krcs/tekivex-ui — the maintainers respond inside 24 hours on weekdays. For commercial enquiries, use the contact form at www.tekivex.com/ui/contact and the maintainers will get back to you.',
+      'File an issue on the public GitHub issue tracker at github.com/novaai0401-ui/tekivex-ui — the maintainers respond inside 24 hours on weekdays. For commercial enquiries, use the contact form at www.tekivex.com/ui/contact and the maintainers will get back to you.',
   },
 ];
 
@@ -112,7 +112,7 @@ export function BrandFaq() {
           family of npm packages — <code>tekivex-ui</code>, <code>tekivex-3d</code>, and{' '}
           <code>tekivex-pdf</code> — gives React developers a single, MIT-licensed
           source for accessible primitives, real WebGL 3D, holographic surfaces, and
-          browser-native PDF. 116 components, zero runtime dependencies.
+          browser-native PDF. 183 components, zero runtime dependencies.
         </p>
       </header>
 

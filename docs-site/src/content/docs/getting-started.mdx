@@ -3,7 +3,7 @@ title: Get started in 60 seconds
 description: Install tekivex-ui, wrap your app in ThemeProvider, import a component. Done.
 ---
 
-import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## Install
 
@@ -29,19 +29,6 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
     ```
   </TabItem>
 </Tabs>
-
-<Aside type="note" title="Package names — all unscoped">
-  All four published packages are **unscoped**:
-  - `tekivex-ui` — the main library
-  - `tekivex-security-core` — framework-agnostic security kernel
-  - `tekivex-audit` — static-analysis CLI
-  - `create-tekivex-app` — project scaffolder
-  
-  If you see `@tekivex/*` references in older docs, blog posts, or AI
-  assistants' suggestions, those are stale — the `@tekivex` npm scope was
-  never registered, so the unscoped names above are the only ones that exist
-  on the registry.
-</Aside>
 
 ## Three steps to a working app
 
@@ -73,7 +60,7 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
      return (
        <TkxCard>
          <TkxCardBody>
-           <TkxBadge variant="success">v2.7 ready</TkxBadge>
+           <TkxBadge variant="success">Ready</TkxBadge>
            <TkxButton style={{ marginLeft: 12 }}>Click me</TkxButton>
          </TkxCardBody>
        </TkxCard>
@@ -86,6 +73,34 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
    the rest of the matrix.
 
 </Steps>
+
+## Add a data grid
+
+Rows grouped by region, with a total for each group:
+
+```tsx
+import { TkxDataGrid, type DataGridColumn } from 'tekivex-ui';
+
+const rows = [
+  { id: 1, region: 'Europe', customer: 'Acorn', amount: 1200 },
+  { id: 2, region: 'Europe', customer: 'Birch', amount: 800 },
+  { id: 3, region: 'Americas', customer: 'Cedar', amount: 450 },
+];
+
+const columns: DataGridColumn[] = [
+  { key: 'region', header: 'Region', sortable: true },
+  { key: 'customer', header: 'Customer', sortable: true },
+  { key: 'amount', header: 'Amount', align: 'right', aggregate: 'sum' },
+];
+
+export function Orders() {
+  return <TkxDataGrid data={rows} rowKey="id" columns={columns} groupBy="region" />;
+}
+```
+
+See the [data grid docs](/components/data-grid/), or [paste a CSV](/csv-to-grid/)
+to get this code for your own data. Coming from MUI X? Read
+[how to move a grid over](/mui-data-grid-alternative/).
 
 ## What's next
 

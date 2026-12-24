@@ -817,6 +817,6 @@ npx @tekivex/figma-kit build
 - Docs:      https://www.tekivex.com/ui
 - Ecosystem: https://www.tekivex.com/ui/#/ecosystem
 - npm:       https://npmjs.com/package/tekivex-ui
-- GitHub:    https://github.com/007krcs/tekivex-ui
-- Issues:    https://github.com/007krcs/tekivex-ui/issues
+- GitHub:    https://github.com/novaai0401-ui/tekivex-ui
+- Issues:    https://github.com/novaai0401-ui/tekivex-ui/issues
 - License:   MIT

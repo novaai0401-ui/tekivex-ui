@@ -94,7 +94,7 @@ export function BlogExample() {
       title="Configurable blog"
       eyebrow="Examples · Blog"
       description="A complete blog application: write posts with a markdown editor, upload cover images, drop in syntax-highlighted code blocks, organise by category + tags, search the archive, configure your brand. All persisted in your browser — swap one file to point at a real backend."
-      sourceUrl="https://github.com/007krcs/tekivex-ui/tree/master/landing/src/pages/examples/blog"
+      sourceUrl="https://github.com/novaai0401-ui/tekivex-ui/tree/master/landing/src/pages/examples/blog"
       surface="light"
     >
       <BlogStyles primary={config.primaryColor} accent={config.accentColor} />

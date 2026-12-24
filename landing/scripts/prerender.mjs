@@ -110,10 +110,10 @@ const routes = [
     path: '/about',
     title: 'About TekiVex UI — Open-source React components built for production',
     description:
-      'TekiVex UI is an open-source React component library — 116 production components, a WebGL 3D toolkit, and a built-in security kernel. Read why we built it.',
+      'TekiVex UI is an open-source React component library — 183 production components, a WebGL 3D toolkit, and a built-in security kernel. Read why we built it.',
     h1: 'About TekiVex UI',
     body:
-      'TekiVex UI is an open-source React component library distributed under the MIT license. The Tekivex package family — tekivex-ui, tekivex-3d, and tekivex-pdf — gives React developers 113 accessible components, a real WebGL 3D toolkit, holographic surfaces, browser-native PDF, and printable templates.',
+      'TekiVex UI is an open-source React component library distributed under the MIT license. The Tekivex package family — tekivex-ui, tekivex-3d, and tekivex-pdf — gives React developers 183 accessible components, a real WebGL 3D toolkit, holographic surfaces, browser-native PDF, and printable templates.',
   },
   {
     path: '/contact',
