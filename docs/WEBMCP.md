@@ -682,13 +682,13 @@ This table is generated from the real-browser suite by
 
 ✅ passed · ❌ failed · — not applicable to this column
 
-- **Chromium:** chromium 160.0.8195.19
-- **Firefox:** firefox 162.0
+- **Chromium:** chromium 161.0.8219.4
+- **Firefox:** firefox 162.0.1
 - **WebKit:** webkit 27.2
-- **Chromium, WebMCP flag:** chromium 160.0.8195.19; page API document-model-context, agent API document.modelContext
+- **Chromium, WebMCP flag:** chromium 161.0.8219.4; page API document-model-context, agent API document.modelContext
 <!-- webmcp-compat:end -->
 
-Since Playwright 1.66, the Chromium that CI installs (160) has
+Since Playwright 1.66, the Chromium that CI installs (160 and later) has
 `document.modelContext` and its agent-side API, so the native tests run in
 CI and are in the table. With an older Chromium that has only the
 early-preview `navigator.modelContext`, they skip.
