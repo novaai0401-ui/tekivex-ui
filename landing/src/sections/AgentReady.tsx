@@ -175,7 +175,7 @@ export function AgentReady() {
             the <code style={{ fontFamily: MONO }}>navigator.modelContext</code> bridge is
             feature-detected. Reference:{' '}
             <a
-              href="https://github.com/007krcs/tekivex-ui/blob/master/docs/WEBMCP.md"
+              href="https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/WEBMCP.md"
               style={{ color: ACCENT_DARK, fontWeight: 600 }}
             >
               docs/WEBMCP.md

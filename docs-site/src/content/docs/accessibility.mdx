@@ -19,7 +19,7 @@ with a default verdict of *refuted* — only confirmed defects were kept.
 
 The result was **35 confirmed violations** (4 high, 26 medium, 5 low). We
 published the full findings in
-[`docs/A11Y-AUDIT.md`](https://github.com/007krcs/tekivex-ui/blob/master/docs/A11Y-AUDIT.md)
+[`docs/A11Y-AUDIT.md`](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/A11Y-AUDIT.md)
 and walked back the library's earlier unqualified "WCAG 2.1 AAA" claim, because
 it wasn't true. As of **v3.32.0, all 35 findings are fixed — nothing
 deferred** — each with regression tests.
@@ -164,7 +164,7 @@ the part that matters to users.
 - Every fix has regression tests — the suite grew from 2,058 to **2,168
   tests** across the four releases (`tests/a11y-high-fixes.test.tsx`,
   `tests/a11y-low-fixes.test.tsx`, and per-component suites).
-- The [audit document](https://github.com/007krcs/tekivex-ui/blob/master/docs/A11Y-AUDIT.md)
+- The [audit document](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/A11Y-AUDIT.md)
   preserves the original violation text of all 35 findings alongside what
   shipped, so the fixes are independently checkable.
 - This was an internal audit. It is thorough, but it is not a substitute for

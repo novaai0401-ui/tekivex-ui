@@ -41,6 +41,7 @@ For every publish of `tekivex-ui`, `@tekivex/security-core`, `@tekivex/audit`, o
 - [ ] Release PR merged: bumps `version` in `package.json` and adds a `## [X.Y.Z] — YYYY-MM-DD` section to `CHANGELOG.md`. No tag to push: on master, `.github/workflows/publish.yml` sees a version npm doesn't have, runs the checks, publishes with provenance (npm Trusted Publishing) and creates the tag and GitHub release. The tag points at the release commit (the merge that set the version), even when a later push's run publishes. `node scripts/release-check.mjs` shows locally what it will do.
 - [ ] `publish` workflow green on the merge commit
 - [ ] Verify: `npm view tekivex-ui dist-tags`
+- [ ] For `create-tekivex-app`: bump its own version; `publish-starter.yml` publishes it on merge
 - [ ] Smoke install: `npx create-tekivex-app@latest /tmp/smoke && cd /tmp/smoke && npm run build`
 - [ ] GitHub release created with CHANGELOG excerpt (done by the workflow)
 - [ ] Docs deployed: `tekivex.dev` serves new version header

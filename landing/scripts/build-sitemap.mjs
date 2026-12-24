@@ -59,6 +59,8 @@ const blogPosts = extractBlogPosts(join(ROOT, 'src/pages/blog/posts.ts'));
 
 const staticRoutes = [
   { loc: '/',                       changefreq: 'weekly',  priority: '1.0'  },
+  { loc: '/csv-to-grid',            changefreq: 'monthly', priority: '0.95' },
+  { loc: '/mui-data-grid-alternative', changefreq: 'monthly', priority: '0.95' },
   { loc: '/about',                  changefreq: 'monthly', priority: '0.8'  },
   { loc: '/contact',                changefreq: 'monthly', priority: '0.6'  },
   { loc: '/privacy',                changefreq: 'yearly',  priority: '0.4'  },
@@ -131,11 +133,11 @@ const humans = [
   '/* TEAM */',
   '  Project: TekiVex UI',
   '  Site:    https://www.tekivex.com/ui',
-  '  Source:  https://github.com/007krcs/tekivex-ui',
+  '  Source:  https://github.com/novaai0401-ui/tekivex-ui',
   '',
   '/* SITE */',
   `  Last update: ${TODAY}`,
-  '  Standards: HTML5, CSS3, ES2022, WCAG 2.1 AAA',
+  '  Standards: HTML5, CSS3, ES2022, WCAG 2.1 AA',
   '  Components: React 19, three.js, recharts',
   '  Components count: 113',
   '  Packages: tekivex-ui, tekivex-3d, tekivex-pdf',

@@ -5,7 +5,7 @@
 #
 # Manual setup (one-time):
 #   1. Visit pages.cloudflare.com
-#   2. Create project → Connect to GitHub → 007krcs/tekivex-ui
+#   2. Create project → Connect to GitHub → novaai0401-ui/tekivex-ui
 #   3. Build configuration:
 #        Framework preset:  Astro
 #        Build command:     cd docs-site && npm install && npm run build

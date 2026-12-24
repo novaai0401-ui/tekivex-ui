@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.3.1] — 2026-12-24
+
+Fixes for `TkxDataGrid`. If you use the built-in `avg`, `min` or `max` on data with blank cells, the numbers will change: they were wrong before.
+
+### Fixed
+- **`TkxDataGrid` averages and minimums ignore blank cells.** `null` and empty strings counted as 0 in the built-in `avg`, `min` and `max`, so one blank cell pulled an average down.
+- **`TkxDataGrid` accessibility:**
+  - A grouped grid now has the role `treegrid` (was `grid`), because its rows carry `aria-level`. Tests that find a grouped grid with `getByRole('grid')` need `treegrid`.
+  - The filter row has a plain cell, not an empty header, above columns that have no filter.
+  - The export button's name starts with its visible text: "Export CSV: …" (was "Export … as CSV").
+- **`TkxDataGrid`** column headers follow the column's `align`. They were always left-aligned.
+
+## [5.3.0] — 2026-12-24
+
+Faster grouped and tree data in `TkxDataGrid`, a new audio player and media recorder, and a rebuilt video player.
+
+**Before you upgrade.** No props or exports were removed, but two fixes change behaviour. They ship in a minor release as accessibility and security fixes, an exception to VERSIONING.md's rule that behaviour changes wait for a major:
+- Six components have new accessible names, so tests or automation that find their controls by name may need updating. See "Label in Name" under Fixed.
+- `TkxVideoPlayer` drops a `data:image/svg+xml` poster. See its entry under Fixed.
+
+### Changed
+- **MCP component catalog** (`tekivex-ui/mcp`) regenerated: it now describes `TkxAudioPlayer`, `TkxMediaRecorder` and the new `TkxVideoPlayer` props. The `mcp` entry budget goes from 63.8 KB to 67.0 KB.
+
 ### Added
 - **`TkxMediaRecorder`** (new; Sprint 4 of `docs/media-plan.md`): records the microphone, the camera or the screen.
   - **Before recording:** a source switcher, microphone and camera pickers, a live level meter, a live preview, and permission and error states (permission denied, no device, device in use, insecure page, not supported).

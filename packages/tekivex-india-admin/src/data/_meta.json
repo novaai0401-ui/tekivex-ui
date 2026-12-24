@@ -10,7 +10,7 @@
   "coverage": {
     "states": "complete (28 states + 8 UTs)",
     "districts": "complete (snapshot of all listed districts)",
-    "subDistricts": "PARTIAL — v0.1-alpha ships sub-districts for a representative subset of districts (one per state) so the API contract is exercised end-to-end. Full sub-district coverage tracked at https://github.com/007krcs/tekivex-ui/issues with milestone v0.2."
+    "subDistricts": "PARTIAL — v0.1-alpha ships sub-districts for a representative subset of districts (one per state) so the API contract is exercised end-to-end. Full sub-district coverage tracked at https://github.com/novaai0401-ui/tekivex-ui/issues with milestone v0.2."
   },
   "regionalSubDistrictTerms": {
     "rationale": "GoI's LGD calls this admin level 'sub-district' canonically. Regional/state government terminology varies. This map produces the user-facing label per state.",

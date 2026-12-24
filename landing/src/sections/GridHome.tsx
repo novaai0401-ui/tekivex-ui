@@ -135,6 +135,10 @@ export function GridHome() {
           showExport
           exportFileName="orders"
         />
+        <p>
+          <a href={withBase('/csv-to-grid/')}>Try it with your own data</a>: paste a CSV, then share the grid or
+          copy its code.
+        </p>
       </section>
 
       <section aria-labelledby="compare-heading">
@@ -162,7 +166,8 @@ export function GridHome() {
         <p>
           <strong>Choose MUI X if you need</strong> column reordering, sorting by several columns at once, Excel
           export, clipboard paste or expandable detail panels. Our grid does not have these yet. MUI X also
-          has far more production use than we do.
+          has far more production use than we do.{' '}
+          <a href={withBase('/mui-data-grid-alternative/')}>Full comparison and how to move a grid over</a>.
         </p>
         <p className="grid-home-note">
           Checked against the @mui/x-data-grid {MUI_VERSION} npm packages, {CHECKED}. Something wrong?{' '}

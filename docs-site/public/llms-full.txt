@@ -5,8 +5,8 @@
 > and LLMs to ingest the complete documentation in one fetch. The curated
 > link map is at https://www.tekivex.com/ui/llms.txt. Canonical HTML docs at https://www.tekivex.com/ui/.
 
-Generated from 148 documentation pages. Source of truth:
-https://github.com/007krcs/tekivex-ui (docs-site/src/content/docs).
+Generated from 153 documentation pages. Source of truth:
+https://github.com/novaai0401-ui/tekivex-ui (docs-site/src/content/docs).
 
 ================================================================================
 
@@ -39,17 +39,6 @@ Install tekivex-ui, wrap your app in ThemeProvider, import a component. Done.
     ```
   
 
-  All four published packages are **unscoped**:
-  - `tekivex-ui` — the main library
-  - `tekivex-security-core` — framework-agnostic security kernel
-  - `tekivex-audit` — static-analysis CLI
-  - `create-tekivex-app` — project scaffolder
-  
-  If you see `@tekivex/*` references in older docs, blog posts, or AI
-  assistants' suggestions, those are stale — the `@tekivex` npm scope was
-  never registered, so the unscoped names above are the only ones that exist
-  on the registry.
-
 ## Three steps to a working app
 
 1. **Wrap your app in `ThemeProvider`** and load the stylesheet once.
@@ -78,7 +67,7 @@ Install tekivex-ui, wrap your app in ThemeProvider, import a component. Done.
      return (
        
          
-           v2.7 ready
+           Ready
            Click me
          
        
@@ -89,6 +78,33 @@ Install tekivex-ui, wrap your app in ThemeProvider, import a component. Done.
 3. **Configure your bundler** (most don't need any config). See the
    [Bundlers page](/bundlers/) for Vite, Webpack 5, Next.js, Remix, and
    the rest of the matrix.
+
+## Add a data grid
+
+Rows grouped by region, with a total for each group:
+
+```tsx
+
+const rows = [
+  { id: 1, region: 'Europe', customer: 'Acorn', amount: 1200 },
+  { id: 2, region: 'Europe', customer: 'Birch', amount: 800 },
+  { id: 3, region: 'Americas', customer: 'Cedar', amount: 450 },
+];
+
+const columns: DataGridColumn[] = [
+  { key: 'region', header: 'Region', sortable: true },
+  { key: 'customer', header: 'Customer', sortable: true },
+  { key: 'amount', header: 'Amount', align: 'right', aggregate: 'sum' },
+];
+
+export function Orders() {
+  return ;
+}
+```
+
+See the [data grid docs](/components/data-grid/), or [paste a CSV](/csv-to-grid/)
+to get this code for your own data. Coming from MUI X? Read
+[how to move a grid over](/mui-data-grid-alternative/).
 
 ## What's next
 
@@ -258,7 +274,7 @@ export function HealthCheck() {
 
 If you see a styled card and a button, the integration is correct.
 
-  [Open an issue](https://github.com/007krcs/tekivex-ui/issues/new) with your
+  [Open an issue](https://github.com/novaai0401-ui/tekivex-ui/issues/new) with your
   config and we'll add a recipe within 48 hours.
 
 --------------------------------------------------------------------------------
@@ -294,10 +310,38 @@ function MyComponent() {
 }
 ```
 
+## High contrast
+
+Two OS settings ask for more contrast, and TekiVex handles both:
+
+- **"Increase contrast"** (`prefers-contrast: more`, macOS, iOS, Windows,
+  GNOME). With no `theme` prop, `ThemeProvider` swaps in `highContrastLight`
+  or `highContrastDark`, whichever matches the scheme it would otherwise use.
+  Every text token in both themes is at least 7:1 (WCAG AAA) on `bg`,
+  `surface` and `surfaceAlt`. An explicit `theme` is never replaced.
+
+  ```tsx
+  …                                // follows the OS
+  … // never swaps
+  …
+  ```
+
+  Both themes are exported, so you can also pass one directly:
+  ``.
+
+- **Forced colours** (Windows High Contrast). The browser replaces every
+  colour with the user's system palette, so theme tokens do not apply. The
+  components keep a `Highlight` focus outline, visible boundaries on buttons
+  and the slider track, and distinct checked states, using system colours
+  only. The stylesheet is added once at runtime and is also in
+  `tekivex-ui/styles` for server-rendered pages.
+
+Both are tested in a real browser: `tests/browser/high-contrast.spec.ts`.
+
 ## Custom themes
 
-Built-in: `quantumDark` (default for dark) and `auroraLight` (default for
-light). Compose your own via `createTheme`:
+Built-in: `quantumDark` (default for dark), `auroraLight` (default for
+light), and `highContrastLight` / `highContrastDark` (see above). Compose your own via `createTheme`:
 
 ```tsx
 
@@ -314,6 +358,93 @@ contrast that fails WCAG AA logs a console warning.
 
   Passing `theme={...}` explicitly behaves exactly like v2.6 — the new
   `mode` prop is purely additive.
+
+## Bring your own tokens
+
+Already have a design system? You don't have to re-declare it as a TekiVex
+theme object. Every component paints from `var(--tkx-<token>)`, so the only
+thing TekiVex needs is a mapping from its twelve tokens to the colours you
+already own. Three ways to supply it, pick whichever fits your stack.
+
+`themeFromCSSVars` builds a `ThemeTokens` whose values are `var()` references
+to **your** custom properties. Anything you don't map falls back to a base
+theme (`auroraLight` by default — pass `quantumDark` or your own as the second
+argument).
+
+```tsx
+
+const theme = themeFromCSSVars(
+  {
+    bg: '--app-canvas',
+    surface: '--app-card',
+    text: '--app-fg',
+    primary: '--brand-500',
+    danger: '--red-600',
+  },
+  quantumDark, // base for unmapped tokens + the var() fallback
+);
+// theme.primary === 'var(--brand-500, #00f5d4)'
+
+{children}
+```
+
+The provider emits `--tkx-primary: var(--brand-500, #00f5d4)`, so components
+follow your variable live — including your own dark-mode toggle, because the
+colour resolves in CSS, not in JS. Contrast checks are skipped for `var()`
+tokens (the browser is the only one who knows the real colour); a one-time
+`console.info` in development says so. To audit the resolved palette at
+runtime, call `readThemeFromDOM()` — it returns the computed `--tkx-*` values
+in the browser and `null` on the server.
+
+`tekivex-ui/tailwind` ships a dependency-free preset that maps Tailwind
+utilities onto the same `--tkx-*` variables, so your markup and TekiVex
+components read from one source of truth.
+
+```js
+// tailwind.config.js  (Tailwind v3, or v4 via @config)
+
+export default {
+  presets: [tekivexPreset],
+  content: ['./src/**/*.{ts,tsx}'],
+};
+```
+
+```tsx
+<div className="bg-tkx-surface text-tkx-text border border-tkx-border rounded-tkx-lg shadow-tkx-md">
+  Same palette, no glue code
+</div>
+```
+
+Colours are `tkx-bg`, `tkx-surface`, `tkx-surface-alt`, `tkx-border`,
+`tkx-text`, `tkx-text-muted`, `tkx-primary`, `tkx-secondary`, `tkx-danger`,
+`tkx-warning`, `tkx-success`, `tkx-info`. Radii (`rounded-tkx-md`), shadows
+(`shadow-tkx-lg`) and z-index (`z-tkx-modal`) come from the exported
+`radii` / `shadows` / `zIndex` scales.
+
+Prefer a stylesheet over a provider (or want the variables available before
+React hydrates)? Render any theme to a CSS block and paste it into your
+globals:
+
+```ts
+
+console.log(tekivexCssVariables(auroraLight));
+console.log(tekivexCssVariables(quantumDark, { selector: 'html[data-theme="dark"]' }));
+```
+
+```css
+:root {
+  --tkx-bg: #f8f6f1;
+  --tkx-surface: #ffffff;
+  /* … all twelve tokens, plus --tkx-radius-*, --tkx-shadow-*, --tkx-z-* */
+}
+html[data-theme="dark"] {
+  --tkx-bg: #0a0a0f;
+  /* … */
+}
+```
+
+Pass `{ includeScales: false }` for colours only. Tailwind v4 users can drop
+the same block inside `@theme { … }`.
 
 ## Palette generator
 
@@ -354,29 +485,46 @@ you actually use.
 
 ## React Server Components
 URL: https://www.tekivex.com/ui/rsc/
-13 components in tekivex-ui render in Next.js App Router, Remix, and any RSC-capable framework — no "use client" required.
+Five tekivex-ui components render as Server Components with zero client JavaScript. Everything else is a Client Component — this page says exactly which, and why.
 
-13 components in `tekivex-ui` are RSC-compatible: they use no hooks, no
-browser APIs, and no event handlers, so they render on the server in
-Next.js App Router (or any other RSC framework) without `"use client"`.
+Five components in `tekivex-ui` are RSC-safe: they call no hook, use no browser
+API, and attach no event handler, so they render on the server in Next.js App
+Router (or any RSC framework) without `"use client"` and ship **no JavaScript**
+to the browser.
 
-## The 13 server-safe components
+This page previously listed 13 components as RSC-compatible. That was wrong —
+every one of them shipped a `'use client'` directive and rendered as a Client
+Component, so the promise on this page did not hold. The list below is now
+verified by `tests/rsc-safety.test.ts`, which fails the build if a component
+named here calls a hook or carries the directive, and equally if any other
+component silently drops it.
+
+## The five server-safe components
 
 | Component | Notes |
 |---|---|
 | `TkxBadge` | Status pill |
-| `TkxAvatar` | User avatar with initials fallback |
-| `TkxDivider` | Horizontal/vertical separator |
-| `TkxTypography` | Headings, paragraphs, captions |
-| `TkxSkeleton` | Loading shimmer placeholder |
-| `TkxSpin` | Spinner / loader |
+| `TkxDivider` | Horizontal / vertical separator |
 | `TkxEmpty` | Empty-state placeholder |
-| `TkxStatistic` | Animated numeric KPI |
-| `TkxTag` | Inline tag with optional close button |
-| `TkxCard` | Card container + Header/Body/Footer |
-| `TkxAlert` | Status alert (info/success/warning/danger) |
-| `TkxProgress` | Linear / circular progress |
-| `TkxTimeline` | Vertical timeline of events |
+| `TkxIcon` | Icon set |
+| `TkxSparkline` | Inline trend chart (pure SVG) |
+
+## Why the rest are Client Components
+
+Every other component calls `useTheme()`, which reads React context, or else
+uses state, refs, or event handlers. Context is not available in Server
+Components, so those have to stay client-side.
+
+The five above escape it because of the CSS-variable change in 4.1.0:
+components paint with `var(--tkx-token, fallback)` rather than a resolved hex
+value, and `ThemeProvider` defines those variables on the DOM. A purely
+presentational component can therefore emit the variable reference directly —
+through the React-free `cssTokens` module — and let CSS resolve it. Theming,
+including live theme switching, keeps working with no JavaScript at all,
+because the resolution happens in CSS rather than in JS.
+
+That is also the recipe for widening this list: remove a component's
+dependency on context, rather than just removing its directive.
 
 ## Usage in Next.js App Router
 
@@ -389,33 +537,35 @@ export default async function Dashboard() {
   }).then(r => r.json());
 
   return (
-    
+    <section>
+      {data.status}
       
-        
       
-    
+    </section>
   );
 }
 ```
 
-No `"use client"`. The HTML ships fully rendered on first byte.
+No `"use client"`, and no JavaScript shipped for those three. The HTML arrives
+fully rendered on first byte.
 
 ## When you need a client component
 
 Anything interactive — buttons with `onClick`, forms with `onChange`, modals,
-the image editor, the captcha — must be in a client boundary. The convention
-is to keep your `'use client'` boundaries small and leaf-level:
+the image editor, the captcha — must sit in a client boundary, as must any
+component that reads the theme through context (which today is everything not
+in the table above). The convention is to keep your `'use client'` boundaries
+small and leaf-level:
 
 ```tsx
 // app/page.tsx — Server
 
 export default function Page() {
   return (
-    
+    <section>
+      Beta
       
-        
-      
-    
+    </section>
   );
 }
 
@@ -425,8 +575,8 @@ export default function Page() {
 // …
 ```
 
-The Server Component still ships the Card structure on first byte; only the
-form hydrates.
+The Server Component still ships the surrounding structure on first byte; only
+the form hydrates.
 
 --------------------------------------------------------------------------------
 
@@ -444,7 +594,7 @@ component** — designed to be readable in under 60 seconds.
 
 If you find yourself hand-rolling something that's not here, that's a real
 signal — open an issue at
-[github.com/007krcs/tekivex-ui/issues](https://github.com/007krcs/tekivex-ui/issues)
+[github.com/novaai0401-ui/tekivex-ui/issues](https://github.com/novaai0401-ui/tekivex-ui/issues)
 and we'll add a row (or a component).
 
 ---
@@ -665,7 +815,7 @@ Three possibilities:
    the trade-off you're weighing. The decision criteria belong on this
    page if they aren't already.
 
-The library has 116 production components and most consumers use 15-25 of
+The library has 183 production components and most consumers use 15-25 of
 them. The discoverability gap is real. This page is the first attempt to
 close it — feedback welcome.
 
@@ -782,7 +932,7 @@ The packages you reach for first.
 
 | Package | What it does | Install when… |
 |---|---|---|
-| [`tekivex-ui`](https://www.npmjs.com/package/tekivex-ui) | The main React component library — 116 components, WCAG 2.1 AAA, security kernel, charts, headless primitives, 44 locales | …you're building a React UI |
+| [`tekivex-ui`](https://www.npmjs.com/package/tekivex-ui) | The main React component library — 183 components, WCAG 2.1 AA + APG patterns, security kernel, charts, headless primitives, 44 locales | …you're building a React UI |
 | [`create-tekivex-app`](https://www.npmjs.com/package/create-tekivex-app) | Scaffolds a new React + Vite project with `tekivex-ui` pre-wired, CSP headers, dark/light theme, TypeScript, ESLint | …you're starting a fresh app from scratch |
 | [`tekivex-add`](https://www.npmjs.com/package/tekivex-add) | shadcn-style component scaffolder — copies the source of a single `tekivex-ui` component into your project so you can fork-edit it | …you have an existing app and want to own the source of one component, not import it |
 
@@ -1078,7 +1228,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 For the longer technical writeup — including the
 `Cannot read properties of undefined (reading 'call')` chunk-shape
-issue that bit pre-v3.18 — see [`TROUBLESHOOTING.md` § 2 (Hydration mismatch)](https://github.com/007krcs/tekivex-ui/blob/master/TROUBLESHOOTING.md).
+issue that bit pre-v3.18 — see [`TROUBLESHOOTING.md` § 2 (Hydration mismatch)](https://github.com/novaai0401-ui/tekivex-ui/blob/master/TROUBLESHOOTING.md).
 
 ## What's built-in
 
@@ -1156,7 +1306,7 @@ cold load even with the init script wired up.
 
 ## Related
 
-- [`TROUBLESHOOTING.md` § 2 — Hydration mismatch](https://github.com/007krcs/tekivex-ui/blob/master/TROUBLESHOOTING.md) — the longer technical writeup, including the pre-v3.18 chunk-shape root cause
+- [`TROUBLESHOOTING.md` § 2 — Hydration mismatch](https://github.com/novaai0401-ui/tekivex-ui/blob/master/TROUBLESHOOTING.md) — the longer technical writeup, including the pre-v3.18 chunk-shape root cause
 - [`secure-file-upload`](/recipes/secure-file-upload/) — pairs naturally; both follow the "library gives the primitive, you wire CI enforcement" pattern
 - [`pii-redaction-before-llm`](/recipes/pii-redaction-before-llm/) — same headless-export pattern for `tekivex-ui/headless` consumers
 - Combine with `prefersReducedMotion()` (also in `tekivex-ui/headless`) for the full accessibility-first dark-mode story — palette + motion + contrast verified together
@@ -1170,7 +1320,7 @@ Debounced, race-condition-safe "is this username available?" checks — without 
 
 Naive async validation fires a `fetch` on every keystroke, hammers your auth
 API, races itself, and ends up showing the user a stale result that
-contradicts what they just typed. `useFormState` ships `validateAsync`,
+contradicts what they just typed. `useFormFields` ships `validateAsync`,
 `debounceMs`, and a per-field `validating` flag so the safe version is the
 default version.
 
@@ -1226,7 +1376,7 @@ async function checkUsername(value: string): Promise<string | null> {
 }
 
 export function SignupForm() {
-  const form = useFormState({
+  const form = useFormFields({
     initialValues: { username: '' },
     validateAsync: {
       username: (value) => checkUsername(String(value ?? '')),
@@ -1282,7 +1432,7 @@ async function checkEmailRegistered(value: string): Promise<string | null> {
 }
 
 export function SignupForm() {
-  const form = useFormState({
+  const form = useFormFields({
     initialValues: { email: '', password: '' },
     validate: zodResolver(schema),
     validateAsync: {
@@ -1344,7 +1494,7 @@ spinner across all fields.
 ### Real-world wiring — racing requests
 
 The library handles cancellation. Source comment from
-`useFormState.ts`:
+`useFormFields.ts`:
 
 > If the value changes again before the validator resolves, the
 > in-flight call is cancelled (its result is ignored — no state
@@ -1371,7 +1521,7 @@ validateAsync: {
 ```
 
 This is covered by the test `cancelled async validators do not update
-state` in `tests/useFormState-async.test.tsx`: a first call's resolved
+state` in `tests/useFormFields-async.test.tsx`: a first call's resolved
 "STALE" result is dropped because a second `setValue` bumped the
 token, and `asyncErrors.name` stays `undefined`.
 
@@ -1498,14 +1648,14 @@ fires, so the validator always sees the freshest input even if it
 was scheduled five keystrokes ago. Don't memo-capture `values` from
 outside; trust the function arguments.
 
-**Submit doesn't auto-block on `validating`.** Neither `useFormState`
+**Submit doesn't auto-block on `validating`.** Neither `useFormFields`
 nor `useFormWithZod`'s `handleSubmit` checks the `validating` map
 before running. Your submit handler is responsible for
 short-circuiting if `Object.keys(form.validating).length > 0`.
 
 ## Related
 
-- `useFormState` — the underlying primitive (API reference page pending)
+- `useFormFields` — the underlying primitive (API reference page pending)
 - `useFormWithZod` — Zod resolver that composes with this (page pending)
 - `createRHFBindings` — React Hook Form adapter (RHF has its own
   async validation; use that if you're already on RHF; page pending)
@@ -1813,7 +1963,7 @@ function buildComplianceExport(window: { from: number; to: number }) {
 
 ## Related
 
-- [Security threat model](https://github.com/007krcs/tekivex-ui/blob/master/docs/SECURITY-THREAT-MODEL.md) —
+- [Security threat model](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/SECURITY-THREAT-MODEL.md) —
   the full set of attacker assumptions the library defends against
 - [`scrubPII()`](/security/#scrubpii) — redact PII before you put it
   anywhere a log can see it
@@ -2155,7 +2305,7 @@ cell editing, `TkxTreeView` is the lighter pick. The tipping point is
 
 - [`TkxDataGrid` reference](/components/data-grid/) — full prop surface
 - [`TkxTreeView`](/components/tree-view/) — when you don't need columns
-- [Quick reference](/quick-reference/) — use-case index across all 116 components
+- [Quick reference](/quick-reference/) — use-case index across all 183 components
 
 --------------------------------------------------------------------------------
 
@@ -2177,7 +2327,7 @@ primitive defends against AND what it does not.
 | [PII redaction before LLM](/recipes/pii-redaction-before-llm/) | Strip SSN, Luhn-validated cards, email, phone, API keys before crossing the boundary to OpenAI / Anthropic / analytics | `scrubPII()` |
 | [Peer chat with media](/recipes/peer-chat-with-media/) | Real-people messaging with attachments, reactions, replies, edit/delete, delivery states, typing indicator | `TkxPeerChat` + `sniffMimeType` |
 | [DataGrid with tree data](/recipes/data-grid-with-tree-data/) | Org chart, file browser, or chart of accounts as a sortable, editable grid with disclosure carets | `TkxDataGrid` with `childRowsKey` |
-| [Async field validation](/recipes/async-field-validation/) | "Is this username available?" / "Does this email already have an account?" — debounced, race-condition-safe, cancellable | `useFormState` `validateAsync` |
+| [Async field validation](/recipes/async-field-validation/) | "Is this username available?" / "Does this email already have an account?" — debounced, race-condition-safe, cancellable | `useFormFields` `validateAsync` |
 | [AAA dark mode (SSR-safe)](/recipes/aaa-dark-mode-ssr-safe/) | Theme toggle that survives Next.js / Remix SSR with no hydration mismatch and no FOUC, with verified ≥7:1 contrast on both modes | `ThemeProvider` + `themeInitScript()` + `meetsAAA()` |
 | [India address form](/recipes/india-address-form/) | Cascading Country → State → District → Sub-district → PIN picker with region-correct labels (Taluka / Tehsil / Mandal / Block) — both PIN lookup and explicit dropdowns | `TkxAddressInput` + `tekivex-india-admin` (or bring-your-own loader) |
 
@@ -2191,7 +2341,7 @@ FERPA-aligned student records.
 ## What's coming next on the recipe side
 
 If you've hand-rolled something for a non-obvious case, open an issue at
-[github.com/007krcs/tekivex-ui/issues](https://github.com/007krcs/tekivex-ui/issues)
+[github.com/novaai0401-ui/tekivex-ui/issues](https://github.com/novaai0401-ui/tekivex-ui/issues)
 and we'll write the recipe.
 
 Candidate recipes on the v3.20 wishlist:
@@ -2474,7 +2624,7 @@ by the Ministry of Panchayati Raj, and published under the **Government
 Open Data License — India (GODL-India v1.0)**.
 
 If you ship a product using this data, paste the attribution string from
-the [`tekivex-india-admin` README](https://github.com/007krcs/tekivex-ui/tree/master/packages/tekivex-india-admin#attribution-for-downstream-consumers)
+the [`tekivex-india-admin` README](https://github.com/novaai0401-ui/tekivex-ui/tree/master/packages/tekivex-india-admin#attribution-for-downstream-consumers)
 into your app's NOTICES / About / Credits page.
 
 The companion package strictly excludes GoI / state-government crests,
@@ -3088,7 +3238,7 @@ numeric string.
 
 Patterns are applied in declared order: SSN → credit card → email →
 phone → API key. Source is in
-[`src/engine/security.ts`](https://github.com/007krcs/tekivex-ui/blob/master/src/engine/security.ts)
+[`src/engine/security.ts`](https://github.com/novaai0401-ui/tekivex-ui/blob/master/src/engine/security.ts)
 under `PII_PATTERNS`.
 
 ## What it does NOT redact
@@ -3170,7 +3320,7 @@ but only ~1 in 10 will pass Verhoeff.
 
 - [Audit trail recipe](/recipes/audit-trail/) — log every redactor
   invocation so you can prove no PII left your perimeter.
-- [Security threat model](https://github.com/007krcs/tekivex-ui/blob/master/docs/SECURITY-THREAT-MODEL.md)
+- [Security threat model](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/SECURITY-THREAT-MODEL.md)
   — full inventory of what `tekivex-ui/headless` defends against.
 - For India-specific PII (Aadhaar, PAN, Voter ID): use the validators
   from `tekivex-ui` directly. They're not yet integrated into
@@ -3388,7 +3538,7 @@ theme; consumer themes need their own check via `meetsAAA` from
 - [`TkxFileUpload` component reference](/components/file-upload/)
 - [Audit trail recipe](/recipes/audit-trail/) — log every accepted
   upload with a tamper-evident hash chain
-- [Security threat model](https://github.com/007krcs/tekivex-ui/blob/master/docs/SECURITY-THREAT-MODEL.md) —
+- [Security threat model](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/SECURITY-THREAT-MODEL.md) —
   full STRIDE coverage for the library's security primitives
 - [Quick reference: security primitives](/quick-reference/#security-primitives) —
   the other 10 functions in `tekivex-ui/headless`
@@ -3447,7 +3597,7 @@ are.
 | 45 CFR § 164.312 requirement | tekivex-ui primitive | What it does at the UI layer |
 |---|---|---|
 | (b) Audit controls — "Implement hardware, software, and/or procedural mechanisms that record and examine activity in information systems that contain or use electronic protected health information." | `audit()` + `getAuditLog()` + `verifyAuditIntegrity()` | Records a hash-chained event for every PHI-touching interaction at the React layer. Each entry is content-addressed by SHA-256 and chained to the previous entry, so any post-hoc edit is detectable. |
-| (c)(1) Integrity — "Implement policies and procedures to protect electronic protected health information from improper alteration or destruction." | `sanitizeUnicode()` + `sanitizeString()` + `sniffMimeType()` | Strips zero-width and bidirectional control characters (Trojan Source class), HTML-escapes free-text input before it ever reaches a render path, and verifies that uploaded files are actually the type they claim to be. |
+| (c)(1) Integrity — "Implement policies and procedures to protect electronic protected health information from improper alteration or destruction." | `sanitizeUnicode()` + `sanitizeString()` + `sniffMimeType()` | Strips zero-width and bidirectional control characters (Trojan Source class) plus C0 control characters from free-text input before it reaches a render path — where React escapes it as inert text — and verifies that uploaded files are actually the type they claim to be. |
 | (c)(2) Mechanism to authenticate electronic protected health information — "Implement electronic mechanisms to corroborate that electronic protected health information has not been altered or destroyed in an unauthorized manner." | `sha256Hex()` + `verifyAuditIntegrity()` | Audit entries embed the SHA-256 of the previous chain hash plus the current event payload. A one-bit change anywhere downstream breaks the chain in O(n). |
 | (e)(1) Transmission security — "Implement technical security measures to guard against unauthorized access to electronic protected health information that is being transmitted over an electronic communications network." | `scrubPII()` before outbound calls + `sniffMimeType()` on inbound files | Redacts SSN, Luhn-valid card numbers, email, phone, and `sk-`/`pk-`/`rk-` API keys from any string before it leaves the browser for a log sink or third-party service. Magic-byte verification rejects polyglot or Content-Type-spoofed uploads at the UI boundary. |
 
@@ -3483,7 +3633,7 @@ identity layer.
 
 `useFormWithZod` is the zero-runtime-dep adapter shipped in
 `tekivex-ui/headless`. It takes a Zod schema you've installed yourself
-and returns the same shape as `useFormState` plus a `handleSubmit`
+and returns the same shape as `useFormFields` plus a `handleSubmit`
 helper.
 
 ```tsx
@@ -3552,7 +3702,7 @@ A few things worth calling out before the next step:
   data URL produced by `TkxSignaturePad`, and the uploads are `File`
   objects produced by `TkxFileUpload`. We carry those alongside the
   form state and validate them in `handleSubmit`.
-- `dob` is a string in ISO format, not a `Date`. `useFormState` accepts
+- `dob` is a string in ISO format, not a `Date`. `useFormFields` accepts
   `string | number | boolean | string[] | null | undefined` for field
   values, so dates round-trip as ISO strings and the Zod refinement
   bounds-checks them.
@@ -4011,7 +4161,7 @@ Security Rule from § 164.312, and tekivex-ui addresses **none** of it:
   execution environment — assume any client validation can be
   bypassed.
 
-- **`useFormState` field values are `string | number | boolean |
+- **`useFormFields` field values are `string | number | boolean |
   string[] | null | undefined`.** Complex types (File, Blob, Date
   objects, Map) live outside the form state — that's why this
   blueprint keeps `cardFront`, `cardBack`, and the signature
@@ -4030,7 +4180,7 @@ Security Rule from § 164.312, and tekivex-ui addresses **none** of it:
 - [Security primitives in `/security/`](/security/) — the full
   list including `buildTkxCSP`, `installTrustedTypes`,
   `installFrameBuster`, `createRateLimiter`.
-- [Security threat model](https://github.com/007krcs/tekivex-ui/blob/master/docs/SECURITY-THREAT-MODEL.md) —
+- [Security threat model](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/SECURITY-THREAT-MODEL.md) —
   the STRIDE-shaped attacker assumptions tekivex-ui's security
   primitives are designed against.
 
@@ -5138,6 +5288,8 @@ categorical matrix instead, use [`TkxHeatmap`](/components/heatmap).
 
 ```
 
+## Custom colors
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -5579,10 +5731,11 @@ const [checked, setChecked] = useState(true);
 | Prop | Type | Required | Description |
 |---|---|---|---|
 | `label` | `ReactNode` |  |  |
+| `onChange` | `(checked: boolean, event: ChangeEvent) => void` |  | New checked state first, native event second — `onChange={setChecked}` works for controlled usage. |
 | `hint` | `string` |  |  |
 | `isInvalid` | `boolean` |  |  |
 | `errorMessage` | `string` |  |  |
-| `isIndeterminate` | `boolean` |  |  |
+| `isIndeterminate` | `boolean` |  | Mixed state: sets `input.indeterminate` and `aria-checked="mixed"`. |
 | `size` | `CheckboxSize` |  |  |
 | `colorScheme` | `'primary' \| 'success' \| 'danger' \| 'warning'` |  |  |
 
@@ -5611,8 +5764,18 @@ Multi-step checkout flow — address → payment → review. Composes inputs, su
 
 ```tsx
 
- console.log('paid', order)}
-  paymentProviders={['stripe', 'razorpay']}
+ {
+    // Ask your server to create the order, then return the provider config.
+    const { orderId } = await fetch('/api/orders', { method: 'POST' }).then(r => r.json());
+    return {
+      provider: 'razorpay',
+      publicKey: 'rzp_live_...',
+      orderId,
+      amount: 49900,
+      currency: 'INR',
+    };
+  }}
+  onComplete={({ address, payment }) => console.log('paid', payment.id, address)}
 />
 ```
 
@@ -5624,12 +5787,15 @@ shows a review-and-confirm screen with line totals + tax.
 
 | Prop | Type | Notes |
 |---|---|---|
-| `cart` | `CartItem[]` | line-item array |
-| `onComplete` | `(order) => void` | fires after successful payment |
-| `paymentProviders` | `('stripe' \| 'razorpay' \| 'paypal')[]` | order = display order |
-| `currency` | `string` | ISO-4217, default `'USD'` |
-| `taxRate` | `number` | 0–1, default `0` |
-| `country` | `string` | ISO-3166, default `'IN'` |
+| `items` | `CheckoutLineItem[]` | line-item array (required) |
+| `currency` | `string` | ISO-4217 (required) |
+| `paymentConfigFor` | `(address) => PaymentConfig \| Promise` | builds the razorpay / stripe / square config after the address step (required) |
+| `onComplete` | `({ address, payment }) => void` | fires after successful payment (required) |
+| `onCancel` | `() => void` | cancel / failure |
+| `taxRate` | `number` | 0–1, optional |
+| `shipping` | `number` | flat fee, optional |
+| `locale` | `string` | currency formatting, defaults to navigator language |
+| `initialAddress` | `Partial` | pre-fill from user profile |
 
 ## What it composes
 
@@ -6163,6 +6329,65 @@ const [selected, setSelected] = useState<string[]>([]);
 
 ```
 
+## Multi-level grouping
+
+`groupBy` accepts a single column key or an ordered array of keys. With an
+array the grid builds a nested group tree — rows are bucketed by the first
+key, each bucket is sub-grouped by the second, and so on. Every level's
+header row shows the group value, the number of leaf rows beneath it, and
+each column's `aggregate` computed over **all** leaf rows under that header,
+so totals roll up correctly at every level. Collapsing a header hides all
+of its descendants (sub-group headers and detail rows alike); re-expanding
+it restores the sub-groups' own expanded/collapsed state.
+
+```tsx
+ console.log(key, expanded)}
+  columns={[
+    { key: 'region', header: 'Region' },
+    { key: 'dept', header: 'Dept' },
+    { key: 'name', header: 'Name' },
+    { key: 'amount', header: 'Amount', aggregate: 'sum' },
+    { key: 'margin', header: 'Margin', aggregate: 'avg' },
+  ]}
+/>
+```
+
+### Group keys
+
+Keys passed to `defaultExpandedGroups` and received by `onGroupToggle` are
+**path keys**: the stringified group values from the root down, joined with
+`GROUP_KEY_SEPARATOR` (the ASCII unit separator, `'\u001F'`). That character
+cannot appear in ordinary cell text, so values containing `/`, `|`, `.` or
+any other printable character never collide with a nested path. Build keys
+with the exported helper rather than concatenating by hand:
+
+```ts
+
+groupPathKey('EMEA');           // 'EMEA'            — level 0
+groupPathKey('EMEA', 'Sales');  // 'EMEA\u001FSales' — level 1
+```
+
+A single-string `groupBy` (or a one-element array) keeps the plain,
+pre-existing keys — `'EMEA'`, not a path — so nothing changes for current
+callers.
+
+### Behaviour notes
+
+- **Sorting** applies inside each leaf group; group order follows the first
+  appearance of each value in the sorted data.
+- **Filtering** runs before grouping, so groups with no matching rows are
+  not rendered at any level.
+- **Indent**: nested headers indent by `level × indentSize` (default 24px),
+  the same prop used by tree data.
+- **Accessibility**: every header row is `role="row"` with
+  `aria-level={level + 1}`; detail rows carry `aria-level={depth + 1}`. The
+  first cell of each header is a `rowheader` exposing `aria-expanded` and an
+  `aria-controls` list of every rendered descendant row.
+- **Keyboard**: arrow keys move across nested headers and detail rows like
+  any other rows. On a header cell, `ArrowRight` expands a collapsed group,
+  `ArrowLeft` collapses an expanded one, and `Enter` / `Space` toggle.
+- `childRowsKey` (tree data) is still ignored when `groupBy` is set.
+
 ## Props
 
 | Prop | Type | Required | Description |
@@ -6195,6 +6420,10 @@ const [selected, setSelected] = useState<string[]>([]);
 | `hasMore` | `boolean` |  | Whether more data is available to load. When false, sentinel is hidden. |
 | `loadingMore` | `boolean` |  | Show a loading skeleton at the bottom while fetching more data. |
 | `loadMoreThreshold` | `number` |  | How many pixels from the bottom to trigger onLoadMore. Default: 200 |
+| `groupBy` | `string \| string[]` |  | Column key, or ordered list of keys for multi-level grouping. See [Multi-level grouping](#multi-level-grouping). |
+| `defaultExpandedGroups` | `'all' \| 'none' \| string[]` |  | Which groups start expanded. Default: `'all'`. Array entries are path keys (`groupPathKey`). |
+| `onGroupToggle` | `(groupKey: string, expanded: boolean) => void` |  | Fired when a group header is toggled; `groupKey` is the path key. |
+| `indentSize` | `number` |  | Pixels of indent per nesting level for tree data and nested group headers. Default: 24 |
 
 ## Accessibility
 
@@ -6313,6 +6542,112 @@ override:
 ## Source
 
 [`src/components/TkxDatePicker.tsx`](https://www.tekivex.com/ui)
+
+--------------------------------------------------------------------------------
+
+
+## TkxDescriptions
+URL: https://www.tekivex.com/ui/components/descriptions/
+Read-only key/value detail list for record-detail views. Bordered table or plain dl grid, responsive columns, span merging, header slots.
+
+A read-only key/value detail list — the "view record" screen every admin/CRUD
+app hand-rolls. Feed it an `items` array and it lays labels and values out on
+a column grid, as either a semantic `<dl>` (default) or a **bordered
+`<table>`** with proper `<th scope="row">` label cells.
+
+```tsx
+
+Edit}
+  items={[
+    { key: 'name', label: 'Name', children: 'Ada Lovelace' },
+    { key: 'email', label: 'Email', children: 'ada@example.com' },
+    { key: 'role', label: 'Role', children: 'Admin' },
+    { key: 'bio', label: 'Bio', children: 'First programmer.', span: 3 },
+  ]}
+/>
+```
+
+## Item shape
+
+Each entry in `items`:
+
+| Field | Type | Description |
+|---|---|---|
+| `label` | `ReactNode` | The key / field name. Strings are sanitized. |
+| `children` | `ReactNode` | The value. Strings are sanitized; nodes render as-is. |
+| `key` | `string` | Optional stable React key (falls back to index). |
+| `span` | `number` | Columns this item stretches across. Default 1. |
+
+## Plain vs bordered
+
+The default renders a `<dl>`/`<dt>`/`<dd>` list on a CSS grid — light, no
+lines, labels in `textMuted`:
+
+```tsx
+
+```
+
+`bordered` switches to a real `<table>`: label cells are `<th scope="row">`
+with a `surfaceAlt` background, value cells are `<td>`, and everything sits on
+a `border`-token grid. When `title` is set, the table also gets a
+visually-hidden `<caption>` for assistive tech.
+
+```tsx
+
+```
+
+## Layout & colon
+
+`layout="horizontal"` (default) puts the label beside the value and appends a
+`:` after each label in the plain variant; `colon={false}` removes it.
+`layout="vertical"` stacks the label above the value (never shows a colon).
+
+```tsx
+
+```
+
+## Responsive columns
+
+`column` takes a number (default `3`) or a breakpoint map:
+
+```tsx
+
+```
+
+The map resolves via `window.matchMedia` (sm ≥ 576px, md ≥ 768px, lg ≥ 992px);
+during SSR the largest defined breakpoint value is used, then the client
+corrects after mount.
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` | `TkxDescriptionsItem[]` | `[]` | The key/value entries. |
+| `title` | `ReactNode` | — | Header title above the list. |
+| `extra` | `ReactNode` | — | Right-aligned header slot (e.g. an Edit button). |
+| `column` | `number \| { xs?, sm?, md?, lg? }` | `3` | Columns per row, fixed or responsive. |
+| `bordered` | `boolean` | `false` | Render as a bordered `<table>` grid. |
+| `layout` | `'horizontal' \| 'vertical'` | `'horizontal'` | Label beside vs above the value. |
+| `size` | `'small' \| 'middle' \| 'large'` | `'middle'` | Cell padding scale. |
+| `colon` | `boolean` | `true` | Append `:` to labels (horizontal, non-bordered). |
+| `labelStyle` | `CSSProperties` | — | Extra styles for every label cell. |
+| `contentStyle` | `CSSProperties` | — | Extra styles for every value cell. |
+| `className` / `style` | — | — | Applied to the root element. |
+
+The component forwards its `ref` to the root `<div>`.
+
+## Gotchas
+
+  **`span` clamps to the current row.** Like Ant Design, an item's `span`
+  never exceeds the columns *remaining* in its row — `span={99}` on the last
+  slot of a 3-column row renders as span 1, it does not wrap or overflow. In
+  bordered mode the last cell of a partial row is additionally stretched to
+  fill the remainder so the table stays rectangular.
+
+  **The parent decides responsive columns.** `TkxDescriptions` only reacts to
+  the *viewport* via `matchMedia` — it does not observe its container. If it
+  lives in a resizable panel or split view, pass a numeric `column` derived
+  from your own container measurement instead of the breakpoint map.
 
 --------------------------------------------------------------------------------
 
@@ -6553,7 +6888,7 @@ URL: https://www.tekivex.com/ui/components/experimental/aichat-bubble/
 AIChatBubble — experimental React component from tekivex-ui. API not stable.
 
 This component lives in the `tekivex-ui/experimental` subpath. Its API may change or be removed
-  between minor versions. Pin your version explicitly and check the [CHANGELOG](https://github.com/007krcs/tekivex-ui/blob/master/CHANGELOG.md) before upgrading.
+  between minor versions. Pin your version explicitly and check the [CHANGELOG](https://github.com/novaai0401-ui/tekivex-ui/blob/master/CHANGELOG.md) before upgrading.
 
 ```tsx
 
@@ -6602,7 +6937,7 @@ URL: https://www.tekivex.com/ui/components/experimental/aiconfidence-bar/
 AIConfidenceBar — experimental React component from tekivex-ui. API not stable.
 
 This component lives in the `tekivex-ui/experimental` subpath. Its API may change or be removed
-  between minor versions. Pin your version explicitly and check the [CHANGELOG](https://github.com/007krcs/tekivex-ui/blob/master/CHANGELOG.md) before upgrading.
+  between minor versions. Pin your version explicitly and check the [CHANGELOG](https://github.com/novaai0401-ui/tekivex-ui/blob/master/CHANGELOG.md) before upgrading.
 
 ```tsx
 
@@ -6647,7 +6982,7 @@ URL: https://www.tekivex.com/ui/components/experimental/aithinking/
 AIThinking — experimental React component from tekivex-ui. API not stable.
 
 This component lives in the `tekivex-ui/experimental` subpath. Its API may change or be removed
-  between minor versions. Pin your version explicitly and check the [CHANGELOG](https://github.com/007krcs/tekivex-ui/blob/master/CHANGELOG.md) before upgrading.
+  between minor versions. Pin your version explicitly and check the [CHANGELOG](https://github.com/novaai0401-ui/tekivex-ui/blob/master/CHANGELOG.md) before upgrading.
 
 ```tsx
 
@@ -6692,7 +7027,7 @@ URL: https://www.tekivex.com/ui/components/experimental/quantum-form/
 QuantumForm — experimental React component from tekivex-ui. API not stable.
 
 This component lives in the `tekivex-ui/experimental` subpath. Its API may change or be removed
-  between minor versions. Pin your version explicitly and check the [CHANGELOG](https://github.com/007krcs/tekivex-ui/blob/master/CHANGELOG.md) before upgrading.
+  between minor versions. Pin your version explicitly and check the [CHANGELOG](https://github.com/novaai0401-ui/tekivex-ui/blob/master/CHANGELOG.md) before upgrading.
 
 ```tsx
 
@@ -7224,6 +7559,8 @@ multi-step conversion.
 
 ```
 
+## Horizontal orientation
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -7381,6 +7718,8 @@ colour of the band the current value falls into.
 
 ```
 
+## Ticks and custom range
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -7436,6 +7775,8 @@ instead.
 ```tsx
 
 ```
+
+## Diverging scale
 
 ## Props
 
@@ -7605,14 +7946,11 @@ the rendered component update in real time, open the
 
 ## All components
 URL: https://www.tekivex.com/ui/components/
-99 React components — primitives, complex widgets, AI-native, real-time, fintech, KYC.
+React components grouped by purpose, from primitives and forms to the data grid, charts and real-time widgets.
 
-`tekivex-ui` ships **99 components** across nine families. Each is
-self-tested against WCAG 2.1 AAA criteria, fully typed, tree-shakeable,
-and covered by the 1,798-test suite. A third-party AAA audit is on the
-roadmap, not completed. The sidebar lists every page alphabetically — this
-index groups them by intent so you can find the right primitive when you
-don't yet know its name.
+`tekivex-ui` has 183 components. They are typed, tree-shakeable and built to
+WCAG 2.1 AA; there has been no third-party audit yet. The sidebar lists the
+documented ones alphabetically, and this page groups them by purpose.
 
 ## By family
 
@@ -8900,8 +9238,8 @@ Drop-in payment trigger — Stripe, Razorpay, PayPal. Loads the SDK on click, ne
 
 ```tsx
 
- console.log(payment.id)}
-  onError={(err) => console.error(err)}
+ console.log(result.id)}
+  onFailure={(err) => console.error(err.message)}
 >
   Pay ₹499
 
@@ -8923,6 +9261,8 @@ strict. Falls back to a clear error message if the SDK fails to load
 | `onSuccess` | `(payment) => void` | required |
 | `onError` | `(err) => void` | required |
 | `disabled` | `boolean` | also disables during SDK load |
+
+## Sizes
 
 ## Loading state
 
@@ -9561,11 +9901,11 @@ Schema-typed rich-text renderer. Block-based, sanitised, supports paragraphs, he
 ```tsx
 
 const blocks = [
-  { type: 'heading', level: 2, text: 'Welcome' },
-  { type: 'paragraph', text: 'This is the first paragraph with **bold** spans.' },
+  { type: 'heading', level: 2, content: 'Welcome' },
+  { type: 'paragraph', content: 'This is the first paragraph.' },
   { type: 'list', ordered: false, items: ['One', 'Two', 'Three'] },
-  { type: 'quote', text: 'A pithy quotation.', cite: 'Anonymous' },
-  { type: 'code', language: 'tsx', text: 'const hello = "world";' },
+  { type: 'blockquote', content: 'A pithy quotation.' },
+  { type: 'code', language: 'tsx', content: 'const hello = "world";' },
 ];
 
 ```
@@ -9897,51 +10237,103 @@ For very long option lists (5000+), enable virtual scroll:
 
 ## TkxSEO
 URL: https://www.tekivex.com/ui/components/seo/
-Imperative SEO helpers — JSON-LD structured data, OpenGraph, Twitter Cards. Mounts and cleans up on unmount.
+Client-side head injector for meta, Open Graph, Twitter, and JSON-LD. Best for SPAs — SSR apps should use their framework's head API.
+
+`TkxSEO` writes `<meta>`, Open Graph, Twitter Card, and JSON-LD tags to
+`document.head` from a React component.
+
+TkxSEO writes tags in a `useEffect`, so they **do not exist in the first-byte
+HTML**. Crawlers and social scrapers that don't execute JavaScript will **not**
+see them. If your app is server-rendered or statically generated, put your
+canonical SEO in the framework's native head API and use TkxSEO only as a
+client-side supplement.
+
+## What it writes
+
+A live demo would be meaningless here — TkxSEO's output lives in
+`document.head`, and mounting it on this page would overwrite the page's own
+meta tags. The panel below is a **static illustration**: the props on top,
+and the exact tags the component would write (the JSON-LD is computed with
+the library's real `seoSchema` helper).
+
+## When to use it
+
+| Situation | Use |
+|---|---|
+| Plain client-rendered SPA (Vite/CRA, no SSR) | ✅ **TkxSEO is the right tool** — there's no server head to write to |
+| Client route changes / dashboards behind auth / embedded views | ✅ Supplement — update tags as the SPA navigates |
+| Next.js, Remix, Astro pages | ❌ Use the framework's head API for crawlable SEO |
+
+### Mirror in your framework (SSR/SSG)
+
+```tsx
+// Next.js App Router — crawlable, server-rendered
+export const metadata = {
+  title: 'My Page',
+  description: 'A description',
+  openGraph: { images: ['/og.png'] },
+};
+```
+
+```astro
+---
+// Astro — in the page frontmatter / layout <head>
+---
+<head>
+  <title>My Page</title>
+  <meta name="description" content="A description" />
+  <meta property="og:image" content="/og.png" />
+</head>
+```
+
+```tsx
+// Plain React SPA — TkxSEO IS your best option
+
+```
+
+## Article pages
+
+Set `ogType="article"` and the article props to emit `article:*` Open Graph tags:
 
 ```tsx
 
 ```
 
-Imperative SEO. Mount the component anywhere in your tree; it injects
-the right `<title>`, `<meta>`, and JSON-LD `<script>` tags into `<head>`,
-and cleans them up on unmount. SSR-safe.
+## JSON-LD helpers
 
-## Schema factories
+`seoSchema` builds common structured-data objects: `softwareApplication`,
+`article`, `product`, `faqPage`, `breadcrumbList`.
 
-| Factory | Schema.org type |
-|---|---|
-| `articleSchema` | `Article` |
-| `productSchema` | `Product` |
-| `organizationSchema` | `Organization` |
-| `websiteSchema` | `WebSite` |
-| `breadcrumbSchema` | `BreadcrumbList` |
-| `faqSchema` | `FAQPage` |
-| `personSchema` | `Person` |
-| `eventSchema` | `Event` |
-| `recipeSchema` | `Recipe` |
-| `videoSchema` | `VideoObject` |
+```tsx
 
-Each factory takes a typed object and returns a JSON-LD-ready record.
-Pass it to the `schema` prop.
+```
+
+You no longer need to memoize the `schema` object — TkxSEO keys its effect on a
+stable serialization internally, so passing a fresh `{...}` literal each render
+won't rewrite the head or accumulate duplicate tags.
 
 ## Props
 
-| Prop | Type |
-|---|---|
-| `title` | `string` |
-| `description` | `string` |
-| `canonical` | `string` |
-| `ogImage` | `string` |
-| `ogType` | `'website' \| 'article' \| 'profile' \| 'product' \| ...` |
-| `twitterCard` | `'summary' \| 'summary_large_image' \| 'app' \| 'player'` |
-| `schema` | `Record<string, unknown>` (from a factory) |
-| `noindex` | `boolean` |
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `title` | `string` | — | `document.title` + og/twitter title. |
+| `description` | `string` | — | description / og / twitter description. |
+| `canonical` | `string` | — | Canonical URL + og:url. |
+| `keywords` | `string` | — | Comma-separated keywords meta. |
+| `image` | `string` | — | og:image / twitter:image (1200×630). |
+| `twitterSite` / `twitterCreator` | `string` | — | Twitter handles. |
+| `ogType` | `'website' \| 'article' \| 'product' \| 'profile'` | `'website'` | og:type. |
+| `locale` | `string` | — | og:locale (e.g. `en_US`). |
+| `robots` | `string` | `index, follow, …` | Robots directive. |
+| `schema` | `object \| object[]` | — | JSON-LD payload(s). |
+| `articleAuthor` | `string` | — | article:author (article pages). |
+| `articlePublishedTime` | `string` | — | article:published_time (ISO 8601). |
+| `articleModifiedTime` | `string` | — | article:modified_time (ISO 8601). |
+| `articleSection` | `string` | — | article:section. |
+| `articleTags` | `string[]` | — | One article:tag meta per entry. |
 
-## Testing
-
-See `tests/TkxSEO.test.tsx` — 13 tests covering each factory and the
-mount/unmount lifecycle.
+Each render removes the tags it previously wrote (`data-tkx-seo`) before
+re-writing, and cleans them all up on unmount — no stale accumulation.
 
 --------------------------------------------------------------------------------
 
@@ -10207,6 +10599,10 @@ flows with text. Three variants are available: `line`, `area`, and `bar`.
 
 ```
 
+## Variants
+
+## Smoothing and points
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -10303,6 +10699,125 @@ TkxSpin — accessible React component from tekivex-ui. Live demos, props, and a
 For the full interactive sandbox where you can change every prop and watch
 the rendered component update in real time, open the
 [playground](/playground/#/components/spin).
+
+--------------------------------------------------------------------------------
+
+
+## TkxSplitter
+URL: https://www.tekivex.com/ui/components/splitter/
+Resizable split panes for dashboards and IDE-style layouts. Drag or keyboard-resize, controlled or uncontrolled, horizontal or vertical.
+
+Resizable split panes — the layout primitive that hosts editor/studio
+components like `TkxFlowChart`, `TkxSpreadsheet`, or `TkxPlayground` in
+dashboards and IDE-style UIs. Compose `TkxSplitterPane` children inside a
+`TkxSplitter`; every adjacent pair of panes gets a draggable, keyboard-operable
+gutter between them.
+
+```tsx
+
+<div style={{ height: 400 }}>
+   console.log(sizes)}>
+    
+      sidebar
+    
+    editor
+  
+</div>
+```
+
+Dragging a gutter resizes only its two adjacent panes (classic splitter
+behaviour) — with three panes you get two gutters, and each moves just one
+boundary. Touch works out of the box via Pointer Events. Double-click a gutter
+to reset its two panes to their initial sizes.
+
+## Vertical splits
+
+`direction="vertical"` stacks panes top-to-bottom:
+
+```tsx
+
+  canvas
+  console
+
+```
+
+## Controlled vs uncontrolled
+
+Uncontrolled by default: pane `defaultSize` props seed the internal state
+(normalized to sum 100; unspecified panes share the remainder equally).
+
+Pass `sizes` (percentages, one per pane) for full control — the component then
+never mutates itself; it only reports proposed sizes through `onResize` /
+`onResizeEnd`, and the DOM follows your prop:
+
+```tsx
+const [sizes, setSizes] = useState([30, 70]);
+
+  left
+  right
+
+```
+
+`onResize` fires continuously during a drag (and on every keyboard step);
+`onResizeEnd` fires once on pointer release — useful for persisting layout to
+storage without write-spam.
+
+## Keyboard model
+
+Each gutter follows the WAI-ARIA window-splitter pattern: it is focusable
+(`tabIndex=0`), exposed as `role="separator"` with `aria-orientation`
+(a *vertical* separator for a horizontal split, and vice versa), and
+`aria-valuenow`/`aria-valuemin`/`aria-valuemax` reflect the preceding pane's
+percentage.
+
+| Key | Action (horizontal split) | Action (vertical split) |
+|---|---|---|
+| `ArrowLeft` / `ArrowRight` | Move divider 2% left / right | — |
+| `ArrowUp` / `ArrowDown` | — | Move divider 2% up / down |
+| `Home` | Snap preceding pane to its `minSize` | same |
+| `End` | Snap preceding pane to its max | same |
+
+## TkxSplitter props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `direction` | `'horizontal' \| 'vertical'` | `'horizontal'` | `horizontal` = panes side-by-side, `vertical` = stacked. |
+| `sizes` | `number[]` | — | Controlled sizes in percent, one per pane. Omit for uncontrolled mode. |
+| `onResize` | `(sizes: number[]) => void` | — | Fired continuously during drag and on keyboard resize. |
+| `onResizeEnd` | `(sizes: number[]) => void` | — | Fired on pointer release / after a keyboard step. |
+| `gutterSize` | `number` | `6` | Gutter thickness in px. |
+| `disabled` | `boolean` | `false` | Blocks drag and keyboard resizing. |
+| `className` / `style` | — | — | Applied to the root flex container. |
+| `children` | `ReactNode` | — | 2+ `TkxSplitterPane` for splitting; other children render as-is. |
+
+The component forwards its `ref` to the root `<div>`.
+
+## TkxSplitterPane props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `defaultSize` | `number` | — | Initial size in percent. Unspecified panes share the remainder equally. |
+| `minSize` | `number` | `10` | Minimum size in percent; drag/keyboard clamp here. |
+| `maxSize` | `number` | — | Maximum size in percent. |
+| `className` / `style` | — | — | Applied to the pane `<div>` (which has `overflow: auto`). |
+| `children` | `ReactNode` | — | Pane content; scrolls within the pane. |
+
+## Gotchas
+
+  **The parent must give the splitter a height.** The container is
+  `width/height: 100%` — inside a parent with no explicit height (the default
+  for most block elements) a splitter collapses to zero. Wrap it in something
+  with a fixed height, `height: 100vh`, or a flex/grid track.
+
+- **Percentages normalize.** `defaultSize` values that don't sum to 100 are
+  scaled proportionally, and panes without a `defaultSize` split whatever is
+  left over equally — you never end up with a broken layout.
+- **Controlled means controlled.** With `sizes` set, the splitter never moves
+  on its own: update your state from `onResize` or the panes stay put.
+- **Pane content scrolls.** Panes are `overflow: auto`, so oversized content
+  scrolls inside its pane instead of blowing up the layout.
+- **Gutters are theme-driven.** The gutter uses `theme.border` at rest and
+  `theme.primary` on hover/drag/focus — no hardcoded colours.
 
 --------------------------------------------------------------------------------
 
@@ -10990,7 +11505,7 @@ Visual theme editor — pick colors, see live preview across 80+ components, exp
 />
 ```
 
-A live theme editor. Pick colors with a HSV picker, see all 99 components
+A live theme editor. Pick colors with a HSV picker, see all 183 components
 re-render against your custom palette in real time, then export as
 JSON or as a `.ts` file ready to drop into your project.
 
@@ -11026,8 +11541,7 @@ export const myTheme: ThemeTokens = { bg: '#0a0a0f', ... };
 
 ## Where it's used
 
-The theme builder is mounted at https://www.tekivex.com/ui/theme-builder/.
-The same component is reusable inside your own admin UI.
+Use it inside your own admin UI, or anywhere people pick a theme.
 
 --------------------------------------------------------------------------------
 
@@ -11587,6 +12101,8 @@ data where relative size matters.
 
 ```
 
+## Nesting
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -11752,7 +12268,7 @@ The page you're looking for doesn't exist on www.tekivex.com/ui.
 
 The link you followed may be outdated, or the page may have been moved.
 
-If you arrived here from another site, please [open an issue](https://github.com/007krcs/tekivex-ui/issues/new) so we can fix the broken link.
+If you arrived here from another site, please [open an issue](https://github.com/novaai0401-ui/tekivex-ui/issues/new) so we can fix the broken link.
 
 ## Common pages
 
@@ -11771,9 +12287,287 @@ If you arrived here from another site, please [open an issue](https://github.com
 --------------------------------------------------------------------------------
 
 
+## Accessibility
+URL: https://www.tekivex.com/ui/accessibility/
+How tekivex-ui approaches WCAG and WAI-ARIA — an adversarially-verified APG audit, 35 confirmed findings, all fixed across v3.29–v3.32, with regression tests.
+
+`tekivex-ui` targets **WCAG 2.1 AA**, with WAI-ARIA Authoring Practices (APG)
+patterns implemented throughout. AAA is an aspiration we work toward, not a
+blanket guarantee — this page explains exactly what that means, what we found
+when we audited ourselves, and what we changed.
+
+## The audit (July 2026)
+
+We ran an internal, adversarially-verified audit of every interactive
+component against its WAI-ARIA APG pattern: five independent reviewers
+proposed findings, and each finding was then re-verified against the source
+with a default verdict of *refuted* — only confirmed defects were kept.
+
+The result was **35 confirmed violations** (4 high, 26 medium, 5 low). We
+published the full findings in
+[`docs/A11Y-AUDIT.md`](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/A11Y-AUDIT.md)
+and walked back the library's earlier unqualified "WCAG 2.1 AAA" claim, because
+it wasn't true. As of **v3.32.0, all 35 findings are fixed — nothing
+deferred** — each with regression tests.
+
+Honesty policy: when a claim and reality diverge, we fix the claim first and
+then the code. The audit document keeps the original violation text for every
+finding so you can verify the fixes yourself.
+
+## What changed, release by release
+
+### v3.29.0 — the 4 HIGH findings (keyboard-only users were blocked)
+
+| Component | What was broken | What changed |
+|---|---|---|
+| `TkxDropdown` | A non-interactive trigger (icon/text) made the menu impossible to open by keyboard (WCAG 2.1.1) | The trigger wrapper is promoted to a focusable menu button (Enter / Space / ArrowDown) — but **only when the trigger isn't already interactive**, so passing a real `<button>` never produces a duplicate control |
+| `TkxMenu` | Arrow keys moved only a visual highlight; screen readers announced nothing | Every item has a stable id and the menu panel exposes `aria-activedescendant`, so AT announces each traversed item |
+| `TkxCascader` | The option tree was completely mouse-only | Tree items are focusable; Enter/Space selects, ArrowRight drills in, ArrowLeft steps back |
+| `TkxCarousel` | Auto-advancing slides had no keyboard-reachable pause (hover-only) — WCAG 2.2.2 Pause, Stop, Hide | A persistent, keyboard-accessible Play/Pause toggle renders whenever `autoPlay` is on |
+
+### v3.30.0 — all 26 MEDIUM findings, across 20 components
+
+**Dialog focus management**
+
+- `TkxCommandPalette` and `TkxColorPicker` now trap Tab inside their dialogs
+  and restore focus to the opener on **every** close path — Escape, selecting
+  an item, backdrop or outside click.
+- `TkxDrawer` gained an accessible-name fallback: a new `ariaLabel` prop, with
+  a `"Drawer"` default, so an untitled drawer is never a nameless dialog.
+
+**Keyboard-operable custom controls**
+
+- `TkxColorPicker`'s saturation/brightness area, hue track, and alpha track —
+  previously mouse-only `<div>`s — are real ARIA sliders: `role="slider"`,
+  `aria-valuemin/max/now/valuetext`, Arrow keys (Shift+Arrow and
+  PageUp/PageDown step by 10, Home/End jump), and a visible focus ring. The
+  2D area maps ArrowLeft/Right to saturation and ArrowUp/Down to brightness.
+- `TkxStepper`'s clickable steps and `TkxPopover`'s non-interactive triggers
+  are focusable and Enter/Space-operable (real `<button>` triggers stay
+  untouched — no duplicate controls).
+- `TkxSpeedDial` returns focus to the FAB when closed from the keyboard, and
+  its `aria-controls` now points at the real, visible `role="menu"` (the
+  hidden duplicate menu is gone).
+
+**Combobox contracts**
+
+- Searchable `TkxSelect` moves the full combobox contract (`aria-expanded`,
+  `aria-controls`, `aria-activedescendant`, `aria-autocomplete`) onto the
+  search input that actually holds focus — previously it sat on a button the
+  user had already left. Multi-select tag ✕ and Clear-all are real sibling
+  `<button>`s (no invalid interactive-in-interactive nesting), and Backspace
+  on the trigger removes the last tag.
+- `TkxMentions` exposes the active suggestion via `aria-activedescendant`.
+- `TkxDatePicker` wires `aria-controls` to its dialog and ships a **full
+  roving-tabindex calendar keyboard model**: focus enters the grid on open (or
+  ArrowDown from the input), Arrow keys move the focused day — including
+  across month boundaries — Enter/Space selects, Escape returns focus to the
+  input.
+- `TkxRating` exposes arrow-key changes via `aria-activedescendant` on the
+  radio group.
+
+**Correct semantics**
+
+- `TkxDropdown` selectable items dropped the invalid `aria-selected` (not a
+  supported state on `menuitem`) for the APG-correct `menuitemradio` /
+  `menuitemcheckbox` + `aria-checked`.
+- `TkxCarousel` hidden and cloned slides are `inert` — keyboard focus can no
+  longer land on off-screen slides — and the thumbnail strip dropped its fake
+  `tablist`/`tab` roles for a labeled group of buttons with `aria-current`.
+- `TkxAccordion` collapsed panels leave the accessibility tree
+  (`aria-hidden` + `inert` once the collapse animation ends), so content
+  behind a closed disclosure is neither read nor Tab-reachable.
+- `TkxTag`'s remove button is a **sibling** of the clickable body, not a
+  descendant — two independent tab stops, no nested interactive elements.
+
+**Widget plumbing**
+
+- `TkxTabs` derives its tab count from the actual tabs — arrow navigation no
+  longer silently no-ops unless a consumer hand-passed `tabCount` — and arrow
+  keys, Home, and End all skip disabled tabs.
+- `TkxSlider` sets `aria-valuetext` from your `formatValue`, so AT announces
+  "$50" rather than "50".
+- `TkxTable` sets `aria-rowcount` in virtual mode so windowed `aria-rowindex`
+  values have a declared total.
+- `TkxDataGrid` gained its keyboard model (completed in v3.32.0, below).
+
+### v3.31.0 — the 5 LOW findings + localized a11y labels
+
+- `TkxCommandPalette`'s search combobox has a real accessible name (was
+  placeholder-only), localizable via the new `searchCommands` locale key.
+- `TkxAccordion` wraps each trigger in `role="heading"` with a new
+  `headingLevel` prop (default 3) for screen-reader heading navigation, and
+  the redundant `role="button"` on the native button was removed.
+- `TkxNumberInput` is a proper `role="spinbutton"` — its
+  `aria-valuemin/max/now` previously sat on a textbox role where AT ignores
+  them entirely. Adds `aria-valuetext` for formatted values and
+  `aria-readonly`.
+- `TkxSlider`'s visible label now actually names the thumb via
+  `aria-labelledby` (a `label[for]` can't activate a `role="slider"` div, so
+  the old association was dangling). Range thumbs keep distinguishable
+  "start"/"end" names.
+- `TkxField` no longer emits dangling `aria-describedby` idrefs (hint id while
+  an error is shown; error id when `isInvalid` has no error string).
+
+Also in v3.31.0: the seven a11y label keys — `selectNoOptions`,
+`dropdownMenu`, `commandPalette`, `dataGrid`, `pagination`, `dismiss`,
+`searchCommands` — got native translations in **all 44 locales**, using
+platform-conventional terminology per language.
+
+### v3.32.0 — the last two deferrals, closed
+
+- **`TkxDataGrid`** — the complete APG Grid keyboard model:
+  - True per-cell **roving tabindex**: exactly one cell holds `tabIndex=0`;
+    Tab enters the grid directly on the active cell and Tab leaves it (the
+    container is no longer a tab stop). The active cell survives
+    virtual-window unmounts via remembered coordinates.
+  - **PageUp/PageDown** move by a viewport-sized page of rows.
+  - **Virtualization-aware navigation**: Arrow/Page/Ctrl+Home/Ctrl+End work in
+    absolute row space — moving past the rendered window scrolls the virtual
+    viewport and focuses the target once it renders. Ctrl+End reaches the
+    true last row even when it isn't rendered.
+  - Plus, from v3.30.0: four-direction arrows, Home/End + Ctrl variants,
+    treegrid ArrowRight/ArrowLeft expand/collapse, `aria-colcount`, and
+    editors/checkboxes/filters are never hijacked.
+- **`TkxCascader`** — full tree-structure semantics on its flat-column DOM:
+  `aria-level`/`aria-setsize`/`aria-posinset` on every treeitem,
+  `aria-expanded` on parents tracking the drill-in path, and `aria-owns` from
+  each expanded parent to its child column's `role="group"` (guarded against
+  dangling idrefs).
+
+## One deliberate non-change
+
+`TkxDatePicker` does **not** use `role="grid"` markup for its calendar: the
+DOM is a flat 42-button CSS grid, and `role="grid"` without real row structure
+would be *invalid* ARIA. The audit listed it as optional; the calendar is
+fully keyboard-operable and each day button is individually labeled, which is
+the part that matters to users.
+
+## How it's kept honest
+
+- Every fix has regression tests — the suite grew from 2,058 to **2,168
+  tests** across the four releases (`tests/a11y-high-fixes.test.tsx`,
+  `tests/a11y-low-fixes.test.tsx`, and per-component suites).
+- The [audit document](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/A11Y-AUDIT.md)
+  preserves the original violation text of all 35 findings alongside what
+  shipped, so the fixes are independently checkable.
+- This was an internal audit. It is thorough, but it is not a substitute for
+  testing with real assistive-technology users, and we don't claim
+  third-party certification. External audit-firm outreach is in progress.
+
+## New props from this work
+
+| Component | Prop | Default | Purpose |
+|---|---|---|---|
+| `TkxDrawer` | `ariaLabel?: string` | `"Drawer"` | Accessible name when no `title` is set |
+| `TkxAccordion` | `headingLevel?: number` | `3` | ARIA heading level wrapping each item trigger |
+
+Both are additive — no breaking changes were introduced by any of the four
+releases.
+
+--------------------------------------------------------------------------------
+
+
+## Honest comparison
+URL: https://www.tekivex.com/ui/comparison/
+tekivex-ui vs MUI, Ant Design, Mantine, Chakra, shadcn/ui, HeroUI and React Aria — with the losses stated as plainly as the wins. Numbers from primary sources, August 2026.
+
+Most "X vs Y" pages are marketing. This one is written under the same honesty
+policy as our [accessibility page](/accessibility/): every number comes from a
+primary source (npm registry/downloads API, GitHub API, bundlephobia, official
+docs and pricing pages), collected **2026-08-10**, and we lead with where we
+lose.
+
+tekivex-ui is 4 months old, has ~85 npm downloads a week, and zero GitHub
+stars. Every library below beats us on adoption by four to six orders of
+magnitude. If ecosystem size, hiring familiarity, or a decade of production
+battle-testing is what you need most, pick one of them today — this page
+exists to tell you precisely when that calculus flips.
+
+## The numbers
+
+| | tekivex-ui | MUI | Ant Design | Mantine | Chakra | shadcn/ui | HeroUI | React Aria |
+|---|---|---|---|---|---|---|---|---|
+| Weekly downloads | 85 | 10.15M | 3.62M | 2.33M | 1.74M | 7.8M (CLI) | 341k | 1.12M |
+| GitHub stars | 0 | 98.7k | 99.0k | 31.5k | 40.6k | 121k | 23k | 15.8k |
+| Components (own docs index) | 116 | 62 | 73 | 143 | ~128 | 79 (copy-in) | 75+ | ~50 + 40 hooks |
+| Full-import gzip | ~145 kB | 153 kB | 452 kB | modular | modular | copy-in | modular | unstyled |
+| Direct runtime deps | **0** | 12 | 48 | 5 | 7 | yours | several | few |
+| Built-in locales | 44 | 60 | 73 | 0 | Intl-based | 0 | — | — |
+| Threat model + CycloneDX SBOM | **✅ published** | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Agent-operable UI (WebMCP bridge, confirmation gates, audited) | **✅ `tekivex-ui/webmcp`** | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Published a11y audit of itself | ✅ internal, all 35 findings fixed | ❌ | ❌ | ❌ | ❌ | inherits primitives | inherits React Aria | Adobe a11y team |
+| Paid tier | none | $299–1,399/dev/yr | none | none | $149–249 templates | free core | free | free |
+
+Component counts are each library's own docs index and are **not** a quality
+metric — MUI's 62 includes utilities, our 116 includes small primitives.
+
+## Where the incumbents beat us
+
+- **Trust and track record.** They have years of production edge cases, huge
+  communities, Stack Overflow depth, and hiring familiarity. We have none of
+  that yet.
+- **Accessibility pedigree.** Our APG audit was internal — adversarially
+  verified and fully fixed, but internal. [React Aria](https://react-aria.adobe.com)
+  is maintained by Adobe's accessibility team and tested against
+  VoiceOver/NVDA/JAWS/TalkBack; it is the benchmark our keyboard models chase,
+  not a peer we've matched.
+- **Ecosystem depth.** MUI X's commercial Data Grid, Mantine's satellite
+  packages, Ant Design's free Pro layer, shadcn's template economy — each goes
+  deeper in its specialty than our equivalent.
+- **Scale of testing.** Ant Design enforces 100% line coverage; our 2,168
+  tests are genuine but jsdom-only — no cross-browser grid or screen-reader
+  lab yet.
+
+## Where tekivex-ui genuinely wins
+
+We verified each of these against the market before claiming it:
+
+1. **A shipped security kernel — no mainstream equivalent found.** URL
+   sanitisation, Trojan-Source/homoglyph defence, PII scrubbing, and a Trusted
+   Types installer run at the prop boundary, backed by a
+   [published threat model and CycloneDX SBOM](/security/). Elsewhere these
+   exist only as app-level guides or standalone CI tools — never inside the
+   component library. No competitor on this page publishes a threat model or
+   SBOM.
+2. **The India-first form suite — unique as an integrated suite.** Validated
+   PAN / Voter ID / driving-licence inputs and a PIN-code cascading address
+   (Country → State → District → Sub-district). The pieces exist as scattered
+   npm utilities; no kit ships them as polished components.
+3. **Zero runtime dependencies.** The smallest possible supply-chain surface —
+   against 12 (MUI), 48 (antd), 7 (Chakra), 5 (Mantine).
+4. **Honest accounting.** We published our own failed accessibility audit —
+   35 confirmed APG violations — then fixed all 35 with regression tests and
+   kept the original findings public. We believe we're the only styled kit on
+   this page that has done that.
+5. **One versioned kit with unusual breadth** — charts, realtime, browser-native
+   PDF, 44 locales (incl. RTL + Indic scripts), and headless hooks under one
+   semver. (Dedicated PDF libraries like @react-pdf/renderer and PDFx do PDFs
+   too — our claim is bundling, not uniqueness.)
+
+## Our honest recommendation
+
+- Data-dense enterprise admin, free: **Ant Design** (mind its documented
+  accessibility gaps). Commercial support and SLAs: **MUI + MUI X**.
+- Batteries-included and free with tiny deps: **Mantine**. Total code
+  ownership on Tailwind: **shadcn/ui**. Audit-grade a11y primitives to style
+  yourself: **React Aria**.
+- **tekivex-ui** when the trade favors what we uniquely have: India-market
+  forms, a security/compliance posture you can hand to an auditor (threat
+  model, SBOM, zero deps), or one kit covering charts + realtime + PDF + i18n
+  without assembling five libraries — and you can accept a young project with
+  a small community.
+
+The long-form analysis, including the claims we decided we must *not* make
+about ourselves, lives in
+[docs/COMPETITIVE-ANALYSIS.md](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/COMPETITIVE-ANALYSIS.md).
+
+--------------------------------------------------------------------------------
+
+
 ## TekiVex UI — Accessible React Component Library
 URL: https://www.tekivex.com/ui/
-116 components, self-tested against WCAG 2.1 AAA (third-party audit on roadmap), built-in security kernel, 1,798 tests, RSC-ready. npm install tekivex-ui.
+183 components, WCAG 2.1 AA with an automated WAI-ARIA conformance gate, built-in security kernel, 2,273 tests. npm install tekivex-ui.
 
 ## What ships in v3.0
 
@@ -11783,10 +12577,10 @@ URL: https://www.tekivex.com/ui/
     to fintech (Subscription, PaymentButton, CurrencyInput).
   
   
-    Self-tested against AAA criteria via an internal `meetsAAA()` helper —
-    7:1 contrast ratios, 44×44 touch targets, full keyboard nav, screen-reader
-    landmarks, prefers-reduced-motion respected. Third-party audit is on the
-    roadmap, not completed.
+    Every render in the test suite is validated against WAI-ARIA 1.2 and
+    axe-core, and the build fails on any violation. Contrast, 44×44 touch
+    targets, keyboard nav and reduced-motion are self-tested against AAA
+    criteria. AAA overall remains an aspiration; no third-party audit yet.
   
   
     SecurityCore kernel sanitises every URL, scrubs PII, defeats Unicode
@@ -11794,7 +12588,7 @@ URL: https://www.tekivex.com/ui/
   
   
     Vite, Webpack 5, Next.js (App + Pages), Remix, Parcel, Rollup, Astro.
-    13 components are RSC-compatible out of the box.
+    5 components render as Server Components with zero client JavaScript.
   
   
     82 test files. Coverage: 64.84% lines / 51.10% functions / 56.77% branches.
@@ -12026,5 +12820,132 @@ const buffer = await renderToPDF(
 ```
 
 For pre-built templates (Biodata, Invoice, Certificate, Resume, Ticket, Boarding Pass, Receipt) see [`@tekivex/templates`](/ecosystem/#tekivextemplates).
+
+--------------------------------------------------------------------------------
+
+
+## Agent-operable UI (WebMCP)
+URL: https://www.tekivex.com/ui/webmcp/
+Let AI browser agents discover and safely operate your tekivex-ui app — navigator.modelContext bridge, DOM manifest, schema validation, confirmation gates and a hash-chained audit trail. Zero dependencies.
+
+Browser agents are a second user of every web app now: Chrome's WebMCP
+preview exposes `navigator.modelContext`, computer-use models drive pages
+through the accessibility tree, and in-page copilots call whatever a page lets
+them. Today they all **guess** what a widget does.
+
+`tekivex-ui/webmcp` lets your components **declare** what they do — and runs
+every agent call through the same security kernel as the rest of the library.
+
+```bash
+# already in the package — no extra install
+
+```
+
+  
+    `navigator.modelContext.registerTool()` when the browser has it, plus a
+    frozen `window.__tekivex_agent_tools__` snapshot and an inert
+    `<script type="application/tekivex-agent-tools+json">` manifest in
+    `<head>` — so agents that only see a DOM dump still find the catalog.
+  
+  
+    Required keys, enums, bounds and patterns enforced; unknown keys rejected;
+    `__proto__` stripped; control, bidi and zero-width characters removed from
+    every string before your handler sees it.
+  
+  
+    `requiresConfirmation: true` tools refuse to run until a human approves
+    in `TkxAgentConfirm`. No confirm UI mounted → the tool refuses. Fail closed.
+  
+  
+    Per-tool token bucket (30 calls / min by default). Every registration,
+    call and refusal lands in the SHA-256 hash-chained audit log.
+  
+
+## Declare a tool
+
+```tsx
+
+useAgentTool({
+  name: 'ui.set_theme',
+  description: 'Switch the application colour scheme between light and dark.',
+  inputSchema: {
+    type: 'object',
+    properties: { mode: { type: 'string', enum: ['light', 'dark'] } },
+    required: ['mode'],
+  },
+  handler: ({ mode }) => {
+    setMode(mode as 'light' | 'dark');
+    return { summary: `Theme set to ${mode}.` };
+  },
+});
+```
+
+Names are `namespace.verb_noun`; descriptions must be at least 20 characters
+because agents choose tools by reading them. The latest handler is always
+used, so no `useCallback` is needed. Unmount unregisters.
+
+## Expose a whole form
+
+```tsx
+const form = useTkxForm();
+
+useFormAgentTool(form, {
+  namespace: 'checkout',
+  purpose: 'Complete the checkout form for the current cart.',
+  fields: [
+    { name: 'email', description: 'Receipt email', required: true },
+    { name: 'qty', description: 'Number of items', type: 'integer', minimum: 1, maximum: 10 },
+  ],
+  onSubmit: async (values) => { await placeOrder(values); return 'Order placed.'; },
+});
+```
+
+| Generated tool | Behaviour |
+|---|---|
+| `checkout.describe` | Read-only — current values, errors, required fields |
+| `checkout.fill` | Partial update; the form's own `rules` still run |
+| `checkout.submit` | Validate everything, then `onSubmit`. Confirmation-gated by default |
+
+The agent cannot bypass validation: the schema rejects out-of-range input
+before it touches the form, and `TkxFormField` rules run after.
+
+## Human in the loop
+
+```tsx
+
+  
+  
+
+```
+
+The dialog shows the tool, its description and the sanitised input with
+Allow / Deny. Requests queue; unmounting denies anything pending.
+
+## Outcomes an agent can act on
+
+```ts
+const out = await callAgentTool('checkout.fill', { email: 'a@b.co' });
+// ok:true  → { result: { summary, data } }
+// ok:false → error: 'invalid_input' | 'rate_limited' | 'not_found'
+//                 | 'confirmation_required' | 'confirmation_denied' | 'handler_failed'
+```
+
+Unknown tools come back with ranked suggestions — the registry never invents
+one, the same rule the [MCP server](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/MCP-SERVER.md) follows.
+
+WebMCP is an early W3C community-group proposal with Chrome and Edge previews;
+`navigator.modelContext` may change. This module feature-detects it at call
+time and never depends on it — the global and DOM manifests work in every
+browser shipped since 2017.
+
+## How this fits the other AI entries
+
+| Entry | Direction | For |
+|---|---|---|
+| `tekivex-ui/mcp` | Assistant → this library's source | Developers building with tekivex-ui in Claude / Cursor |
+| `tekivex-ui/agent` | Your app → model providers | Apps embedding an LLM agent |
+| `tekivex-ui/webmcp` | Browser agent → your running UI | End users whose assistant operates your product |
+
+Full reference with every export: [docs/WEBMCP.md](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/WEBMCP.md).
 
 --------------------------------------------------------------------------------

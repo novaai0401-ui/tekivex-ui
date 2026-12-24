@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { withBase } from '../base';
 
 export function Nav() {
   const { pathname } = useLocation();
@@ -40,6 +41,8 @@ export function Nav() {
           flexWrap: 'wrap',
         }}
       >
+        {/* A full page load on purpose: that page must open without the ad script. */}
+        <a href={withBase('/csv-to-grid/')} style={navLinkStyle(pathname.startsWith('/csv-to-grid'))}>CSV to grid</a>
         <Link to="/docs"     style={navLinkStyle(pathname.startsWith('/docs'))}>Docs</Link>
         <Link to="/examples" style={navLinkStyle(pathname.startsWith('/examples'))}>Examples</Link>
         <Link to="/blog"     style={navLinkStyle(pathname.startsWith('/blog'))}>Blog</Link>

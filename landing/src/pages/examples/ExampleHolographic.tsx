@@ -36,7 +36,7 @@ export function ExampleHolographic() {
       title="Holographic UI gallery"
       eyebrow="Examples · Holographic"
       description="Every holographic surface shipped in tekivex-ui, side-by-side with the props that control them. The deep-violet stage isolates the prismatic glow; the rest of the page stays in the clean light theme."
-      sourceUrl="https://github.com/007krcs/tekivex-ui/blob/master/landing/src/pages/examples/ExampleHolographic.tsx"
+      sourceUrl="https://github.com/novaai0401-ui/tekivex-ui/blob/master/landing/src/pages/examples/ExampleHolographic.tsx"
       surface="light"
     >
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '24px 24px 64px' }}>
@@ -88,7 +88,7 @@ export function ExampleHolographic() {
           <Spacer height={12} />
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
             <TkxHolographicBadge size="sm" tone="success">v3.15 GA</TkxHolographicBadge>
-            <TkxHolographicBadge size="md" tone="info">116 components</TkxHolographicBadge>
+            <TkxHolographicBadge size="md" tone="info">183 components</TkxHolographicBadge>
             <TkxHolographicBadge size="lg" tone="warning">beta route</TkxHolographicBadge>
           </div>
         </Stage>

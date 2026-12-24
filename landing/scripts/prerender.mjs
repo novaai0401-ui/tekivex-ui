@@ -72,15 +72,48 @@ const docPages = extractEntries(join(ROOT, 'src/pages/docs/docs-registry.ts'), [
 // ─────────────────────────────────────────────────────────────────────────
 // Route catalogue — every URL we want pre-baked.
 // ─────────────────────────────────────────────────────────────────────────
+const gridFacts = JSON.parse(readFileSync(join(ROOT, 'src/compare/mui-grid.json'), 'utf8'));
+const htmlTable = (head, rows) =>
+  `<table><thead><tr>${head.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join('')}</tr></thead>` +
+  `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
 const routes = [
+  {
+    path: '/mui-data-grid-alternative',
+    title: 'Free MUI X Data Grid alternative with row grouping | TekiVex UI',
+    description:
+      'What MUI X and AG Grid charge for, what TekiVex UI includes for free, what it lacks, and how to move a grid over.',
+    h1: 'A free alternative to MUI X’s paid data grid',
+    body:
+      'Row grouping needs MUI X Premium or AG Grid Enterprise. In TekiVex UI it is free, along with group totals, tree rows and pinned columns. It is also a much younger grid, and it lacks things they have.',
+    // Trusted markup, escaped cell by cell above.
+    extraHtml:
+      '<h2>Which grid should you pick?</h2>' +
+      htmlTable(['If you want', 'Pick'], gridFacts.alternatives.map((a) => [a.need, a.pick])) +
+      '<h2>Feature by feature</h2>' +
+      htmlTable(['Feature', 'TekiVex UI', 'MUI X', 'AG Grid'], gridFacts.features.map((f) => [f.feature, f.tekivex, f.mui, f.ag])) +
+      '<h2>What each MUI setting becomes</h2>' +
+      htmlTable(['MUI X', 'TekiVex UI', 'What to know'], gridFacts.mapping.map((m) => [m.mui, m.tekivex, m.note])),
+  },
+  {
+    path: '/csv-to-grid',
+    // The page promises that pasted data stays in the browser.
+    thirdPartyScripts: false,
+    title: 'CSV to React data grid: paste, share, copy the code | TekiVex UI',
+    description:
+      'Paste a CSV or spreadsheet rows and get a sortable, grouped React data grid with totals. Share it as a link or copy the code. Free.',
+    h1: 'Turn a CSV into a React data grid',
+    body:
+      'Paste your rows, pick the grouping and totals, then share a link or copy the code. Free, no sign-up, and your data stays in your browser.',
+  },
   {
     path: '/about',
     title: 'About TekiVex UI — Open-source React components built for production',
     description:
-      'TekiVex UI is an open-source React component library — 116 production components, a WebGL 3D toolkit, and a built-in security kernel. Read why we built it.',
+      'TekiVex UI is an open-source React component library — 183 production components, a WebGL 3D toolkit, and a built-in security kernel. Read why we built it.',
     h1: 'About TekiVex UI',
     body:
-      'TekiVex UI is an open-source React component library distributed under the MIT license. The Tekivex package family — tekivex-ui, tekivex-3d, and tekivex-pdf — gives React developers 113 accessible components, a real WebGL 3D toolkit, holographic surfaces, browser-native PDF, and printable templates.',
+      'TekiVex UI is an open-source React component library distributed under the MIT license. The Tekivex package family — tekivex-ui, tekivex-3d, and tekivex-pdf — gives React developers 183 accessible components, a real WebGL 3D toolkit, holographic surfaces, browser-native PDF, and printable templates.',
   },
   {
     path: '/contact',
@@ -224,6 +257,14 @@ function makeHtml(route) {
   const url = `${ORIGIN}${route.path}`;
   const metaDescription = clampDescription(route.description);
 
+  if (route.thirdPartyScripts === false) {
+    html = html.replace(/<script\b[^>]*\bsrc="https?:\/\/[^>]*><\/script>/g, '');
+    if (/googlesyndication|googletagmanager|<script\b[^>]*\bsrc="(https?:)?\/\//.test(html)) {
+      console.error(`✗ ${route.path} must not load third-party scripts, but one is left in its HTML`);
+      process.exit(1);
+    }
+  }
+
   // Title
   html = html.replace(
     /<title>[^<]*<\/title>/,
@@ -271,7 +312,7 @@ function makeHtml(route) {
       <main style="max-width:760px;margin:0 auto;padding:64px 24px;color:#1a1a2a;font:16px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
         <nav aria-label="Breadcrumb" style="font-size:13px;color:#6b6b8a;margin-bottom:24px"><a href="${BASE}/" style="color:#3a86ff;text-decoration:none">Home</a></nav>
         <h1 style="font-size:2.4rem;font-weight:800;letter-spacing:-0.025em;color:#0a0a1a;margin:0 0 12px;line-height:1.15">${escapeHtml(route.h1)}</h1>
-        <p style="color:#3a3a52;font-size:18px;line-height:1.6;margin:0 0 32px">${escapeHtml(route.body)}</p>
+        <p style="color:#3a3a52;font-size:18px;line-height:1.6;margin:0 0 32px">${escapeHtml(route.body)}</p>${route.extraHtml ?? ''}
         <p style="color:#6b6b8a;font-size:13px;border-top:1px solid #e6e6ee;padding-top:20px">TekiVex UI · open-source React component library · MIT licensed · <a href="${BASE}/about" style="color:#3a86ff;text-decoration:none">About</a> · <a href="${BASE}/docs" style="color:#3a86ff;text-decoration:none">Docs</a> · <a href="${BASE}/blog" style="color:#3a86ff;text-decoration:none">Blog</a></p>
       </main>`;
   html = html.replace('<div id="root"></div>', `<div id="root">${ssr}</div>`);
