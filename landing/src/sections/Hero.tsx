@@ -130,7 +130,7 @@ export function Hero() {
             pointerEvents: 'auto',
           }}
         >
-          <TkxHolographicBadge size="sm" tone="success">114 components · published threat model</TkxHolographicBadge>
+          <TkxHolographicBadge size="sm" tone="success">183 components · published threat model</TkxHolographicBadge>
           <TkxHolographicBadge size="sm" tone="info">SHA-256 audit trail</TkxHolographicBadge>
           <TkxHolographicBadge size="sm" tone="neutral">zero runtime deps</TkxHolographicBadge>
         </div>
@@ -162,7 +162,7 @@ export function Hero() {
             pointerEvents: 'none',
           }}
         >
-          116 production components. WCAG 2.1 AAA target (third-party audit on roadmap, not completed). Zero runtime dependencies in core.
+          183 production components. WCAG 2.1 AAA target (third-party audit on roadmap, not completed). Zero runtime dependencies in core.
           Tamper-evident SHA-256 audit trail. <strong>SecurityCore:</strong> XSS sanitization,
           Trojan Source defense, magic-byte MIME verification, CSP builder, Trusted Types,
           PII redaction with Luhn-validated credit cards. The threat model is published —

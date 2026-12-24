@@ -23,14 +23,14 @@ export default defineConfig({
     starlight({
       title: 'TekiVex UI',
       description:
-        'React component library — 116 components, WCAG 2.1 AAA, built-in security kernel, RSC-ready. MIT, npm install tekivex-ui.',
+        'Free React data grid with row grouping, tree rows and pinned columns, in a library of 183 accessible components. MIT licensed.',
       logo: {
         // Lightning bolt (matches favicon)
         src: './src/assets/logo.svg',
         replacesTitle: false,
       },
       social: [
-        { icon: 'github', label: 'GitHub', href: 'https://www.tekivex.com/ui' },
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/novaai0401-ui/tekivex-ui' },
         { icon: 'npm', label: 'npm', href: 'https://www.npmjs.com/package/tekivex-ui' },
       ],
       head: [
@@ -56,7 +56,7 @@ export default defineConfig({
           attrs: {
             name: 'keywords',
             content:
-              'tekivex-ui, react component library, wcag 2.1 aaa, vite, webpack, nextjs, remix, react server components, atomic css, accessibility, xss protection',
+              'tekivex-ui, react data grid, row grouping, react component library, wcag 2.1 aa, vite, webpack, nextjs, remix, react server components, atomic css, accessibility, xss protection',
           },
         },
         {
@@ -76,11 +76,11 @@ export default defineConfig({
                 applicationCategory: 'DeveloperApplication',
                 operatingSystem: 'Web',
                 description:
-                  'Production-grade React component library — 116 components, WCAG 2.1 AAA, built-in security kernel with published threat model, headless primitives, zero-runtime CSS engine, 44-locale i18n.',
+                  'Production-grade React component library — 183 components, WCAG 2.1 AA, built-in security kernel with published threat model, headless primitives, zero-runtime CSS engine, 44-locale i18n.',
                 url: 'https://www.tekivex.com/ui/',
                 softwareVersion: '3.20.1',
                 license: 'https://opensource.org/licenses/MIT',
-                codeRepository: 'https://github.com/007krcs/tekivex-ui',
+                codeRepository: 'https://github.com/novaai0401-ui/tekivex-ui',
                 downloadUrl: 'https://www.npmjs.com/package/tekivex-ui',
                 installUrl: 'https://www.npmjs.com/package/tekivex-ui',
                 programmingLanguage: ['TypeScript', 'JavaScript'],
@@ -97,7 +97,7 @@ export default defineConfig({
                 logo: 'https://www.tekivex.com/ui/og-image.png',
                 sameAs: [
                   'https://www.npmjs.com/package/tekivex-ui',
-                  'https://github.com/007krcs/tekivex-ui',
+                  'https://github.com/novaai0401-ui/tekivex-ui',
                 ],
               },
               {

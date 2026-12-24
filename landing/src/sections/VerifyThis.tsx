@@ -36,19 +36,19 @@ interface VerifiableClaim {
 
 const CLAIMS: VerifiableClaim[] = [
   {
-    claim: '116 production components',
+    claim: '183 production components',
     explain:
       'Count the files yourself — every component lives under one directory in the public source tree.',
     how: 'find src/components -name "Tkx*.tsx" | wc -l',
-    href: 'https://github.com/007krcs/tekivex-ui/tree/master/src/components',
+    href: 'https://github.com/novaai0401-ui/tekivex-ui/tree/master/src/components',
     cta: 'Browse component source',
   },
   {
     claim: '1,798 tests passing at v3.18.0',
     explain:
       'Clone the repo and run the suite. The pipeline is plain vitest — no hidden CI-only steps.',
-    how: 'git clone https://github.com/007krcs/tekivex-ui && cd tekivex-ui && npm i && npm test',
-    href: 'https://github.com/007krcs/tekivex-ui/tree/master/src',
+    how: 'git clone https://github.com/novaai0401-ui/tekivex-ui && cd tekivex-ui && npm i && npm test',
+    href: 'https://github.com/novaai0401-ui/tekivex-ui/tree/master/src',
     cta: 'View tests on GitHub',
   },
   {
@@ -64,7 +64,7 @@ const CLAIMS: VerifiableClaim[] = [
     explain:
       '15 STRIDE threats with CWE references, kept in the repo so it shows up in your security review as a normal markdown file.',
     how: 'Read docs/SECURITY-THREAT-MODEL.md on the master branch.',
-    href: 'https://github.com/007krcs/tekivex-ui/blob/master/docs/SECURITY-THREAT-MODEL.md',
+    href: 'https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/SECURITY-THREAT-MODEL.md',
     cta: 'Read the threat model',
   },
   {
@@ -80,7 +80,7 @@ const CLAIMS: VerifiableClaim[] = [
     explain:
       'Commercial use, modification, and redistribution all allowed without royalties. Read the licence text directly.',
     how: 'cat LICENSE  (or read it on GitHub)',
-    href: 'https://github.com/007krcs/tekivex-ui/blob/master/LICENSE',
+    href: 'https://github.com/novaai0401-ui/tekivex-ui/blob/master/LICENSE',
     cta: 'Read the LICENSE',
   },
 ];

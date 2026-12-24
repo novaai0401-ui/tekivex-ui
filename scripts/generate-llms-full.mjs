@@ -108,7 +108,7 @@ const header = `# TekiVex UI — full documentation for LLM ingestion
 > link map is at ${SITE}/llms.txt. Canonical HTML docs at ${SITE}/.
 
 Generated from ${files.length} documentation pages. Source of truth:
-https://github.com/007krcs/tekivex-ui (docs-site/src/content/docs).
+https://github.com/novaai0401-ui/tekivex-ui (docs-site/src/content/docs).
 
 ================================================================================
 

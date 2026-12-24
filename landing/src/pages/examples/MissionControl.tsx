@@ -121,7 +121,7 @@ export function MissionControl() {
       title="Mission control"
       eyebrow="Use case · Live ops"
       description="A NOC / SRE-style live operations dashboard built entirely with the tekivex-ui holographic surfaces. Every tile updates in real time. Drop this layout in for SaaS analytics, observability, IoT monitoring, trading terminals, or live event scoreboards."
-      sourceUrl="https://github.com/007krcs/getekivex-ui/blob/master/landing/src/pages/examples/MissionControl.tsx"
+      sourceUrl="https://github.com/novaai0401-ui/tekivex-ui/blob/master/landing/src/pages/examples/MissionControl.tsx"
       surface="light"
     >
       <MCStyles />

@@ -105,7 +105,7 @@ export function HeroPro() {
               maxWidth: 560,
             }}
           >
-            116 production components. Published security threat model.
+            183 production components. Published security threat model.
             Tamper-evident SHA-256 audit trail. Zero runtime dependencies in
             core. Open-source, MIT licensed, pre-1.0.
           </p>

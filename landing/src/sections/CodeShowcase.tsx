@@ -5,7 +5,7 @@ const TABS = [
     id: 'install',
     label: 'Install',
     code: `# Pick what you need
-npm install tekivex-ui              # core: 99 components
+npm install tekivex-ui              # core: 183 components
 npm install tekivex-pdf             # React → PDF, no Puppeteer
 npm install tekivex-3d three        # WebGL 3D + 360° + AR/VR
 npm install tekivex-form            # form-only slim install

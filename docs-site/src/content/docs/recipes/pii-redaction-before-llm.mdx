@@ -127,7 +127,7 @@ numeric string.
 
 Patterns are applied in declared order: SSN → credit card → email →
 phone → API key. Source is in
-[`src/engine/security.ts`](https://github.com/007krcs/tekivex-ui/blob/master/src/engine/security.ts)
+[`src/engine/security.ts`](https://github.com/novaai0401-ui/tekivex-ui/blob/master/src/engine/security.ts)
 under `PII_PATTERNS`.
 
 ## What it does NOT redact
@@ -212,7 +212,7 @@ but only ~1 in 10 will pass Verhoeff.
 
 - [Audit trail recipe](/recipes/audit-trail/) — log every redactor
   invocation so you can prove no PII left your perimeter.
-- [Security threat model](https://github.com/007krcs/tekivex-ui/blob/master/docs/SECURITY-THREAT-MODEL.md)
+- [Security threat model](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/SECURITY-THREAT-MODEL.md)
   — full inventory of what `tekivex-ui/headless` defends against.
 - For India-specific PII (Aadhaar, PAN, Voter ID): use the validators
   from `tekivex-ui` directly. They're not yet integrated into

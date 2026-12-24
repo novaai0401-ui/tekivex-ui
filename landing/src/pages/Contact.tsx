@@ -42,7 +42,7 @@ export function Contact() {
 
       <h2>For bug reports + feature requests</h2>
       <p>
-        Open an issue on our <a href="https://github.com/007krcs/tekivex-ui/issues" target="_blank" rel="noopener noreferrer">public GitHub issue tracker</a>.
+        Open an issue on our <a href="https://github.com/novaai0401-ui/tekivex-ui/issues" target="_blank" rel="noopener noreferrer">public GitHub issue tracker</a>.
         Public issues are the fastest path to a fix because anyone can see the discussion and
         contribute. Please include:
       </p>

@@ -12,7 +12,7 @@
 //   - npm weekly downloads for tekivex-ui, @tekivex/security-core,
 //     @tekivex/audit, create-tekivex-app
 //   - npm dependent count (via registry `dependents` endpoint)
-//   - GitHub stars, forks, open issues, open PRs for 007krcs/tekivex-ui
+//   - GitHub stars, forks, open issues, open PRs for novaai0401-ui/tekivex-ui
 //
 // Optional with GITHUB_TOKEN in env: adds closed-issue median time,
 // contributor count, PR merge time.
@@ -33,7 +33,7 @@ const NPM_PACKAGES = [
   '@tekivex/audit',
   'create-tekivex-app',
 ];
-const GH_REPO = '007krcs/tekivex-ui';
+const GH_REPO = 'novaai0401-ui/tekivex-ui';
 
 async function fetchJson(url, headers = {}) {
   const res = await fetch(url, { headers: { 'user-agent': 'tekivex-metrics', ...headers } });

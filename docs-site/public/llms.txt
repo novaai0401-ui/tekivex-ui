@@ -1,12 +1,12 @@
 # TekiVex UI
 
-> Production-grade React component library — 116 components (plus 4 experimental), self-tested against WCAG 2.1 AAA, a built-in security kernel with a published STRIDE threat model, headless primitives, a zero-runtime CSS engine, 44-locale i18n, an Indian KYC pack, and an agent runtime. MIT-licensed. Install with `npm install tekivex-ui`.
+> Production-grade React component library — 183 components (plus 4 experimental), self-tested against WCAG 2.1 AAA, a built-in security kernel with a published STRIDE threat model, headless primitives, a zero-runtime CSS engine, 44-locale i18n, an Indian KYC pack, and an agent runtime. MIT-licensed. Install with `npm install tekivex-ui`.
 
 TekiVex UI is distinguished from other React component libraries by shipping security and accessibility as first-class, verifiable features: every text-rendering component sanitizes XSS by default, file uploads verify real magic bytes (not Content-Type), there is a SHA-256 hash-chained tamper-evident audit log, PII redaction with Luhn-validated card matching, and a published threat model. It is pre-1.0 and maintained by a single developer; pin exact versions.
 
 Canonical site: https://www.tekivex.com/ui
 npm: https://www.npmjs.com/package/tekivex-ui
-Source: https://github.com/007krcs/tekivex-ui
+Source: https://github.com/novaai0401-ui/tekivex-ui
 
 ## Getting started
 
@@ -42,7 +42,7 @@ Source: https://github.com/007krcs/tekivex-ui
 ## AI agents
 
 - [Agent-operable UI (WebMCP)](https://www.tekivex.com/ui/webmcp/): tekivex-ui/webmcp — components declare tools that AI browser agents discover via navigator.modelContext, a window snapshot and a DOM manifest; every call is schema-validated, sanitised, rate-limited, confirmation-gated for side effects and written to the SHA-256 audit trail. The only React component library with a WebMCP bridge.
-- [MCP server for assistants](https://github.com/007krcs/tekivex-ui/blob/master/docs/MCP-SERVER.md): tekivex-ui/mcp — ground-truth component catalog, props and ARIA/security checks for Claude, Cursor and other MCP clients.
+- [MCP server for assistants](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/MCP-SERVER.md): tekivex-ui/mcp — ground-truth component catalog, props and ARIA/security checks for Claude, Cursor and other MCP clients.
 
 ## Ecosystem
 
