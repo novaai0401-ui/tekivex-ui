@@ -24,7 +24,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/novaai0401-ui/tekivex-ui.git"
+    "url": "git+https://github.com/novaai0401-ui/tekivex-ui.git",
+    "directory": "packages/create-tekivex-app"
   },
   "engines": {
     "node": ">=20"
