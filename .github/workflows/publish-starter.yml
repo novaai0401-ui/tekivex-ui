@@ -1,0 +1,115 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# publish-starter.yml: publish create-tekivex-app to npm when master has a new
+# version of it.
+#
+# To release: merge a PR that bumps "version" in
+# packages/create-tekivex-app/package.json. If npm already has that version,
+# the run stops there. Otherwise it packs the starter, creates an app from the
+# package with each template, builds both against tekivex-ui from npm, and
+# publishes that same file.
+#
+# Authentication is npm Trusted Publishing (OIDC), as in publish.yml: there is
+# no npm token to store. One-time setup on npmjs.com: package
+# create-tekivex-app → Settings → Trusted Publisher → GitHub Actions → owner
+# "novaai0401-ui", repository "tekivex-ui", workflow "publish-starter.yml" (no
+# environment).
+#
+# If the publish fails because that isn't set up yet, set it up and re-run the
+# failed job, or start the workflow from the Actions tab.
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: publish starter
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'packages/create-tekivex-app/**'
+      - '.github/workflows/publish-starter.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-starter
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    name: Pack and try the starter
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Is this version on npm?
+        id: check
+        run: |
+          version=$(node -p "require('./packages/create-tekivex-app/package.json').version")
+          status=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/create-tekivex-app/$version")
+          case "$status" in
+            200) publish=false; echo "create-tekivex-app@$version is already on npm." ;;
+            404) publish=true; echo "create-tekivex-app@$version is new." ;;
+            *) echo "::error::npm answered $status for create-tekivex-app@$version"; exit 1 ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+      - name: Pack
+        if: steps.check.outputs.publish == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack ./packages/create-tekivex-app --pack-destination "$RUNNER_TEMP/pack"
+
+      - name: Create and build an app from the package
+        if: steps.check.outputs.publish == 'true'
+        run: |
+          mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
+          tar xzf "$RUNNER_TEMP"/pack/*.tgz
+          for template in basic secure; do
+            node package/bin/create-tekivex-app.mjs "$template" --template "$template" --no-install --no-git
+            (cd "$template" && npm install --no-audit --no-fund && npm ls tekivex-ui && npm run build)
+          done
+
+      - uses: actions/upload-artifact@v7
+        if: steps.check.outputs.publish == 'true'
+        with:
+          name: starter-package
+          path: ${{ runner.temp }}/pack/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  # Runs no code from the package or its dependencies: this job can publish.
+  publish:
+    name: Publish create-tekivex-app v${{ needs.pack.outputs.version }}
+    needs: pack
+    if: needs.pack.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write   # npm Trusted Publishing + provenance
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      # Trusted Publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@^11.5.1
+      - uses: actions/download-artifact@v8
+        with:
+          name: starter-package
+          path: pack
+      - name: Publish to npm
+        run: |
+          if npm publish ./pack/*.tgz --ignore-scripts --access public --provenance; then exit 0; fi
+          echo "::error::npm refused the publish. On npmjs.com, create-tekivex-app → Settings → Trusted Publisher must be: owner novaai0401-ui, repository tekivex-ui, workflow publish-starter.yml, no environment."
+          exit 1
