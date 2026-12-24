@@ -1,11 +1,14 @@
 name: Deploy docs-site to Cloudflare Pages
 
+# Optional second copy of the docs, started by hand from the Actions tab. The
+# live site is https://www.tekivex.com/ui: publish-build.yml builds it and the
+# novaai0401-ui/tekivex repository serves the build pinned in apps.lock.json.
+#
+# Before running this, create a Cloudflare Pages project named "tekivex-ui"
+# and set the two secrets below. To deploy on every docs change again, add a
+# push trigger for docs-site/**.
+
 on:
-  push:
-    branches: [master, main]
-    paths:
-      - 'docs-site/**'
-      - '.github/workflows/deploy-cloudflare.yml'
   workflow_dispatch:
 
 # Cancel an in-flight deploy if a newer push lands.
