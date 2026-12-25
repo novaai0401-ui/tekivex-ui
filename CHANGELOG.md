@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.3.2] — 2026-12-25
+
+No code changes. This release updates the page npm shows.
+
+### Fixed
+- **README:** the data grid example works. The old one passed `rows` instead of `data` and had no `rowKey`.
+- **README:** removed a table that wrongly said MUI X and AG Grid charge for CSV export.
+
+### Changed
+- **README** now leads with the data grid. The rest of the library reference moved to `docs/library.md`.
+- **npm description and keywords** name the data grid.
+
 ## [5.3.1] — 2026-12-24
 
 Fixes for `TkxDataGrid`. If you use the built-in `avg`, `min` or `max` on data with blank cells, the numbers will change: they were wrong before.
