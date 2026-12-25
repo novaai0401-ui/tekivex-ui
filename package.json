@@ -210,7 +210,7 @@
     "a11y:sweep": "node scripts/a11y-sweep.mjs",
     "a11y:report": "node scripts/a11y-report.mjs",
     "a11y:report:check": "node scripts/a11y-report.mjs --check",
-    "check:readme": "node scripts/check-readme-imports.mjs",
+    "check:readme": "node scripts/check-readme-imports.mjs README.md docs/library.md",
     "typecheck:tests": "tsc --noEmit -p tsconfig.tests.json",
     "mcp:catalog": "node scripts/generate-mcp-catalog.mjs",
     "check:exports": "publint",
