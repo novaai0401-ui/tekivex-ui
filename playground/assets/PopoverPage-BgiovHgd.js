@@ -1,0 +1,29 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{E as t}from"./vendor-charts-CwZDMLnP.js";import{t as n}from"./TkxPopover-C1VT_XtJ.js";import{h as r}from"./index-BZnYqv_B.js";import{t as i}from"./DemoSection-BRMbCPVA.js";import{t as a}from"./PropTable-DbqBIscg.js";import{t as o}from"./vendor-react-Bt0ctgpV.js";var s=e(t(),1),c=o(),l=[{name:`trigger`,type:`ReactNode`,default:`—`,description:`The element that triggers the popover on click. Typically a button or icon.`},{name:`content`,type:`ReactNode`,default:`—`,description:`The content rendered inside the popover panel.`},{name:`placement`,type:`'top' | 'bottom' | 'left' | 'right'`,default:`'bottom'`,description:`Preferred placement relative to the trigger. Auto-flips if insufficient viewport space.`},{name:`isOpen`,type:`boolean`,default:`undefined`,description:`Controlled open state. When provided, the component becomes fully controlled.`},{name:`onOpenChange`,type:`(open: boolean) => void`,default:`undefined`,description:`Callback fired when the popover open state changes. Required for controlled mode.`},{name:`closeOnClickOutside`,type:`boolean`,default:`true`,description:`Whether clicking outside the popover closes it.`},{name:`className`,type:`string`,default:`undefined`,description:`Extra class names merged with built-in tkx() classes.`},{name:`style`,type:`CSSProperties`,default:`undefined`,description:`Inline styles merged on top of base popover styles.`}];function u({theme:e}){let[t,o]=s.useState(!1),u={height:`1px`,backgroundColor:e.border,margin:`48px 0`,border:`none`},d={padding:`16px`,fontSize:`14px`,color:e.text,maxWidth:`240px`,lineHeight:`1.6`};return c.jsxs(`div`,{style:{maxWidth:900,margin:`0 auto`,padding:`48px 32px 80px`},children:[c.jsx(`h1`,{style:{fontSize:`2.25rem`,fontWeight:800,color:e.text,margin:`0 0 12px`,letterSpacing:`-0.03em`,lineHeight:1.15},children:`TkxPopover`}),c.jsx(`p`,{style:{fontSize:`15px`,color:e.textMuted,lineHeight:`1.75`,maxWidth:`640px`,margin:`0 0 48px`},children:`A floating content panel anchored to a trigger element. Supports four placements with automatic flipping, controlled and uncontrolled modes, click-outside dismissal, and portal rendering for correct z-index stacking.`}),c.jsx(i,{title:`Basic Popover`,description:`Click the trigger button to toggle a popover with content. By default, the popover appears below the trigger and closes when clicking outside.`,theme:e,code:`<TkxPopover
+  trigger={<TkxButton>Open Popover</TkxButton>}
+  content={
+    <div style={{ padding: 16 }}>
+      <p>This is the popover content.</p>
+    </div>
+  }
+/>`,children:c.jsx(n,{trigger:c.jsx(r,{children:`Open Popover`}),content:c.jsxs(`div`,{style:d,children:[c.jsx(`p`,{style:{margin:`0 0 8px`,fontWeight:600},children:`Popover Title`}),c.jsx(`p`,{style:{margin:0,color:e.textMuted},children:`This is a basic popover with some descriptive content inside.`})]})})}),c.jsx(i,{title:`Placements`,description:`Use the placement prop to position the popover relative to the trigger: top, bottom, left, or right. The popover auto-flips when there is insufficient viewport space.`,theme:e,code:`<TkxPopover placement="top"    trigger={<TkxButton>Top</TkxButton>}    content={...} />
+<TkxPopover placement="bottom" trigger={<TkxButton>Bottom</TkxButton>} content={...} />
+<TkxPopover placement="left"   trigger={<TkxButton>Left</TkxButton>}   content={...} />
+<TkxPopover placement="right"  trigger={<TkxButton>Right</TkxButton>}  content={...} />`,children:c.jsx(`div`,{style:{display:`flex`,flexWrap:`wrap`,gap:`12px`,justifyContent:`center`,padding:`40px 0`},children:[`top`,`bottom`,`left`,`right`].map(t=>c.jsx(n,{placement:t,trigger:c.jsx(r,{variant:`outline`,style:{textTransform:`capitalize`},children:t}),content:c.jsx(`div`,{style:d,children:c.jsxs(`p`,{style:{margin:0,color:e.textMuted},children:[`Popover placed on the `,c.jsx(`strong`,{style:{color:e.text},children:t}),`.`]})})},t))})}),c.jsx(i,{title:`Controlled Popover`,description:`Pass isOpen and onOpenChange to fully control the popover state externally. This allows programmatic open/close, integration with other UI state, or preventing close under certain conditions.`,theme:e,code:`const [open, setOpen] = useState(false);
+
+<TkxPopover
+  isOpen={open}
+  onOpenChange={setOpen}
+  trigger={<TkxButton>Controlled</TkxButton>}
+  content={
+    <div style={{ padding: 16 }}>
+      <p>Controlled popover content</p>
+      <TkxButton size="sm" onClick={() => setOpen(false)}>
+        Close
+      </TkxButton>
+    </div>
+  }
+/>
+
+<TkxButton variant="outline" onClick={() => setOpen(!open)}>
+  Toggle from outside
+</TkxButton>`,children:c.jsxs(`div`,{style:{display:`flex`,gap:`12px`,alignItems:`center`,flexWrap:`wrap`},children:[c.jsx(n,{isOpen:t,onOpenChange:o,trigger:c.jsx(r,{children:`Controlled Trigger`}),content:c.jsxs(`div`,{style:d,children:[c.jsx(`p`,{style:{margin:`0 0 12px`,fontWeight:600},children:`Controlled Popover`}),c.jsx(`p`,{style:{margin:`0 0 12px`,color:e.textMuted},children:`This popover is externally controlled.`}),c.jsx(r,{size:`sm`,onClick:()=>o(!1),children:`Close from inside`})]})}),c.jsx(r,{variant:`outline`,onClick:()=>o(!t),children:`Toggle from outside`}),c.jsxs(`span`,{style:{fontSize:`13px`,color:e.textMuted},children:[`State: `,c.jsx(`strong`,{style:{color:t?e.primary:e.text},children:t?`Open`:`Closed`})]})]})}),c.jsx(`hr`,{style:u}),c.jsx(`h2`,{style:{fontSize:`1.25rem`,fontWeight:700,color:e.text,margin:`0 0 20px`,letterSpacing:`-0.02em`},children:`Props Reference`}),c.jsx(`div`,{style:{marginBottom:`48px`},children:c.jsx(a,{props:l})})]})}export{u as PopoverPage};

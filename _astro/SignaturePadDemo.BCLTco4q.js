@@ -1,0 +1,1 @@
+import{bn as e,kt as t,t as n}from"./Preview.DP7ZsEnZ.js";var r=e();function i(){return r.jsx(n,{label:`Sign with mouse, finger, or stylus`,children:r.jsx(t,{label:`Sign here`,width:400,height:150})})}export{i as SignaturePadBasic};

@@ -1,0 +1,27 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{E as t}from"./vendor-charts-CwZDMLnP.js";import{t as n}from"./TkxSegmented-BcHv2-ik.js";import{t as r}from"./DemoSection-BRMbCPVA.js";import{t as i}from"./PropTable-DbqBIscg.js";import{t as a}from"./vendor-react-Bt0ctgpV.js";var o=e(t(),1),s=a(),c=[{name:`options`,type:`SegmentedOption[]`,default:`—`,description:`Array of options. Each option has value, label, optional icon, and optional disabled.`,required:!0},{name:`value`,type:`string`,default:`undefined`,description:`Controlled selected value.`},{name:`onChange`,type:`(value: string) => void`,default:`undefined`,description:`Callback fired when selection changes.`},{name:`size`,type:`'sm' | 'md' | 'lg'`,default:`'md'`,description:`Controls height, font size, and horizontal padding of the control.`},{name:`block`,type:`boolean`,default:`false`,description:`When true, stretches the control to fill its container width.`}],l=()=>s.jsxs(`svg`,{width:`14`,height:`14`,viewBox:`0 0 24 24`,fill:`none`,stroke:`currentColor`,strokeWidth:`2`,strokeLinecap:`round`,strokeLinejoin:`round`,"aria-hidden":`true`,children:[s.jsx(`rect`,{x:`3`,y:`3`,width:`7`,height:`7`}),s.jsx(`rect`,{x:`14`,y:`3`,width:`7`,height:`7`}),s.jsx(`rect`,{x:`3`,y:`14`,width:`7`,height:`7`}),s.jsx(`rect`,{x:`14`,y:`14`,width:`7`,height:`7`})]}),u=()=>s.jsxs(`svg`,{width:`14`,height:`14`,viewBox:`0 0 24 24`,fill:`none`,stroke:`currentColor`,strokeWidth:`2`,strokeLinecap:`round`,strokeLinejoin:`round`,"aria-hidden":`true`,children:[s.jsx(`line`,{x1:`8`,y1:`6`,x2:`21`,y2:`6`}),s.jsx(`line`,{x1:`8`,y1:`12`,x2:`21`,y2:`12`}),s.jsx(`line`,{x1:`8`,y1:`18`,x2:`21`,y2:`18`}),s.jsx(`line`,{x1:`3`,y1:`6`,x2:`3.01`,y2:`6`}),s.jsx(`line`,{x1:`3`,y1:`12`,x2:`3.01`,y2:`12`}),s.jsx(`line`,{x1:`3`,y1:`18`,x2:`3.01`,y2:`18`})]}),d=()=>s.jsxs(`svg`,{width:`14`,height:`14`,viewBox:`0 0 24 24`,fill:`none`,stroke:`currentColor`,strokeWidth:`2`,strokeLinecap:`round`,strokeLinejoin:`round`,"aria-hidden":`true`,children:[s.jsx(`rect`,{x:`3`,y:`3`,width:`5`,height:`18`}),s.jsx(`rect`,{x:`10`,y:`3`,width:`5`,height:`12`}),s.jsx(`rect`,{x:`17`,y:`3`,width:`5`,height:`15`})]});function f({theme:e}){let[t,a]=o.useState(`grid`),[f,p]=o.useState(`md`),[m,h]=o.useState(`week`),g={height:`1px`,backgroundColor:e.border,margin:`48px 0`,border:`none`};return s.jsxs(`div`,{style:{maxWidth:900,margin:`0 auto`,padding:`48px 32px 80px`},children:[s.jsx(r,{title:`Basic Segmented Control`,description:`A pill-style toggle group. Only one option can be active at a time. Animated sliding indicator follows the selection.`,theme:e,code:`<TkxSegmented
+  options={[
+    { value: 'day', label: 'Day' },
+    { value: 'week', label: 'Week' },
+    { value: 'month', label: 'Month' },
+    { value: 'year', label: 'Year' },
+  ]}
+  value={period}
+  onChange={setPeriod}
+/>`,children:s.jsxs(`div`,{style:{display:`flex`,flexDirection:`column`,gap:20},children:[s.jsx(n,{options:[{value:`day`,label:`Day`},{value:`week`,label:`Week`},{value:`month`,label:`Month`},{value:`year`,label:`Year`}],value:m,onChange:h}),s.jsxs(`p`,{style:{margin:0,fontSize:13,color:e.textMuted},children:[`Selected: `,s.jsx(`strong`,{style:{color:e.text},children:m})]})]})}),s.jsx(`hr`,{style:g}),s.jsx(r,{title:`With Icons`,description:`Combine icons with labels for richer context. Icons are placed to the left of the label.`,theme:e,code:`<TkxSegmented
+  options={[
+    { value: 'grid', label: 'Grid', icon: <IconGrid /> },
+    { value: 'list', label: 'List', icon: <IconList /> },
+    { value: 'kanban', label: 'Kanban', icon: <IconKanban /> },
+  ]}
+  value={view}
+  onChange={setView}
+/>`,children:s.jsxs(`div`,{style:{display:`flex`,flexDirection:`column`,gap:20},children:[s.jsx(n,{options:[{value:`grid`,label:`Grid`,icon:s.jsx(l,{})},{value:`list`,label:`List`,icon:s.jsx(u,{})},{value:`kanban`,label:`Kanban`,icon:s.jsx(d,{})}],value:t,onChange:a}),s.jsxs(`p`,{style:{margin:0,fontSize:13,color:e.textMuted},children:[`Current view: `,s.jsx(`strong`,{style:{color:e.text},children:t})]})]})}),s.jsx(`hr`,{style:g}),s.jsx(r,{title:`Sizes`,description:`Three size variants: sm (28px), md (36px), lg (44px). Size affects height, font, and padding.`,theme:e,code:`<TkxSegmented options={options} size="sm" />
+<TkxSegmented options={options} size="md" />
+<TkxSegmented options={options} size="lg" />`,children:s.jsx(`div`,{style:{display:`flex`,flexDirection:`column`,gap:16},children:[`sm`,`md`,`lg`].map(t=>s.jsxs(`div`,{style:{display:`flex`,alignItems:`center`,gap:16},children:[s.jsx(`span`,{style:{fontSize:12,color:e.textMuted,width:20},children:t}),s.jsx(n,{size:t,options:[{value:`a`,label:`Alpha`},{value:`b`,label:`Beta`},{value:`c`,label:`Gamma`}],value:f===t?`a`:`b`,onChange:()=>p(t)})]},t))})}),s.jsx(`hr`,{style:g}),s.jsx(r,{title:`Block & Disabled Options`,description:`block stretches the control to full width. Individual options can be disabled.`,theme:e,code:`<TkxSegmented
+  block
+  options={[
+    { value: 'free', label: 'Free' },
+    { value: 'pro', label: 'Pro' },
+    { value: 'enterprise', label: 'Enterprise', disabled: true },
+  ]}
+/>`,children:s.jsx(n,{block:!0,options:[{value:`free`,label:`Free`},{value:`pro`,label:`Pro`},{value:`enterprise`,label:`Enterprise`,disabled:!0}]})}),s.jsx(`hr`,{style:g}),s.jsxs(`div`,{style:{marginTop:48},children:[s.jsx(`h3`,{style:{fontSize:15,fontWeight:700,color:e.text,marginBottom:16},children:`TkxSegmented Props`}),s.jsx(i,{props:c})]})]})}export{f as SegmentedPage};

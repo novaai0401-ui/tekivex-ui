@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>/* one domain: retired *.tekivex.com hosts forward to www.tekivex.com/<app>/ */(function(h,p){if(/\.tekivex\.com$/.test(h)&&h!=='www.tekivex.com'){var m={'ui.tekivex.com':'/ui','griddata.tekivex.com':'/gridstorm','analytics.tekivex.com':'/analytics','dataflow.tekivex.com':'/dataflow'};location.replace('https://www.tekivex.com'+(m[h]||'')+p+location.search+location.hash)}})(location.hostname,location.pathname)</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Free MUI X Data Grid alternative with row grouping | TekiVex UI</title>
+    <meta name="description" content="What MUI X and AG Grid charge for, what TekiVex UI includes for free, what it lacks, and how to move a grid over." />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="author" content="TekiVex UI contributors" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://www.tekivex.com/ui/mui-data-grid-alternative" />
+
+    <!-- Search-engine ownership verification.
+         Google Search Console + Bing Webmaster Tools check the root URL for
+         these. The prerender's makeHtml() only rewrites title/description/
+         canonical/og/twitter, so these survive into every prerendered page. -->
+    <meta name="google-site-verification" content="iJGXqeB5Lxtpbl6GP-wcDDNHViHyKCE7WTeu08E4F7Y" />
+    <meta name="msvalidate.01" content="15ACD6CF5E1FCB9BA9E115BA8C0B6BD8" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TekiVex UI" />
+    <meta property="og:title" content="Free MUI X Data Grid alternative with row grouping | TekiVex UI" />
+    <meta property="og:description" content="What MUI X and AG Grid charge for, what TekiVex UI includes for free, what it lacks, and how to move a grid over." />
+    <meta property="og:url" content="https://www.tekivex.com/ui/mui-data-grid-alternative" />
+    <meta property="og:locale" content="en_US" />
+    <!-- og:image — REQUIRED for a preview card to appear when the link is
+         shared (WhatsApp / Slack / iMessage / Twitter / LinkedIn / Facebook).
+         Absolute URL; the file is placed at the site root by the unified
+         build (scripts/build-unified-site.mjs Step 5b). 1200×630, <300 KB so
+         WhatsApp (which caps preview images at ~300 KB) still renders it. -->
+    <meta property="og:image" content="https://www.tekivex.com/ui/og-image.png" />
+    <meta property="og:image:secure_url" content="https://www.tekivex.com/ui/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TekiVex UI, a free React data grid" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Free MUI X Data Grid alternative with row grouping | TekiVex UI" />
+    <meta name="twitter:description" content="What MUI X and AG Grid charge for, what TekiVex UI includes for free, what it lacks, and how to move a grid over." />
+    <meta name="twitter:image" content="https://www.tekivex.com/ui/og-image.png" />
+    <meta name="twitter:image:alt" content="TekiVex UI, a free React data grid" />
+    <meta name="twitter:site" content="@007krcs" />
+    <meta name="twitter:creator" content="@007krcs" />
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4630229006617891"
+            crossorigin="anonymous"></script>
+    <meta name="google-adsense-account" content="ca-pub-4630229006617891" />
+
+    <!-- Structured data: Organization + WebSite for Google rich results -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "TekiVex UI",
+            "url": "https://www.tekivex.com/ui/",
+            "logo": "https://www.tekivex.com/ui/favicon.svg",
+            "sameAs": [
+              "https://www.npmjs.com/package/tekivex-ui",
+              "https://www.npmjs.com/package/tekivex-3d",
+              "https://github.com/novaai0401-ui/tekivex-ui"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "name": "TekiVex UI documentation",
+            "url": "https://www.tekivex.com/ui/",
+            "inLanguage": "en",
+            "publisher": { "@type": "Organization", "name": "TekiVex UI" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://www.tekivex.com/ui/docs?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "TekiVex UI",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "license": "https://opensource.org/licenses/MIT"
+          }
+        ]
+      }
+    </script>
+    <script type="module" crossorigin src="/ui/assets/index-DrSal74L.js"></script>
+    <link rel="modulepreload" crossorigin href="/ui/assets/rolldown-runtime-Dl_DZoUm.js">
+    <link rel="modulepreload" crossorigin href="/ui/assets/vendor-react-7HhRE06h.js">
+    <link rel="modulepreload" crossorigin href="/ui/assets/themes-Y63IMwdA.js">
+    <link rel="modulepreload" crossorigin href="/ui/assets/use-page-meta-emPfzfQT.js">
+    <link rel="stylesheet" crossorigin href="/ui/assets/index-DZE6R1w4.css">
+  </head>
+  <body>
+    <div id="root">
+      <main style="max-width:760px;margin:0 auto;padding:64px 24px;color:#1a1a2a;font:16px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+        <nav aria-label="Breadcrumb" style="font-size:13px;color:#6b6b8a;margin-bottom:24px"><a href="/ui/" style="color:#3a86ff;text-decoration:none">Home</a></nav>
+        <h1 style="font-size:2.4rem;font-weight:800;letter-spacing:-0.025em;color:#0a0a1a;margin:0 0 12px;line-height:1.15">A free alternative to MUI X’s paid data grid</h1>
+        <p style="color:#3a3a52;font-size:18px;line-height:1.6;margin:0 0 32px">Row grouping needs MUI X Premium or AG Grid Enterprise. In TekiVex UI it is free, along with group totals, tree rows and pinned columns. It is also a much younger grid, and it lacks things they have.</p><h2>Which grid should you pick?</h2><table><thead><tr><th scope="col">If you want</th><th scope="col">Pick</th></tr></thead><tbody><tr><td>To stay inside MUI's design system, free</td><td>Material React Table. It is MIT licensed, built on MUI, and includes row grouping. Its latest release is from March 2025.</td></tr><tr><td>A free grid with more features, but no grouping</td><td>AG Grid Community. It has sorting by several columns, column dragging and richer filters.</td></tr><tr><td>Full control of the markup</td><td>TanStack Table. It gives you the logic, grouping included, and you build the interface.</td></tr><tr><td>Excel export, pivoting, paid support or a long track record</td><td>MUI X or AG Grid Enterprise. We don't match them there.</td></tr><tr><td>Grouping, totals, tree rows and pinned columns, free and with no extra dependencies</td><td>TekiVex UI.</td></tr></tbody></table><h2>Feature by feature</h2><table><thead><tr><th scope="col">Feature</th><th scope="col">TekiVex UI</th><th scope="col">MUI X</th><th scope="col">AG Grid</th></tr></thead><tbody><tr><td>Row grouping</td><td>Yes</td><td>Premium</td><td>Enterprise</td></tr><tr><td>Totals and averages per group</td><td>Yes</td><td>Premium</td><td>Enterprise</td></tr><tr><td>Tree rows</td><td>Yes</td><td>Pro</td><td>Enterprise</td></tr><tr><td>Pinned columns</td><td>Yes</td><td>Pro</td><td>Yes</td></tr><tr><td>Load more rows on scroll</td><td>Yes</td><td>Pro</td><td>Yes</td></tr><tr><td>Filter several columns at once</td><td>Yes, by text</td><td>Pro</td><td>Yes</td></tr><tr><td>All rows without paging</td><td>Yes</td><td>Pro</td><td>Yes</td></tr><tr><td>Cell editing</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>CSV export</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Number and date filters</td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td>Sort by several columns</td><td>No</td><td>Pro</td><td>Yes</td></tr><tr><td>Drag columns to reorder</td><td>No</td><td>Pro</td><td>Yes</td></tr><tr><td>Expandable detail panels</td><td>No</td><td>Pro</td><td>Enterprise</td></tr><tr><td>Excel export</td><td>No</td><td>Premium</td><td>Enterprise</td></tr><tr><td>Paste from a spreadsheet</td><td>No</td><td>Premium</td><td>Enterprise</td></tr><tr><td>Pivoting</td><td>No</td><td>Premium</td><td>Enterprise</td></tr></tbody></table><h2>What each MUI setting becomes</h2><table><thead><tr><th scope="col">MUI X</th><th scope="col">TekiVex UI</th><th scope="col">What to know</th></tr></thead><tbody><tr><td>rows</td><td>data</td><td></td></tr><tr><td>getRowId</td><td>rowKey</td><td>Required. A field name, or a function that returns a string.</td></tr><tr><td>columns[].field</td><td>columns[].key</td><td></td></tr><tr><td>columns[].headerName</td><td>columns[].header</td><td>Required.</td></tr><tr><td>columns[].valueFormatter</td><td>columns[].renderCell</td><td>Receives (value, row). Sorting, filtering and CSV export still use the raw value.</td></tr><tr><td>columns[].valueGetter</td><td>None</td><td>Add the computed value to each row before passing data.</td></tr><tr><td>columns[].flex</td><td>None</td><td>Use width, or leave it out.</td></tr><tr><td>rowGrouping model</td><td>groupBy</td><td>A column key, or a list of keys for nested groups.</td></tr><tr><td>aggregation model</td><td>columns[].aggregate</td><td>sum, avg, min, max, count (MUI's size), or your own function. Totals skip renderCell, so use a function to format them.</td></tr><tr><td>pinnedColumns</td><td>columns[].pinned</td><td>'left' or 'right', set on the column.</td></tr><tr><td>treeData + getTreeDataPath</td><td>childRowsKey</td><td>Rows must be nested, not flat paths. Mark one column with tree: true.</td></tr><tr><td>checkboxSelection</td><td>selectable</td><td>You hold the selection: pass selectedRows and onSelectionChange.</td></tr><tr><td>processRowUpdate</td><td>onCellEdit</td><td>Mark columns editable. It is called per cell; update your own data in it.</td></tr><tr><td>onRowsScrollEnd</td><td>onLoadMore</td><td>Set hasMore while there are more rows.</td></tr><tr><td>Sorting and filtering, on by default</td><td>Off by default</td><td>Set sortable and showFilters on the grid, or sortable and filterable per column.</td></tr></tbody></table>
+        <p style="color:#6b6b8a;font-size:13px;border-top:1px solid #e6e6ee;padding-top:20px">TekiVex UI · open-source React component library · MIT licensed · <a href="/ui/about" style="color:#3a86ff;text-decoration:none">About</a> · <a href="/ui/docs" style="color:#3a86ff;text-decoration:none">Docs</a> · <a href="/ui/blog" style="color:#3a86ff;text-decoration:none">Blog</a></p>
+      </main></div>
+    <noscript>
+      <div style="padding:24px;font-family:system-ui,sans-serif;color:#0f172a;background:#ffffff">
+        <h1>TekiVex UI</h1>
+        <p>
+          TekiVex UI is an open-source React component library. The interactive
+          documentation requires JavaScript, but you can browse the project on
+          <a href="https://www.npmjs.com/package/tekivex-ui" style="color:#4f46e5">npm</a>
+          or read the source on
+          <a href="https://github.com/novaai0401-ui/tekivex-ui" style="color:#4f46e5">GitHub</a>.
+        </p>
+      </div>
+    </noscript>
+  </body>
+</html>

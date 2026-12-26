@@ -1,0 +1,75 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{E as t}from"./vendor-charts-CwZDMLnP.js";import{t as n}from"./TkxToggle-BQ-2riIq.js";import{r,u as i}from"./index-BZnYqv_B.js";import{t as a}from"./DemoSection-BRMbCPVA.js";import{t as o}from"./PropTable-DbqBIscg.js";import{t as s}from"./vendor-react-Bt0ctgpV.js";var c=e(t(),1),l=s();function u({theme:e}){let[t,r]=c.useState({notifications:!0,darkMode:!1,analytics:!0,autoSave:!0,betaFeatures:!1}),a=e=>r(t=>({...t,[e]:!t[e]})),o=[{key:`notifications`,label:`Push Notifications`,description:`Receive alerts for activity and mentions.`},{key:`darkMode`,label:`Dark Mode`,description:`Switch the interface to a dark colour scheme.`},{key:`analytics`,label:`Usage Analytics`,description:`Help improve the product by sending anonymous usage data.`},{key:`autoSave`,label:`Auto-save`,description:`Automatically save changes every 30 seconds.`},{key:`betaFeatures`,label:`Beta Features`,description:`Enable experimental features not yet in general availability.`}],s={width:`100%`,maxWidth:480,border:`1px solid ${e.border}`,borderRadius:12,overflow:`hidden`,backgroundColor:e.surface},u={padding:`14px 18px`,borderBottom:`1px solid ${e.border}`,backgroundColor:e.surfaceAlt,display:`flex`,alignItems:`center`,justifyContent:`space-between`},d=t=>({display:`flex`,alignItems:`center`,justifyContent:`space-between`,padding:`14px 18px`,borderBottom:t?`none`:`1px solid ${e.border}`,gap:12}),f=Object.values(t).filter(Boolean).length;return l.jsxs(`div`,{style:s,role:`group`,"aria-label":`Feature flags settings`,children:[l.jsxs(`div`,{style:u,children:[l.jsx(`span`,{style:{fontSize:13,fontWeight:700,color:e.text},children:`Feature Flags`}),l.jsxs(i,{variant:`primary`,size:`sm`,children:[f,` / `,o.length,` on`]})]}),o.map((r,i)=>l.jsxs(`div`,{style:d(i===o.length-1),children:[l.jsxs(`div`,{style:{minWidth:0,flex:1},children:[l.jsx(`div`,{style:{fontSize:13,fontWeight:600,color:e.text,marginBottom:2},children:r.label}),l.jsx(`div`,{style:{fontSize:12,color:e.textMuted,lineHeight:1.4},children:r.description})]}),l.jsx(n,{checked:t[r.key],onChange:()=>a(r.key),label:r.label,hideLabel:!0,size:`sm`})]},r.key))]})}function d({theme:e}){let[t,r]=c.useState({email:!0,push:!1,sms:!1}),i=e=>r(t=>({...t,[e]:!t[e]})),a=[{key:`email`,label:`Email Notifications`,description:`Receive a daily digest and instant alerts via email.`,icon:l.jsxs(`svg`,{width:`16`,height:`16`,viewBox:`0 0 24 24`,fill:`none`,stroke:`currentColor`,strokeWidth:2,"aria-hidden":`true`,children:[l.jsx(`path`,{d:`M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z`}),l.jsx(`polyline`,{points:`22,6 12,13 2,6`})]})},{key:`push`,label:`Push Notifications`,description:`Browser and mobile push alerts for real-time updates.`,icon:l.jsxs(`svg`,{width:`16`,height:`16`,viewBox:`0 0 24 24`,fill:`none`,stroke:`currentColor`,strokeWidth:2,"aria-hidden":`true`,children:[l.jsx(`path`,{d:`M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9`}),l.jsx(`path`,{d:`M13.73 21a2 2 0 0 1-3.46 0`})]})},{key:`sms`,label:`SMS Notifications`,description:`Text message alerts for critical account activity.`,icon:l.jsx(`svg`,{width:`16`,height:`16`,viewBox:`0 0 24 24`,fill:`none`,stroke:`currentColor`,strokeWidth:2,"aria-hidden":`true`,children:l.jsx(`path`,{d:`M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z`})})}],o={width:`100%`,maxWidth:480,border:`1px solid ${e.border}`,borderRadius:12,overflow:`hidden`,backgroundColor:e.surface},s={padding:`14px 18px`,borderBottom:`1px solid ${e.border}`,backgroundColor:e.surfaceAlt},u=t=>({display:`flex`,alignItems:`center`,gap:14,padding:`14px 18px`,borderBottom:t?`none`:`1px solid ${e.border}`}),d=t=>({width:36,height:36,borderRadius:8,backgroundColor:t?`${e.primary}18`:`${e.border}40`,color:t?e.primary:e.textMuted,display:`flex`,alignItems:`center`,justifyContent:`center`,flexShrink:0,transition:`all 200ms`});return l.jsxs(`div`,{style:o,role:`group`,"aria-label":`Notification channel settings`,children:[l.jsxs(`div`,{style:s,children:[l.jsx(`span`,{style:{fontSize:13,fontWeight:700,color:e.text},children:`Notification Channels`}),l.jsx(`p`,{style:{fontSize:12,color:e.textMuted,margin:`2px 0 0`},children:`Choose how you want to be notified.`})]}),a.map((r,o)=>l.jsxs(`div`,{style:u(o===a.length-1),children:[l.jsx(`div`,{style:d(t[r.key]),children:r.icon}),l.jsxs(`div`,{style:{flex:1,minWidth:0},children:[l.jsx(`div`,{style:{fontSize:13,fontWeight:600,color:e.text,marginBottom:1},children:r.label}),l.jsx(`div`,{style:{fontSize:12,color:e.textMuted},children:r.description})]}),l.jsx(n,{checked:t[r.key],onChange:()=>i(r.key),label:r.label,hideLabel:!0,size:`sm`})]},r.key))]})}function f({theme:e}){let[t,r]=c.useState({wifi:!0,bluetooth:!1,locationServices:!0,vpn:!1,airdrop:!0}),i=e=>r(t=>({...t,[e]:!t[e]}));return l.jsxs(`div`,{style:{width:`100%`,maxWidth:320,display:`flex`,flexDirection:`column`,gap:4,padding:`12px 16px`,border:`1px solid ${e.border}`,borderRadius:12,backgroundColor:e.surface},role:`group`,"aria-label":`Connectivity settings`,children:[l.jsx(`p`,{style:{margin:`0 0 10px`,fontSize:12,fontWeight:700,color:e.textMuted,letterSpacing:`0.05em`,textTransform:`uppercase`},children:`Connectivity`}),[{key:`wifi`,label:`Wi-Fi`},{key:`bluetooth`,label:`Bluetooth`},{key:`locationServices`,label:`Location Services`},{key:`vpn`,label:`VPN`},{key:`airdrop`,label:`AirDrop`}].map(e=>l.jsx(`div`,{style:{display:`flex`,alignItems:`center`,justifyContent:`space-between`,padding:`6px 0`},children:l.jsx(n,{checked:t[e.key],onChange:()=>i(e.key),label:e.label,size:`md`})},e.key))]})}function p({theme:e}){let[t,s]=c.useState(!1),[p,m]=c.useState(!0),[h,g]=c.useState(!1),_={maxWidth:860,margin:`0 auto`,padding:`48px 32px 80px`},v={display:`inline-block`,padding:`3px 10px`,borderRadius:9999,fontSize:11,fontWeight:700,letterSpacing:`0.04em`,backgroundColor:`${e.primary}18`,color:e.primary,border:`1px solid ${e.primary}35`,marginBottom:24},y={fontSize:`2rem`,fontWeight:800,color:e.text,margin:`0 0 12px`,letterSpacing:`-0.03em`},b={fontSize:15,color:e.textMuted,lineHeight:1.7,maxWidth:620,margin:`0 0 20px`},x={border:`none`,borderTop:`1px solid ${e.border}`,margin:`40px 0`},S={fontSize:`1.1rem`,fontWeight:700,color:e.text,margin:`0 0 16px`,letterSpacing:`-0.02em`},C={fontSize:13,color:e.textMuted,lineHeight:1.7,padding:`16px 18px`,backgroundColor:`${e.info}10`,border:`1px solid ${e.info}30`,borderRadius:10},w={fontFamily:`"JetBrains Mono", "Fira Code", monospace`,fontSize:12,backgroundColor:`${e.info}18`,color:e.info,padding:`1px 5px`,borderRadius:4};return l.jsxs(`div`,{style:_,children:[l.jsx(`span`,{style:v,children:`Component Docs`}),l.jsx(`h1`,{style:y,children:`TkxToggle`}),l.jsxs(`p`,{style:b,children:[`A binary on/off control implementing the WAI-ARIA`,` `,l.jsx(`strong`,{children:`switch`}),` pattern. Supports three sizes, hidden labels, and disabled states. Keyboard accessible via `,l.jsx(`kbd`,{style:{...w,fontSize:12},children:`Space`}),` `,`and `,l.jsx(`kbd`,{style:{...w,fontSize:12},children:`Enter`}),`.`]}),l.jsx(r,{label:`WCAG 2.1 Compliance`,badges:[{criterion:`1.4.3 Contrast`,level:`AA`,status:`PASS`},{criterion:`2.1.1 Keyboard`,level:`AA`,status:`PASS`},{criterion:`4.1.2 Name, Role, Value`,level:`AA`,status:`PASS`}]}),l.jsx(`hr`,{style:x}),l.jsxs(a,{title:`Basic Toggle`,description:`Controlled toggle with visible label. State is managed via useState — pass checked and onChange.`,theme:e,code:`const [enabled, setEnabled] = useState(false);
+
+<TkxToggle
+  checked={enabled}
+  onChange={setEnabled}
+  label="Enable feature"
+  size="md"
+/>`,children:[l.jsx(n,{checked:t,onChange:s,label:`Enable feature`,size:`md`}),l.jsx(i,{variant:t?`success`:`default`,size:`sm`,style:{marginLeft:12},children:t?`On`:`Off`})]}),l.jsx(a,{title:`Sizes`,description:`Three sizes — sm, md (default), lg — maintain the same visual language at different scales.`,theme:e,code:`<TkxToggle checked={true} onChange={() => {}} label="Small"  size="sm" />
+<TkxToggle checked={true} onChange={() => {}} label="Medium" size="md" />
+<TkxToggle checked={true} onChange={() => {}} label="Large"  size="lg" />`,children:l.jsx(`div`,{style:{display:`flex`,flexDirection:`column`,gap:16},children:[`sm`,`md`,`lg`].map(t=>l.jsxs(`div`,{style:{display:`flex`,alignItems:`center`,gap:12},children:[l.jsx(n,{checked:!0,onChange:()=>{},label:`Size: ${t}`,size:t}),l.jsx(`span`,{style:{fontSize:11,color:e.textMuted,fontFamily:`monospace`},children:t})]},t))})}),l.jsx(a,{title:`Hidden Label`,description:`Pass hideLabel to visually hide the label while preserving it as the accessible name via aria-label on the underlying switch button.`,theme:e,code:`<TkxToggle
+  checked={hiddenLabel}
+  onChange={setHiddenLabel}
+  label="Dark mode"
+  hideLabel
+  size="md"
+/>`,children:l.jsxs(`div`,{style:{display:`flex`,alignItems:`center`,gap:10},children:[l.jsx(n,{checked:h,onChange:g,label:`Dark mode`,hideLabel:!0,size:`md`}),l.jsx(`span`,{style:{fontSize:13,color:e.textMuted},children:`Label hidden visually; accessible to screen readers`})]})}),l.jsx(a,{title:`Disabled State`,description:`The disabled prop reduces opacity and blocks interaction. Both on and off states are shown for completeness.`,theme:e,code:`<TkxToggle checked={false} onChange={() => {}} label="Disabled (off)" disabled />
+<TkxToggle checked={true}  onChange={() => {}} label="Disabled (on)"  disabled />`,children:l.jsxs(`div`,{style:{display:`flex`,flexDirection:`column`,gap:12},children:[l.jsx(n,{checked:!1,onChange:()=>{},label:`Disabled (off)`,disabled:!0,size:`md`}),l.jsx(n,{checked:!0,onChange:()=>{},label:`Disabled (on)`,disabled:!0,size:`md`})]})}),l.jsx(a,{title:`Toggle Group`,description:`Multiple toggles grouped inside a settings panel. Each toggle is independently controlled.`,theme:e,code:`const [state, setState] = useState({
+  wifi: true, bluetooth: false, locationServices: true,
+  vpn: false, airdrop: true,
+});
+
+<div role="group" aria-label="Connectivity settings">
+  {items.map((item) => (
+    <TkxToggle
+      key={item.key}
+      checked={state[item.key]}
+      onChange={() => setState(s => ({ ...s, [item.key]: !s[item.key] }))}
+      label={item.label}
+    />
+  ))}
+</div>`,children:l.jsx(f,{theme:e})}),l.jsx(a,{title:`Feature Flags Panel`,description:`Realistic settings UI with five independent feature toggles. A badge in the header reflects the count of enabled flags.`,theme:e,code:`const [flags, setFlags] = useState({
+  notifications: true, darkMode: false, analytics: true,
+  autoSave: true, betaFeatures: false,
+});
+
+<div role="group" aria-label="Feature flags settings">
+  {items.map((item) => (
+    <div key={item.key}>
+      <div>
+        <strong>{item.label}</strong>
+        <p>{item.description}</p>
+      </div>
+      <TkxToggle
+        checked={flags[item.key]}
+        onChange={() => setFlags(f => ({ ...f, [item.key]: !f[item.key] }))}
+        label={item.label}
+        hideLabel
+        size="sm"
+      />
+    </div>
+  ))}
+</div>`,children:l.jsx(u,{theme:e})}),l.jsx(a,{title:`Notifications Settings`,description:`Email, push, and SMS notification channels with icons and descriptions. Demonstrates real-world layout patterns for a preferences screen.`,theme:e,code:`const [settings, setSettings] = useState({ email: true, push: false, sms: false });
+
+{channels.map((ch) => (
+  <div key={ch.key} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+    <div style={{ ...iconBoxStyle(settings[ch.key]) }}>{ch.icon}</div>
+    <div>
+      <strong>{ch.label}</strong>
+      <p>{ch.description}</p>
+    </div>
+    <TkxToggle
+      checked={settings[ch.key]}
+      onChange={() => setSettings(s => ({ ...s, [ch.key]: !s[ch.key] }))}
+      label={ch.label}
+      hideLabel
+      size="sm"
+    />
+  </div>
+))}`,children:l.jsx(d,{theme:e})}),l.jsx(a,{title:`Custom Styling`,description:`Override the root element via className or style. The track color is driven by theme.primary; the label inherits theme.text.`,theme:e,code:`<TkxToggle
+  checked={customStyled}
+  onChange={setCustomStyled}
+  label="Custom styled toggle"
+  size="lg"
+  style={{ padding: '10px 16px', border: \`1px solid \${theme.border}\`, borderRadius: 10 }}
+/>`,children:l.jsx(n,{checked:p,onChange:m,label:`Custom styled toggle`,size:`lg`,style:{padding:`10px 16px`,border:`1px solid ${e.border}`,borderRadius:10,backgroundColor:e.surfaceAlt}})}),l.jsx(`hr`,{style:x}),l.jsxs(`section`,{"aria-labelledby":`props-heading`,children:[l.jsx(`h2`,{id:`props-heading`,style:S,children:`Props`}),l.jsx(o,{props:[{name:`checked`,type:`boolean`,required:!0,description:`Current on/off state of the toggle. Must be controlled.`},{name:`onChange`,type:`(checked: boolean) => void`,required:!0,description:`Callback fired when the user toggles the switch. Receives the new boolean state.`},{name:`label`,type:`string`,required:!0,description:`Visible label text (or accessible name when hideLabel is true).`},{name:`size`,type:`"sm" | "md" | "lg"`,default:`"md"`,description:`Controls the dimensions of the track and thumb.`},{name:`hideLabel`,type:`boolean`,default:`false`,description:`Hides the label visually while keeping it as the accessible name for screen readers.`},{name:`disabled`,type:`boolean`,default:`false`,description:`Disables the toggle, reducing opacity and blocking interaction.`},{name:`className`,type:`string`,description:`Additional CSS class names forwarded to the root wrapper element.`},{name:`style`,type:`CSSProperties`,description:`Inline styles forwarded to the root wrapper element.`}]})]}),l.jsx(`hr`,{style:x}),l.jsxs(`section`,{"aria-labelledby":`wcag-heading`,children:[l.jsx(`h2`,{id:`wcag-heading`,style:S,children:`Accessibility Notes`}),l.jsxs(`div`,{style:C,children:[l.jsxs(`p`,{style:{margin:`0 0 10px`},children:[l.jsx(`code`,{style:w,children:`TkxToggle`}),` implements the WAI-ARIA`,` `,l.jsx(`strong`,{children:`switch`}),` design pattern using a native`,` `,l.jsx(`code`,{style:w,children:`<button>`}),` element.`]}),l.jsxs(`ul`,{style:{margin:0,paddingLeft:20},children:[l.jsxs(`li`,{style:{marginBottom:6},children:[`The button carries `,l.jsx(`code`,{style:w,children:`role="switch"`}),` and`,` `,l.jsx(`code`,{style:w,children:`aria-checked`}),` (true/false), giving screen readers a semantically correct on/off control.`]}),l.jsxs(`li`,{style:{marginBottom:6},children:[`When `,l.jsx(`code`,{style:w,children:`hideLabel`}),` is true, the label string is applied as `,l.jsx(`code`,{style:w,children:`aria-label`}),` on the button so the accessible name is never missing.`]}),l.jsxs(`li`,{style:{marginBottom:6},children:[`Both `,l.jsx(`kbd`,{style:w,children:`Space`}),` and `,l.jsx(`kbd`,{style:w,children:`Enter`}),` `,`toggle the switch, matching browser-native button behaviour and the ARIA switch pattern specification.`]}),l.jsxs(`li`,{children:[`The disabled state uses the native `,l.jsx(`code`,{style:w,children:`disabled`}),` `,`attribute, which removes the element from the tab order and communicates the state to assistive technologies.`]})]})]})]})]})}export{p as TogglePage};
