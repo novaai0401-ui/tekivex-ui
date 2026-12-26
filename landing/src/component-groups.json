@@ -1,0 +1,61 @@
+[
+  {
+    "name": "Forms",
+    "summary": "Validated inputs, plus a builder for whole forms.",
+    "links": [
+      { "label": "Date picker", "path": "/components/date-picker/" },
+      { "label": "File upload", "path": "/components/file-upload/" },
+      { "label": "One-time code", "path": "/components/otp/" },
+      { "label": "Form builder", "path": "/components/form-builder/" }
+    ]
+  },
+  {
+    "name": "Data and planning",
+    "summary": "Other ways to show and arrange records.",
+    "links": [
+      { "label": "Spreadsheet", "path": "/components/spreadsheet/" },
+      { "label": "Pivot table", "path": "/components/pivot-table/" },
+      { "label": "Kanban board", "path": "/components/kanban/" },
+      { "label": "Gantt chart", "path": "/components/gantt/" }
+    ]
+  },
+  {
+    "name": "Charts and diagrams",
+    "summary": "Drawn as SVG, with no charting library to install.",
+    "links": [
+      { "label": "Heatmap", "path": "/components/heatmap/" },
+      { "label": "Treemap", "path": "/components/treemap/" },
+      { "label": "Gauge", "path": "/components/gauge/" },
+      { "label": "Flow chart", "path": "/components/flow-chart/" }
+    ]
+  },
+  {
+    "name": "Navigation and overlays",
+    "summary": "The parts that hold an app together.",
+    "links": [
+      { "label": "Dialog", "path": "/components/modal/" },
+      { "label": "Drawer", "path": "/components/drawer/" },
+      { "label": "Tabs", "path": "/components/tabs/" },
+      { "label": "Command palette", "path": "/components/command-palette/" }
+    ]
+  },
+  {
+    "name": "Media and content",
+    "summary": "Play, edit and write content in the page.",
+    "links": [
+      { "label": "Video player", "path": "/components/video-player/" },
+      { "label": "Image editor", "path": "/components/image-editor/" },
+      { "label": "Rich text editor", "path": "/components/rich-editor/" },
+      { "label": "Signature pad", "path": "/components/signature-pad/" }
+    ]
+  },
+  {
+    "name": "Inputs for India",
+    "summary": "Fields that check Indian ID numbers and fill in addresses.",
+    "links": [
+      { "label": "Aadhaar", "path": "/components/aadhaar-input/" },
+      { "label": "PAN and voter ID", "path": "/components/kyc-inputs/" },
+      { "label": "Address with PIN code", "path": "/components/address-input/" }
+    ]
+  }
+]

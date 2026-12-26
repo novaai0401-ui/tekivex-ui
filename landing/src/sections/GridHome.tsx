@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // GridHome — the whole homepage: one message (a free React data grid with the
-// features MUI X charges for), one live grid, one comparison, one snippet.
+// features MUI X charges for), one live grid, one comparison, a short list of
+// what else is in the package, one snippet.
 //
 // The comparison is about a named competitor, so every row must stay checkable.
 // Source: the published npm packages @mui/x-data-grid, -pro and -premium at the
@@ -11,6 +12,7 @@
 import { useMemo, useState } from 'react';
 import { TkxDataGrid, type DataGridColumn } from 'tekivex-ui';
 import { withBase } from '../base';
+import COMPONENT_GROUPS from '../component-groups.json';
 
 const MUI_VERSION = '9.20.0';
 const CHECKED = 'December 2026';
@@ -106,6 +108,10 @@ export function GridHome() {
           MUI X charges for these. TekiVex UI is MIT licensed, has no paid tier and adds no runtime
           dependencies.
         </p>
+        <p className="grid-home-part-of">
+          Part of TekiVex UI, a free React library with{' '}
+          <a href="#more-heading">180+ other components</a>.
+        </p>
         <div className="grid-home-actions">
           <code className="grid-home-install">npm install tekivex-ui</code>
           <a className="grid-home-primary" href={withBase('/components/data-grid/')}>Read the grid docs</a>
@@ -175,13 +181,32 @@ export function GridHome() {
         </p>
       </section>
 
+      <section aria-labelledby="more-heading">
+        <h2 id="more-heading">Also in the package</h2>
+        <p className="grid-home-more-intro">
+          The same install gives you 180+ other components. You only ship the ones you import.
+        </p>
+        <ul className="grid-home-groups">
+          {COMPONENT_GROUPS.map((group) => (
+            <li key={group.name}>
+              <h3>{group.name}</h3>
+              <p>{group.summary}</p>
+              <ul>
+                {group.links.map((link) => (
+                  <li key={link.path}><a href={withBase(link.path)}>{link.label}</a></li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+        <p><a href={withBase('/components/')}>See all components</a>.</p>
+      </section>
+
       <section aria-labelledby="code-heading">
         <h2 id="code-heading">The code</h2>
         <pre tabIndex={0} aria-label="Example: a grouped data grid"><code>{SNIPPET}</code></pre>
         <p>
-          The grid is part of a wider component library. See{' '}
-          <a href={withBase('/docs')}>all components</a> or{' '}
-          <a href={withBase('/getting-started/')}>get started</a>.
+          New to the library? <a href={withBase('/getting-started/')}>Get started</a>.
         </p>
       </section>
 
@@ -191,7 +216,15 @@ export function GridHome() {
         .grid-home h1 { font-size: clamp(2rem, 4.6vw, 3.25rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; color: #0a0a0f; max-width: 19em; margin: 0 0 20px; text-wrap: balance; }
         .grid-home h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; color: #0a0a0f; margin: 0 0 20px; }
         .grid-home p { max-width: 68ch; margin: 20px 0 0; }
-        .grid-home .grid-home-lead { font-size: 18px; margin: 0 0 28px; }
+        .grid-home .grid-home-lead { font-size: 18px; margin: 0; }
+        .grid-home .grid-home-part-of { margin: 8px 0 28px; }
+        .grid-home #more-heading { scroll-margin-top: 96px; }
+        .grid-home .grid-home-more-intro { margin: 0 0 24px; }
+        .grid-home-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 32px; }
+        .grid-home-groups, .grid-home-groups ul { list-style: none; margin: 0; padding: 0; }
+        .grid-home h3 { font-size: 17px; line-height: 1.3; font-weight: 700; color: #0a0a0f; margin: 0; }
+        .grid-home .grid-home-groups p { margin: 4px 0 8px; font-size: 15px; color: #4b5563; }
+        .grid-home-groups ul a { display: inline-block; padding: 4px 0; color: #0f766e; text-decoration: underline; }
         .grid-home p a { color: #0f766e; text-decoration: underline; }
         .grid-home-actions, .grid-home-groupings { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
         .grid-home-actions > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 15px; font-weight: 600; text-decoration: none; }
