@@ -2,6 +2,8 @@
 
 **A free React data grid with row grouping, totals, tree rows and pinned columns.** MIT licensed, no paid tier, no runtime dependencies.
 
+Part of TekiVex UI, a free React library with [180+ other components](https://www.tekivex.com/ui/components/).
+
 [![npm version](https://img.shields.io/npm/v/tekivex-ui?label=tekivex-ui&logo=npm)](https://www.npmjs.com/package/tekivex-ui)
 [![CI](https://github.com/novaai0401-ui/tekivex-ui/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/novaai0401-ui/tekivex-ui/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/novaai0401-ui/tekivex-ui/blob/master/LICENSE)
@@ -78,6 +80,10 @@ export default App;
 - **Small:** about 23 KB gzipped for an app that uses only the grid, not counting React.
 - **Accessible:** full keyboard navigation and ARIA grid roles, tested in Chromium, Firefox and WebKit. We work to WCAG 2.1 AA. No outside audit has been done yet; our own is [published in full](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/A11Y-AUDIT.md#status).
 
+## The rest of the library
+
+The package also has 180+ other components (forms, dialogs, charts, media and more), themes, and right-to-left and translation support. You only ship what you import. See the [component docs](https://www.tekivex.com/ui/components/) or the [library reference](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/library.md).
+
 ## When to pick something else
 
 - **To stay inside MUI's design system, free:** Material React Table. It is MIT licensed, built on MUI, and includes row grouping. Its latest release is from March 2025.
@@ -86,10 +92,6 @@ export default App;
 - **Excel export, pivoting, paid support or a long track record:** MUI X or AG Grid Enterprise. We don't match them there.
 
 Moving from MUI X? The [comparison page](https://www.tekivex.com/ui/mui-data-grid-alternative/) shows the same grid before and after, with a table of matching props.
-
-## The rest of the library
-
-The package also has 180+ other components (forms, dialogs, charts, media and more), themes, and right-to-left and translation support. You only ship what you import. See the [component docs](https://www.tekivex.com/ui/components/) or the [library reference](https://github.com/novaai0401-ui/tekivex-ui/blob/master/docs/library.md).
 
 ## Project status
 

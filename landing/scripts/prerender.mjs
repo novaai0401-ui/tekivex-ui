@@ -353,6 +353,8 @@ for (const route of routes) {
   count++;
 }
 
+const componentGroups = JSON.parse(readFileSync(join(ROOT, 'src/component-groups.json'), 'utf8'));
+
 // Also bake the home-page content so the root is keyword-dense even before JS runs.
 {
   const home = {
@@ -362,7 +364,19 @@ for (const route of routes) {
       'A free, MIT-licensed React data grid with row grouping, totals, tree rows, pinned columns and editing. No paid tier, no runtime dependencies.',
     h1: 'The React data grid with row grouping, tree rows and pinned columns. Free.',
     body:
-      'MUI X charges for these. TekiVex UI is MIT licensed, has no paid tier and adds no runtime dependencies. Install it with npm install tekivex-ui.',
+      'MUI X charges for these. TekiVex UI is MIT licensed, has no paid tier and adds no runtime dependencies. Install it with npm install tekivex-ui. It is part of TekiVex UI, a free React library with 180+ other components.',
+    extraHtml:
+      '<h2>Also in the package</h2>' +
+      '<p>The same install gives you 180+ other components. You only ship the ones you import.</p>' +
+      componentGroups
+        .map(
+          (g) =>
+            `<h3>${escapeHtml(g.name)}</h3><p>${escapeHtml(g.summary)}</p><ul>` +
+            g.links.map((l) => `<li><a href="${BASE}${l.path}">${escapeHtml(l.label)}</a></li>`).join('') +
+            '</ul>',
+        )
+        .join('') +
+      `<p><a href="${BASE}/components/">See all components</a>.</p>`,
   };
   writeFileSync(join(DIST, 'index.html'), makeHtml(home), 'utf8');
   count++;
