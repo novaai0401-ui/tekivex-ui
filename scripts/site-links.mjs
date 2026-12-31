@@ -12,6 +12,9 @@ import { join, posix, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ORIGIN = 'https://www.tekivex.com';
+// Articles on the main site, which this build cannot check. A full address is
+// needed: other tekivex.com links outside /ui are nearly always a missing /ui.
+const MAIN_SITE = `${ORIGIN}/use-cases/`;
 
 function htmlFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -44,6 +47,7 @@ export function fixLinks(dist, base) {
       i % 2
         ? part
         : part.replace(/(<a\b[^>]*?\shref=")([^"]*)(")/g, (all, open, href, close) => {
+            if (href.startsWith(MAIN_SITE)) return all;
             const own = href.startsWith(ORIGIN + '/') ? href.slice(ORIGIN.length) : href;
             if (!own || own.startsWith('//') || /^([a-z][a-z0-9+.-]*:|#|\?)/i.test(own)) return all;
             const path = own.split(/[?#]/)[0];
