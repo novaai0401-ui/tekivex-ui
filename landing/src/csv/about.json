@@ -1,0 +1,37 @@
+[
+  {
+    "heading": "How it works",
+    "ordered": true,
+    "items": [
+      "Paste CSV text or cells copied from Excel or Google Sheets, or choose a .csv, .tsv or .txt file. The first row becomes the column names.",
+      "Choose what to show. Group the rows by one or two columns, show the sum or average of each group, filter columns by text, and pin the first column. Click a column name to sort.",
+      "Copy a link that opens the same grid for someone else, or copy the React code and save it as DataTable.tsx in your app."
+    ]
+  },
+  {
+    "heading": "What it can read",
+    "items": [
+      "Commas, tabs, semicolons or pipes between values. It works out which one you used.",
+      "Values in quotes, including ones with commas or line breaks inside.",
+      "Numbers such as 1,440.00, and amounts in dollars, euros, pounds or rupees, so totals work. Codes such as 007 stay as text.",
+      "Blank cells. They are left out of sums and averages."
+    ]
+  },
+  {
+    "heading": "Where your data goes",
+    "items": [
+      "The grid is made in your browser. Nothing is uploaded or saved on a server.",
+      "A share link carries the data inside the link, after the # sign. Browsers don't send that part to the website.",
+      "Anyone who has the link can read every row, so don't share private data that way."
+    ]
+  },
+  {
+    "heading": "What it can't do",
+    "items": [
+      "It takes up to 10 MB of text and 200 columns. Share links hold much less: if yours is too big, copy the code and download the data instead.",
+      "It can't open Excel files. Save the sheet as CSV first, or copy the cells.",
+      "Dates are sorted as text. 2026-11-02 sorts correctly, but 02/11/2026 does not.",
+      "The grid sorts by one column at a time. It has no number or date filters and no Excel export."
+    ]
+  }
+]
