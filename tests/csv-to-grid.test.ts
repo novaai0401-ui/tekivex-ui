@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
 import { deflateRawSync } from 'node:zlib';
-import { parseCsv } from '../landing/src/csv/parse';
+import about from '../landing/src/csv/about.json';
+import { MAX_COLUMNS, MAX_TEXT_LENGTH, parseCsv } from '../landing/src/csv/parse';
 import { cleanConfig, defaultConfig, gridColumns, total } from '../landing/src/csv/config';
 import { generateCode } from '../landing/src/csv/code';
 import { decodeShare, encodeShare, MAX_HASH_LENGTH } from '../landing/src/csv/share';
@@ -148,5 +149,23 @@ describe('generateCode', () => {
   it('leaves out the totals helper when nothing uses it', () => {
     const t = parseCsv(SALES);
     expect(generateCode(t, { ...defaultConfig(t), groupBy: [] })).not.toContain('total');
+  });
+});
+
+describe('the text on the page', () => {
+  const text = about.flatMap((s) => [s.heading, ...s.items]).join(' ');
+
+  it('states the real limits', () => {
+    expect(text).toContain(`up to ${MAX_TEXT_LENGTH / 1e6} MB of text and ${MAX_COLUMNS} columns`);
+  });
+
+  it('is right about which values are numbers, codes and dates', () => {
+    const types = (cell: string) => parseCsv(`x\n"${cell}"`).columns[0]!.type;
+    expect(['1,440.00', '$5', '€5', '£5', '₹5'].map(types)).toEqual(Array(5).fill('number'));
+    expect(['007', '2026-11-02'].map(types)).toEqual(['text', 'text']);
+  });
+
+  it('is long enough for tekivex.com to offer the page to search engines', () => {
+    expect(text.split(/\s+/).length).toBeGreaterThan(150);
   });
 });

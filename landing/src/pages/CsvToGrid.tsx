@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { TkxDataGrid } from 'tekivex-ui';
 import { withBase } from '../base';
 import { usePageMeta } from '../use-page-meta';
+import about from '../csv/about.json';
 import { INLINE_ROWS, generateCode } from '../csv/code';
 import { defaultConfig, gridColumns, type GridConfig } from '../csv/config';
 import { CsvError, MAX_TEXT_LENGTH, parseCsv, type CsvTable } from '../csv/parse';
@@ -246,6 +247,21 @@ export function CsvToGrid() {
         </>
       )}
 
+      {about.map(({ heading, ordered, items }) => {
+        const List = ordered ? 'ol' : 'ul';
+        return (
+          <section key={heading} className="csv-about">
+            <h2>{heading}</h2>
+            <List>{items.map((item) => <li key={item}>{item}</li>)}</List>
+          </section>
+        );
+      })}
+      <p>
+        See <a href={withBase('/mui-data-grid-alternative/')}>how the grid compares with MUI X and AG Grid</a>, or
+        read <a href="https://www.tekivex.com/use-cases/react-table-row-grouping-free">three free ways to group
+        rows in a React table</a>.
+      </p>
+
       <p className="csv-feedback">
         Did something look wrong, or is a feature missing?{' '}
         <a href={`${ISSUES}?title=${encodeURIComponent('CSV to grid: ')}`}>Tell us on GitHub</a>. It is read by the
@@ -379,7 +395,7 @@ const STYLES = `
   .csv-page .csv-error { border: 1px solid #b91c1c; border-radius: 8px; background: #fef2f2; color: #7f1d1d; padding: 12px 16px; }
   .csv-page .csv-hint { font-size: 14px; color: #4b5563; margin: 8px 0 16px; }
   .csv-page .csv-status { min-height: 1.6em; font-size: 14px; color: #0f766e; margin: 8px 0; }
-  .csv-page .csv-feedback { margin-top: 56px; }
+  .csv-page .csv-feedback { margin-top: 32px; }
   .csv-input > label { display: block; font-weight: 600; margin-bottom: 8px; }
   .csv-input textarea, .csv-link input { box-sizing: border-box; width: 100%; border: 1px solid #6b7280; border-radius: 8px; background: #fff; color: #1f2937; padding: 12px; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .csv-input textarea::placeholder { color: #6b7280; }
@@ -402,5 +418,11 @@ const STYLES = `
   .csv-page :is(a, button, textarea, select, input, pre):focus-visible, .csv-file:focus-within { outline: 3px solid #0f766e; outline-offset: 2px; }
   .csv-page h2:focus { outline: none; }
   .csv-page section + section { margin-top: 48px; }
+  .csv-page .csv-about { max-width: 68ch; }
+  .csv-about :is(ol, ul) { margin: 12px 0 0; padding-left: 24px; }
+  .csv-about ol { list-style: decimal; }
+  .csv-about ul { list-style: disc; }
+  .csv-about li { margin-bottom: 8px; }
+  .csv-about + p { margin-top: 32px; }
   .csv-page pre { margin: 0; padding: 20px; max-height: 480px; overflow: auto; border-radius: 10px; border: 1px solid #e5e7eb; background: #f9fafb; color: #1f2937; font-size: 14px; line-height: 1.6; }
 `;

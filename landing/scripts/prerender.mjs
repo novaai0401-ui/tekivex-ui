@@ -73,6 +73,7 @@ const docPages = extractEntries(join(ROOT, 'src/pages/docs/docs-registry.ts'), [
 // Route catalogue — every URL we want pre-baked.
 // ─────────────────────────────────────────────────────────────────────────
 const gridFacts = JSON.parse(readFileSync(join(ROOT, 'src/compare/mui-grid.json'), 'utf8'));
+const csvAbout = JSON.parse(readFileSync(join(ROOT, 'src/csv/about.json'), 'utf8'));
 const htmlTable = (head, rows) =>
   `<table><thead><tr>${head.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join('')}</tr></thead>` +
   `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -105,6 +106,14 @@ const routes = [
     h1: 'Turn a CSV into a React data grid',
     body:
       'Paste your rows, pick the grouping and totals, then share a link or copy the code. Free, no sign-up, and your data stays in your browser.',
+    extraHtml:
+      csvAbout
+        .map(({ heading, ordered, items }) => {
+          const list = ordered ? 'ol' : 'ul';
+          return `<h2>${escapeHtml(heading)}</h2><${list}>${items.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</${list}>`;
+        })
+        .join('') +
+      `<p>See <a href="${BASE}/mui-data-grid-alternative/">how the grid compares with MUI X and AG Grid</a>, or read <a href="https://www.tekivex.com/use-cases/react-table-row-grouping-free">three free ways to group rows in a React table</a>.</p>`,
   },
   {
     path: '/about',
