@@ -1,0 +1,145 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:20e07439-1434-588a-bec7-cdd8d19fdd19",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "TekiVex",
+          "name": "scripts/generate-sbom.mjs",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "library",
+      "bom-ref": "pkg:npm/tekivex-ui@5.3.2",
+      "name": "tekivex-ui",
+      "version": "5.3.2",
+      "description": "Free React data grid with row grouping, totals, tree rows and pinned columns, plus 180+ accessible components. MIT licensed, no runtime dependencies.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/tekivex-ui@5.3.2",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/tekivex-ui/-/tekivex-ui-5.3.2.tgz"
+        },
+        {
+          "type": "website",
+          "url": "https://www.tekivex.com/ui/"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/novaai0401-ui/tekivex-ui.git"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/novaai0401-ui/tekivex-ui/issues"
+        }
+      ],
+      "properties": [
+        {
+          "name": "tekivex:sbom-scope",
+          "value": "summary"
+        },
+        {
+          "name": "tekivex:runtime-dependency-count",
+          "value": "0"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/react#peer",
+      "name": "react",
+      "version": ">=18.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/react",
+      "description": "Peer dependency, installed by the host app; not shipped in the package.",
+      "properties": [
+        {
+          "name": "tekivex:dependency-kind",
+          "value": "peer"
+        },
+        {
+          "name": "npm:range",
+          "value": ">=18.0.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/react-dom#peer",
+      "name": "react-dom",
+      "version": ">=18.0.0",
+      "scope": "required",
+      "purl": "pkg:npm/react-dom",
+      "description": "Peer dependency, installed by the host app; not shipped in the package.",
+      "properties": [
+        {
+          "name": "tekivex:dependency-kind",
+          "value": "peer"
+        },
+        {
+          "name": "npm:range",
+          "value": ">=18.0.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/recharts#peer",
+      "name": "recharts",
+      "version": ">=2.0.0 || >=3.0.0",
+      "scope": "optional",
+      "purl": "pkg:npm/recharts",
+      "description": "Peer dependency, installed by the host app when used (optional); not shipped in the package.",
+      "properties": [
+        {
+          "name": "tekivex:dependency-kind",
+          "value": "peer"
+        },
+        {
+          "name": "npm:range",
+          "value": ">=2.0.0 || >=3.0.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/three#peer",
+      "name": "three",
+      "version": ">=0.160.0",
+      "scope": "optional",
+      "purl": "pkg:npm/three",
+      "description": "Peer dependency, installed by the host app when used (optional); not shipped in the package.",
+      "properties": [
+        {
+          "name": "tekivex:dependency-kind",
+          "value": "peer"
+        },
+        {
+          "name": "npm:range",
+          "value": ">=0.160.0"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:npm/tekivex-ui@5.3.2",
+      "dependsOn": []
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{E as t}from"./vendor-charts-CwZDMLnP.js";import{t as n}from"./TkxTransferList-D2q0E4sl.js";import{t as r}from"./DemoSection-BRMbCPVA.js";import{t as i}from"./PropTable-DbqBIscg.js";import{t as a}from"./vendor-react-Bt0ctgpV.js";var o=e(t(),1),s=a(),c=[{value:`apple`,label:`Apple`},{value:`banana`,label:`Banana`},{value:`cherry`,label:`Cherry`},{value:`date`,label:`Date`},{value:`elderberry`,label:`Elderberry`},{value:`fig`,label:`Fig`},{value:`grape`,label:`Grape`}],l=[{value:`mango`,label:`Mango`},{value:`orange`,label:`Orange`}],u=[{value:`read`,label:`Read`},{value:`write`,label:`Write`},{value:`delete`,label:`Delete`},{value:`admin`,label:`Admin`,disabled:!0},{value:`export`,label:`Export`},{value:`import`,label:`Import`},{value:`audit`,label:`Audit Log`},{value:`billing`,label:`Billing`},{value:`settings`,label:`Settings`},{value:`users`,label:`User Management`}],d=[{value:`view`,label:`View Dashboard`}];function f({theme:e}){let[t,r]=o.useState(c),[i,a]=o.useState(l);return s.jsx(n,{sourceItems:t,targetItems:i,onTransfer:(e,t)=>{r(e),a(t)},sourceTitle:`Available`,targetTitle:`Selected`})}function p({theme:e}){let[t,r]=o.useState(u),[i,a]=o.useState(d);return s.jsx(n,{sourceItems:t,targetItems:i,onTransfer:(e,t)=>{r(e),a(t)},sourceTitle:`Available Permissions`,targetTitle:`Assigned Permissions`,searchable:!0})}function m({theme:e}){let[t,r]=o.useState(c),[i,a]=o.useState([]);return s.jsx(n,{sourceItems:t,targetItems:i,onTransfer:(e,t)=>{r(e),a(t)},sourceTitle:`Items`,targetTitle:`Cart`,height:400})}function h({theme:e}){let t={maxWidth:900,margin:`0 auto`,padding:`48px 32px 80px`},n={fontSize:`2.25rem`,fontWeight:800,color:e.text,margin:`0 0 12px`,letterSpacing:`-0.03em`,lineHeight:1.15},a={fontSize:15,color:e.textMuted,lineHeight:1.75,maxWidth:640,margin:`0 0 48px`},o={border:`none`,borderTop:`1px solid ${e.border}`,margin:`40px 0`},c={fontSize:`1.1rem`,fontWeight:700,color:e.text,margin:`0 0 16px`,letterSpacing:`-0.02em`};return s.jsxs(`div`,{style:t,children:[s.jsx(`h1`,{style:n,children:`TkxTransferList`}),s.jsx(`p`,{style:a,children:`A dual-list component for moving items between a source and target collection. Supports search filtering, custom heights, and disabled items with full keyboard navigation.`}),s.jsx(r,{title:`Basic Transfer List`,description:`A minimal transfer list with two columns. Select items on either side and use the arrow buttons to move them.`,theme:e,code:`const [source, setSource] = useState(fruits);
+const [target, setTarget] = useState(selected);
+
+<TkxTransferList
+  sourceItems={source}
+  targetItems={target}
+  onTransfer={(s, t) => { setSource(s); setTarget(t); }}
+  sourceTitle="Available"
+  targetTitle="Selected"
+/>`,children:s.jsx(f,{theme:e})}),s.jsx(`hr`,{style:o}),s.jsx(r,{title:`With Search`,description:`Enable the searchable prop to add a filter input above each list. Useful when dealing with large item sets.`,theme:e,code:`<TkxTransferList
+  sourceItems={source}
+  targetItems={target}
+  onTransfer={(s, t) => { setSource(s); setTarget(t); }}
+  sourceTitle="Available Permissions"
+  targetTitle="Assigned Permissions"
+  searchable
+/>`,children:s.jsx(p,{theme:e})}),s.jsx(`hr`,{style:o}),s.jsx(r,{title:`Custom Height`,description:`Use the height prop to control the list container height in pixels. The list scrolls when items exceed the available space.`,theme:e,code:`<TkxTransferList
+  sourceItems={source}
+  targetItems={target}
+  onTransfer={(s, t) => { setSource(s); setTarget(t); }}
+  sourceTitle="Items"
+  targetTitle="Cart"
+  height={400}
+/>`,children:s.jsx(m,{theme:e})}),s.jsx(`hr`,{style:o}),s.jsxs(`section`,{"aria-labelledby":`props-heading`,children:[s.jsx(`h2`,{id:`props-heading`,style:c,children:`Props`}),s.jsx(i,{props:[{name:`sourceItems`,type:`TransferItem[]`,required:!0,description:`Array of items displayed in the source (left) list.`},{name:`targetItems`,type:`TransferItem[]`,required:!0,description:`Array of items displayed in the target (right) list.`},{name:`onTransfer`,type:`(source: TransferItem[], target: TransferItem[]) => void`,required:!0,description:`Callback fired when items are moved. Receives the updated source and target arrays.`},{name:`sourceTitle`,type:`string`,description:`Heading displayed above the source list.`},{name:`targetTitle`,type:`string`,description:`Heading displayed above the target list.`},{name:`searchable`,type:`boolean`,default:`false`,description:`Renders a search input above each list for filtering items by label.`},{name:`height`,type:`number`,description:`Fixed height in pixels for the list containers. Lists scroll when content overflows.`},{name:`className`,type:`string`,description:`Additional CSS class names forwarded to the root element.`},{name:`style`,type:`CSSProperties`,description:`Inline styles forwarded to the root element.`}]})]})]})}export{h as TransferListPage};

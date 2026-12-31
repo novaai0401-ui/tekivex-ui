@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <text x="72" y="92" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#0f766e">TekiVex UI</text>
+  <text x="72" y="172" font-family="Helvetica, Arial, sans-serif" font-size="58" font-weight="800" letter-spacing="-1.5" fill="#0a0a0f">A free React data grid</text>
+  <text x="72" y="222" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#374151">Row grouping, tree rows and pinned columns. MIT licensed.</text>
+  <rect x="72" y="270" width="1056" height="300" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+  <rect x="73" y="271" width="1054" height="59" fill="#f3f4f6"/>
+  <text xml:space="preserve" x="96" y="309" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="700" fill="#1f2937">Region</text>
+  <text x="720" y="309" font-family="Helvetica, Arial, sans-serif" font-size="25" fill="#4b5563" text-anchor="end">Orders</text>
+  <text x="1100" y="309" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="700" fill="#1f2937" text-anchor="end">Amount</text>
+  <rect x="73" y="331" width="1054" height="59" fill="#f0fdfa"/>
+  <text xml:space="preserve" x="96" y="369" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="700" fill="#1f2937">▾  Americas</text>
+  <text x="720" y="369" font-family="Helvetica, Arial, sans-serif" font-size="25" fill="#4b5563" text-anchor="end">2,941 rows</text>
+  <text x="1100" y="369" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="700" fill="#1f2937" text-anchor="end">$6,566,160</text>
+  <rect x="73" y="391" width="1054" height="59" fill="#ffffff"/>
+  <text xml:space="preserve" x="96" y="429" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="400" fill="#1f2937">     ▸  Gateway</text>
+  <text x="720" y="429" font-family="Helvetica, Arial, sans-serif" font-size="25" fill="#4b5563" text-anchor="end">640 rows</text>
+  <text x="1100" y="429" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="400" fill="#1f2937" text-anchor="end">$1,429,266</text>
+  <rect x="73" y="451" width="1054" height="59" fill="#ffffff"/>
+  <text xml:space="preserve" x="96" y="489" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="400" fill="#1f2937">     ▸  Monitor</text>
+  <text x="720" y="489" font-family="Helvetica, Arial, sans-serif" font-size="25" fill="#4b5563" text-anchor="end">639 rows</text>
+  <text x="1100" y="489" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="400" fill="#1f2937" text-anchor="end">$1,421,910</text>
+  <rect x="73" y="511" width="1054" height="59" fill="#f0fdfa"/>
+  <text xml:space="preserve" x="96" y="549" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="700" fill="#1f2937">▸  Asia Pacific</text>
+  <text x="720" y="549" font-family="Helvetica, Arial, sans-serif" font-size="25" fill="#4b5563" text-anchor="end">2,355 rows</text>
+  <text x="1100" y="549" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="700" fill="#1f2937" text-anchor="end">$5,260,116</text>
+</svg>
