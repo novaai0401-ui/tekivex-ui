@@ -39,6 +39,13 @@ it('reports links to pages that do not exist', () => {
   });
 });
 
+it('allows full links to articles on the main site, and no other page outside the prefix', () => {
+  const d = site(
+    '<a href="https://www.tekivex.com/use-cases/x">a</a><a href="/use-cases/x">b</a><a href="https://www.tekivex.com/themes/">c</a>',
+  );
+  expect(fixLinks(d, '/ui').broken).toEqual(['/ -> /use-cases/x', '/ -> https://www.tekivex.com/themes/']);
+});
+
 it('changes nothing for a site at the domain root', () => {
   expect(fixLinks(site('<a href="/themes/">a</a>'), '')).toEqual({ fixed: 0, broken: [] });
 });
